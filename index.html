@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎄%3C/text%3E%3C/svg%3E">
 <title>氧气之树 · Merry Christmas</title>
 <style>
   :root {
@@ -339,6 +340,11 @@
   .adv-box .wish-input { margin-top: 8px; font-size: 12px; }
 
   .cust-section-title { font-family: var(--serif); color: var(--gold); font-size: 15px; margin: 6px 0 10px; }
+  .cust-gift-item.is-disabled { opacity: 0.5; }
+  .cust-quick-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+  .cust-quick-btn { padding: 5px 11px; font-size: 12px; border-radius: 999px; border: 1px solid rgba(246,209,134,0.35); background: rgba(246,209,134,0.1); color: #ffe7b3; cursor: pointer; }
+  .cust-dis-label { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12.5px; color: #ffb4b8; margin-bottom: 8px; cursor: pointer; padding: 6px 9px; background: rgba(230,57,70,0.08); border-radius: 9px; }
+  .cust-dis-label input { width: 15px; height: 15px; accent-color: #e63946; cursor: pointer; }
   .cust-gift-item { border: 1px solid rgba(246,209,134,0.16); background: rgba(255,255,255,0.03); border-radius: 14px; padding: 13px 14px; margin-bottom: 11px; }
   .cust-gift-head { font-size: 13px; font-weight: 700; color: #ffe7b3; margin-bottom: 9px; display: flex; justify-content: space-between; }
   .cust-gift-head small { color: var(--muted); font-weight: 400; }
@@ -507,8 +513,8 @@
         ✓ 可以旋转观赏、拆礼物看卡片<br>
         ✓ <b>不能</b>修改树名 / 礼物文案 / 定制内容<br>
         ✓ <b>不能</b>点击「重新包装全部礼物」重置礼物<br>
-        ✓ 音乐 / 灯光 / 下雪 / 旋转 / 烟花按你固定的效果展示（访客不能改）<br>
-        ✓ 每次进入或重新进入都会重置为 16 份全新未拆礼物<br>
+        ✓ 音乐 / 灯光 / 下雪 / 旋转 / 烟花与烟花音效按你固定的效果展示<br>
+        ✓ 每次进入或重新进入都会重置礼物与盖章收藏<br>
         ✓ 随时可以点顶部「退出」离开这棵分享树
       </div>
       <label class="check-row"><input type="checkbox" id="shareUsePwd"> 设置访问密码（可选，不设密码点开即看）</label>
@@ -522,6 +528,7 @@
         <label class="check-row"><input type="checkbox" id="shareOptSnow" checked> ❄️ 下雪开启</label>
         <label class="check-row"><input type="checkbox" id="shareOptRotate" checked> ⟳ 自动旋转开启</label>
         <label class="check-row"><input type="checkbox" id="shareOptFireworks" checked> 🎆 烟花特效开启</label>
+        <label class="check-row"><input type="checkbox" id="shareOptFireworkSound" checked> 🔊 烟花音效开启</label>
       </div>
       <div class="pwd-row" style="margin-bottom:14px">
         <span style="font-size:13px;white-space:nowrap;color:var(--text)">💡 固定灯光：</span>
@@ -598,7 +605,7 @@ const GIFTS = [
   { tag: '心愿胶囊', icon: '✨', title: '圣诞心愿瓶', desc: '写下一句心愿，让圣诞树替你保管。', type: 'wish', model: 'gem',
     boxColor: [0.12, 0.66, 0.72], ribbonColor: [0.95, 0.97, 1.0], pattern: 2 },
 
-  { tag: '赛博红包', icon: '🧧', title: '圣诞赛博红包', desc: '拆开看看，今年分到多少好彩头！', type: 'redpacket', model: 'star',
+  { tag: '赛博红包', icon: '🧧', title: '圣诞赛博红包', desc: '你自己说几块钱罢。。🤤', rpIntro: '你自己说 介绍：我财大气粗((并非', type: 'redpacket', model: 'star',
     boxColor: [0.88, 0.12, 0.14], ribbonColor: [1.0, 0.78, 0.20], pattern: 3 },
 
   { tag: '圣诞冷知识', icon: '🌨️', title: '雪人的冷知识', desc: '关于圣诞节，你可能不知道的趣味小事。', type: 'trivia', model: 'snowman',
@@ -626,6 +633,12 @@ const GIFTS = [
     letter: '恭喜你拆到了这棵圣诞树的终极礼盒！🎉\n\n愿你新年：\n有钱有闲，有爱有梦；\n眼里有光，心里有暖；\n所求皆如愿，所行化坦途。\n\n Merry Christmas，愿你一直被这个世界温柔以待。',
     boxColor: [0.96, 0.76, 0.22], ribbonColor: [0.86, 0.12, 0.20], pattern: 1 }
 ];
+// 「氧气之树」默认废除红包以外的礼物，树上只保留 1 份赛博红包
+const DEFAULT_O2_DISABLED = (() => {
+  const d = {};
+  GIFTS.forEach((g, i) => { if (g.type !== 'redpacket') d[i] = 1; });
+  return d;
+})();
 
 const FORTUNES = [
   { rank: '大吉', text: '心想事成 · 好运爆棚', sub: '接下来的一周，你会收到一个期待已久的好消息。' },
@@ -816,6 +829,67 @@ const Sound = {
     this.init(); if (!this.ctx) return;
     const now = this.ctx.currentTime;
     [88, 91, 96].forEach((n, i) => this.bell(n, now + i * 0.05, 0.8, 0.11));
+  },
+  _getNoise() {
+    if (this._noiseBuf || !this.ctx) return this._noiseBuf;
+    const len = Math.floor(this.ctx.sampleRate * 1.6);
+    const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    this._noiseBuf = buf;
+    return buf;
+  },
+  fireworkWhistle() {
+    if (!this.ctx || this.ctx.state !== 'running') return;
+    const now = this.ctx.currentTime;
+    if (this._lastWhisT && now - this._lastWhisT < 0.32) return;
+    this._lastWhisT = now;
+    const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(520, now);
+    o.frequency.exponentialRampToValueAtTime(1350, now + 0.52);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(0.024, now + 0.12);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.56);
+    o.connect(g); g.connect(this.master);
+    o.start(now); o.stop(now + 0.6);
+  },
+  fireworkBoom() {
+    if (!this.ctx || this.ctx.state !== 'running') return;
+    const now = this.ctx.currentTime;
+    if (this._lastBoomT && now - this._lastBoomT < 0.14) return;
+    this._lastBoomT = now;
+    const o = this.ctx.createOscillator(), og = this.ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(115, now);
+    o.frequency.exponentialRampToValueAtTime(32, now + 0.42);
+    og.gain.setValueAtTime(0.4, now);
+    og.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+    o.connect(og); og.connect(this.master);
+    o.start(now); o.stop(now + 0.5);
+    const buf = this._getNoise();
+    if (buf) {
+      const ns = this.ctx.createBufferSource(); ns.buffer = buf;
+      const lp = this.ctx.createBiquadFilter(); lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(1350, now);
+      lp.frequency.exponentialRampToValueAtTime(160, now + 0.9);
+      const ng = this.ctx.createGain();
+      ng.gain.setValueAtTime(0.3, now);
+      ng.gain.exponentialRampToValueAtTime(0.001, now + 1.05);
+      ns.connect(lp); lp.connect(ng); ng.connect(this.master);
+      ns.start(now, Math.random() * 0.4, 1.2);
+      [0.24, 0.33, 0.47, 0.62].forEach((dt, idx) => {
+        const cs = this.ctx.createBufferSource(); cs.buffer = buf;
+        const hp = this.ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2600;
+        const cg = this.ctx.createGain();
+        const t0 = now + dt + Math.random() * 0.04;
+        const amp = 0.05 * (1 - idx * 0.18);
+        cg.gain.setValueAtTime(amp, t0);
+        cg.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.055);
+        cs.connect(hp); hp.connect(cg); cg.connect(this.master);
+        cs.start(t0, Math.random() * 1.4, 0.08);
+      });
+    }
   },
   stamp() {
     this.init(); if (!this.ctx) return;
@@ -1801,8 +1875,9 @@ function persistOpened() {
   if (document.body.classList.contains('visitor-mode') || (window.location.hash || '').indexOf('#s=') === 0) return;
   lsSet(LS_KEYS.opened, gifts.map((g, i) => g.opened ? i : -1).filter(i => i >= 0));
 }
-let stamps = lsGet(LS_KEYS.stamps, {});
-let wishes = lsGet(LS_KEYS.wishes, []);
+const isShareHashInit = (window.location.hash || '').indexOf('#s=') === 0;
+let stamps = isShareHashInit ? {} : lsGet(LS_KEYS.stamps, {});
+let wishes = isShareHashInit ? [] : lsGet(LS_KEYS.wishes, []);
 if (!Array.isArray(wishes)) wishes = [];
 
 /* ==================== 粒子系统（烟花 / 开盒彩带 / 金粉 / 雪花） ==================== */
@@ -1839,6 +1914,7 @@ function launchRocket() {
     gravity: -3.0, drag: 0.4, type: 'rocket', targetY,
     hue: PALETTE[Math.floor(Math.random() * PALETTE.length)]
   });
+  if (window.__fireworkSoundOn !== false && (!document.body.classList.contains('visitor-mode') || window.__visitorFxOn !== false)) Sound.fireworkWhistle();
 }
 
 function explodeRocket(rk) {
@@ -1856,12 +1932,16 @@ function explodeRocket(rk) {
       gravity: -2.2, drag: 1.3, type: 'spark'
     });
   }
-  Sound.smallSparkle();
+  if (window.__fireworkSoundOn !== false) {
+    Sound.fireworkBoom();
+    if (Math.random() < 0.45) Sound.smallSparkle();
+  }
 }
 
 let fireworkUntil = 0, nextFireworkAt = 0;
 function startFireworks(seconds) {
   if (document.body.classList.contains('visitor-mode') && window.__visitorFxOn === false) return false;
+  if (window.__fireworkSoundOn !== false) Sound.init();
   const now = perfNow();
   fireworkUntil = Math.max(fireworkUntil, now + seconds);
   for (let i = 0; i < 4; i++) {
@@ -2035,6 +2115,7 @@ function pickGift(clientX, clientY) {
   const ray = rayFromScreen(clientX, clientY);
   let best = -1, bestT = Infinity;
   gifts.forEach((g, i) => {
+    if (g.disabled) return;
     const lo = v3TransformMat4(ray.origin, g.invMat);
     const ld = v3TransformDirMat4(ray.dir, g.invMat);
     const s = g.size;
@@ -2045,6 +2126,7 @@ function pickGift(clientX, clientY) {
   // 屏幕空间容差兜底（方便手机上点按小礼盒）
   let bestD = Infinity;
   gifts.forEach((g, i) => {
+    if (g.disabled) return;
     const sp = projectToScreen([g.center[0], g.center[1] + g.size.h * 0.2, g.center[2]]);
     if (!sp) return;
     const d = Math.hypot(sp.x - clientX, sp.y - clientY);
@@ -2326,6 +2408,7 @@ function renderFrame() {
 
   // 各礼物：盒身 -> 惊喜小摆件 -> 盒盖（或挂绳）
   gifts.forEach((g, i) => {
+    if (g.disabled) return;
     if (g.hanging && g.stringKeep === undefined) g.stringKeep = 1 - (g.openT || 0);
     const rim = (i === hoveredGift ? 0.65 : 0) + (i === beaconGift && now < beaconUntil ? 0.35 + 0.25 * Math.sin(now * 8) : 0);
     drawVBO(slotVBOs[i].body, g.worldMat, rim, null);
@@ -2366,6 +2449,7 @@ function renderFrame() {
 
   // 打开的礼物盒内发光与摆件底部光环
   gifts.forEach((g, i) => {
+    if (g.disabled) return;
     if (g.openT > 0.2) {
       const glowA = clamp(g.openT, 0, 1);
       pushSprite(glowBatch, g.center[0], g.center[1] + g.size.h * 0.45, g.center[2], g.size.w * 2.4, 1.0, 0.76, 0.28, 0.35 * glowA);
@@ -2399,7 +2483,7 @@ function renderFrame() {
   // 光环单独用 ring shape 画一遍（悬停/聚焦指示环）
   const ringBatch = [];
   gifts.forEach((g, i) => {
-    if (i === hoveredGift || (i === beaconGift && now < beaconUntil)) {
+    if (!g.disabled && (i === hoveredGift || (i === beaconGift && now < beaconUntil))) {
       const pr = 1 + 0.1 * Math.sin(now * 6);
       pushSprite(ringBatch, g.center[0], g.center[1] + g.size.h * 0.2, g.center[2], g.size.w * 2.3 * pr, 1.0, 0.84, 0.36, 0.9);
     }
@@ -2427,17 +2511,21 @@ function renderFrame() {
 
 /* ==================== UI：进度、抽屉、礼物卡片 ==================== */
 function updateProgressUI() {
-  const count = gifts.filter(g => g.opened).length;
+  const active = gifts.filter(g => !g.disabled);
+  const count = active.filter(g => g.opened).length;
   document.getElementById('openedCount').textContent = count;
-  document.getElementById('totalCount').textContent = gifts.length;
-  document.getElementById('progressFill').style.width = (count / gifts.length * 100) + '%';
-  document.getElementById('drawerStat').textContent = '已收集 ' + count + ' / ' + gifts.length;
+  document.getElementById('totalCount').textContent = active.length;
+  document.getElementById('progressFill').style.width = (active.length ? count / active.length * 100 : 0) + '%';
+  document.getElementById('drawerStat').textContent = '已收集 ' + count + ' / ' + active.length;
 }
 
 function renderDrawer() {
   const list = document.getElementById('drawerList');
+  let seq = 0;
   list.innerHTML = gifts.map((g, i) => {
-    const title = g.opened ? g.cfg.title : ('神秘礼物 #' + String(i + 1).padStart(2, '0'));
+    if (g.disabled) return '';
+    seq++;
+    const title = g.opened ? g.cfg.title : ('神秘礼物 #' + String(seq).padStart(2, '0'));
     return '<div class="drawer-item" data-focus="' + i + '">' +
       '<div class="di-icon">' + (g.opened ? g.cfg.icon : '🎁') + '</div>' +
       '<div class="di-info"><div class="di-title">' + title + '</div>' +
@@ -2589,7 +2677,7 @@ function renderModalContent(g) {
     bodyHTML = '<div class="interact-panel">' +
       '<div style="font-size:40px;color:#f6d186;margin-bottom:6px">✨</div>' +
       '<p>握紧星光魔法棒，对着圣诞树念一句：<br><b style="color:#ffe3a3">“Merry Christmas！”</b><br>整片夜空就会为你绽放烟花。</p>' +
-      '<button class="action-btn primary" data-act="fireworks">🎆 去圣诞树上看烟花</button></div>';
+      (document.body.classList.contains('visitor-mode') && window.__visitorFxOn === false ? '<button class="action-btn" disabled style="opacity:0.55">🎆 烟花由分享人固定关闭</button>' : '<button class="action-btn primary" data-act="fireworks">🎆 去圣诞树上看烟花</button>') + '</div>';
   } else if (cfg.type === 'trivia') {
     const t = TRIVIA[sessionState.triviaIdx % TRIVIA.length];
     bodyHTML = '<div class="interact-panel" style="text-align:left" id="triviaBox">' +
@@ -2600,7 +2688,7 @@ function renderModalContent(g) {
   } else if (cfg.type === 'redpacket') {
     const rpHTML = sessionState.rpResult
       ? '<div class="fortune-slip"><div class="fortune-rank">彩头到账</div><div class="fortune-text">' + sessionState.rpResult[0] + '</div><div class="fortune-sub">' + sessionState.rpResult[1] + '</div></div>'
-      : '<div style="font-size:15px;color:#ffe7b3;line-height:1.8">红包鼓鼓囊囊，<br>里面装的是新年的第一份好彩头！</div>';
+      : '<div style="font-size:17px;color:#ffe7b3;line-height:1.9;font-weight:600">' + escapeHTML(cfg.rpIntro || '') + '</div>';
     bodyHTML = '<div class="interact-panel">' + rpHTML +
       '<div style="margin-top:12px"><button class="action-btn primary" data-act="openrp">' + (sessionState.rpResult ? '🧧 再讨一个彩头' : '🧧 拆开红包') + '</button></div></div>';
   } else if (cfg.type === 'crown') {
@@ -2613,11 +2701,12 @@ function renderModalContent(g) {
       '<button class="action-btn primary" data-act="crown">👑 为自己加冕</button></div>';
   } else if (cfg.type === 'finale') {
     bodyHTML = '<div class="letter-paper" id="letterPaper"></div>' +
-      '<div style="text-align:center;margin-top:12px"><button class="action-btn primary" data-act="fireworks">🎆 为自己放一场烟花</button></div>';
+      '<div style="text-align:center;margin-top:12px">' + (document.body.classList.contains('visitor-mode') && window.__visitorFxOn === false ? '<button class="action-btn" disabled style="opacity:0.55">🎆 烟花由分享人固定关闭</button>' : '<button class="action-btn primary" data-act="fireworks">🎆 为自己放一场烟花</button>') + '</div>';
     setTimeout(() => startTypewriter(cfg.letter, false), 60);
   }
 
-  const hasNextUnopened = gifts.some(g2 => !g2.opened);
+  const activeGiftCount = gifts.filter(g2 => !g2.disabled).length;
+  const hasNextUnopened = gifts.some(g2 => !g2.disabled && !g2.opened);
   document.getElementById('giftCard').classList.toggle('no-top-illus', cfg.type === 'toy');
   document.getElementById('giftCard').innerHTML =
     '<button class="close-x card-close" data-act="close" aria-label="关闭">×</button>' +
@@ -2627,7 +2716,7 @@ function renderModalContent(g) {
     '<p class="card-desc">' + cfg.desc + '</p>' +
     '<div class="card-body">' + bodyHTML + '</div>' +
     '<div class="card-foot">' +
-      '<button class="action-btn primary" data-act="next">' + (hasNextUnopened ? '🎁 拆下一个未拆礼物' : '🎁 看看下一份礼物') + '</button>' +
+      (activeGiftCount > 1 ? '<button class="action-btn primary" data-act="next">' + (hasNextUnopened ? '🎁 拆下一个未拆礼物' : '🎁 看看下一份礼物') + '</button>' : '') +
       '<button class="action-btn" data-act="focus">🔭 去树上看它</button>' +
     '</div>' +
     '<button class="replay-link" data-act="replay">↻ 在树上重播拆盒动画</button>';
@@ -2687,7 +2776,7 @@ function closeModal() {
 
 function openGift(i, opts) {
   const g = gifts[i];
-  if (!g) return;
+  if (!g || g.disabled) return;
   opts = opts || {};
   Sound.init();
   const wasOpened = g.opened && g.openT >= 1;
@@ -2735,16 +2824,22 @@ document.getElementById('giftCard').addEventListener('click', e => {
     let next = -1;
     for (let k = 1; k <= gifts.length; k++) {
       const idx = (cur + k) % gifts.length;
-      if (!gifts[idx].opened) { next = idx; break; }
+      if (!gifts[idx].disabled && !gifts[idx].opened) { next = idx; break; }
     }
-    if (next < 0) next = (cur + 1) % gifts.length;
+    if (next < 0) {
+      for (let k = 1; k <= gifts.length; k++) {
+        const idx = (cur + k) % gifts.length;
+        if (!gifts[idx].disabled) { next = idx; break; }
+      }
+    }
+    if (next < 0) { closeModal(); return; }
     closeModal();
     openGift(next, { focus: true });
   } else if (act === 'stamp') {
     if (!stamps[g.cfgIndex]) {
       const d = new Date();
       stamps[g.cfgIndex] = (d.getMonth() + 1) + '月' + d.getDate() + '日';
-      lsSet(LS_KEYS.stamps, stamps);
+      if (!document.body.classList.contains('visitor-mode')) lsSet(LS_KEYS.stamps, stamps);
       Sound.stamp();
       spawnBurst(g.center, false);
       renderModalContent(g);
@@ -2785,11 +2880,12 @@ document.getElementById('giftCard').addEventListener('click', e => {
     const d = new Date();
     wishes.push({ text: v, date: (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0') });
     if (wishes.length > 60) wishes = wishes.slice(-60);
-    lsSet(LS_KEYS.wishes, wishes);
+    if (!document.body.classList.contains('visitor-mode')) lsSet(LS_KEYS.wishes, wishes);
     Sound.smallSparkle();
     renderModalContent(g);
     setTimeout(() => { const ni = document.getElementById('wishInput'); if (ni) ni.focus(); }, 30);
   } else if (act === 'fireworks') {
+    if (document.body.classList.contains('visitor-mode') && window.__visitorFxOn === false) { showToast('分享人关闭了烟花特效哦'); return; }
     closeModal();
     cam.goalRadius = 21.0;
     cam.goalTargetY = 6.0;
@@ -2854,10 +2950,9 @@ document.getElementById('drawerClose').addEventListener('click', () => setDrawer
 document.getElementById('drawerMask').addEventListener('click', () => setDrawer(false));
 document.getElementById('btnResetGifts').addEventListener('click', () => {
   if (document.body.classList.contains('visitor-mode')) { alert('访客模式下不能重置礼物哦'); return; }
-  gifts.forEach(g => { g.opened = false; g.openT = 0; });
-  persistOpened();
-  lsSet(LS_KEYS.stamps, {}); stamps = {};
-  updateProgressUI(); renderDrawer(); Sound.smallSparkle();
+  resetTreeGiftsFresh();
+  lsSet(LS_KEYS.stamps, {}); lsSet(LS_KEYS.wishes, []);
+  Sound.smallSparkle();
 });
 document.getElementById('btnResetView').addEventListener('click', () => { resetCamera(); Sound.init(); });
 
@@ -2886,6 +2981,7 @@ document.getElementById('btnRotate').addEventListener('click', function() {
 });
 window.__musicWanted = true;
 window.__visitorFxOn = true;
+window.__fireworkSoundOn = true;
 
 // 10 秒后提示条自动变淡
 setTimeout(() => { document.getElementById('hintBar').style.opacity = '0.45'; }, 11000);
@@ -2896,10 +2992,20 @@ const ORIG_GIFTS = JSON.parse(JSON.stringify(GIFTS));
 const ORIG_META = { title: '氧气之树', subtitle: 'Merry Christmas · 拆开树上的惊喜' };
 const LS_CUSTOM_KEY = 'xmas_tree_owner_custom_v1';
 const treeMeta = { title: ORIG_META.title, subtitle: ORIG_META.subtitle };
-const SHORT_FIELD_MAP = { tag: 'tag', title: 'title', desc: 'desc', letter: 'letter', cv: 'couponValue', cn: 'couponNote' };
+const SHORT_FIELD_MAP = { tag: 'tag', title: 'title', desc: 'desc', letter: 'letter', cv: 'couponValue', cn: 'couponNote', rp: 'rpIntro' };
 
 let ownerCustom = lsGet(LS_CUSTOM_KEY, { meta: null, overrides: {} });
 if (!ownerCustom || typeof ownerCustom !== 'object') ownerCustom = { meta: null, overrides: {} };
+if (ownerCustom.v !== 4) {
+  // v4 一次性迁移：默认「氧气之树」只保留赛博红包并更新其介绍；历史文字草稿保留以便随时恢复
+  ownerCustom.disabled = Object.assign({}, DEFAULT_O2_DISABLED);
+  if (!ownerCustom.overrides || typeof ownerCustom.overrides !== 'object') ownerCustom.overrides = {};
+  if (!ownerCustom.overrides[8] || typeof ownerCustom.overrides[8] !== 'object') ownerCustom.overrides[8] = {};
+  ownerCustom.overrides[8].desc = GIFTS[8].desc;
+  ownerCustom.overrides[8].rpIntro = GIFTS[8].rpIntro;
+  ownerCustom.v = 4;
+  lsSet(LS_CUSTOM_KEY, ownerCustom);
+}
 
 const shareState = {
   active: false,     // URL 是否带 #s= 分享载荷
@@ -2982,11 +3088,31 @@ function showToast(msg) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
 }
 
-function applyTreeCustom(meta, overridesFull) {
+function applyDisabledVisuals() {
+  gifts.forEach((g, i) => {
+    giftShadowData[i * 3] = g.hanging ? 0 : g.x;
+    giftShadowData[i * 3 + 1] = g.hanging ? 0 : g.z;
+    giftShadowData[i * 3 + 2] = (g.hanging || g.disabled) ? 0 : 1;
+    if (g.disabled) { g.opened = false; g.openT = 0; }
+  });
+  if (hoveredGift >= 0 && gifts[hoveredGift] && gifts[hoveredGift].disabled) {
+    hoveredGift = -1;
+    canvas.classList.remove('hoverGift');
+    document.getElementById('hoverTip').style.display = 'none';
+  }
+  if (beaconGift >= 0 && gifts[beaconGift] && gifts[beaconGift].disabled) beaconGift = -1;
+  if (modalGiftIdx >= 0 && gifts[modalGiftIdx] && gifts[modalGiftIdx].disabled) closeModal();
+  updateProgressUI();
+  renderDrawer();
+}
+
+function applyTreeCustom(meta, overridesFull, disabledMap) {
   // 先原地恢复默认字段（保持 gifts[i].cfg 对象引用不变）
   GIFTS.forEach((g, i) => {
     Object.keys(ORIG_GIFTS[i]).forEach(k => { g[k] = ORIG_GIFTS[i][k]; });
   });
+  const effDis = (disabledMap && typeof disabledMap === 'object') ? disabledMap : DEFAULT_O2_DISABLED;
+  gifts.forEach(g => { g.disabled = !!effDis[g.cfgIndex]; });
   treeMeta.title = (meta && typeof meta.title === 'string' && meta.title.trim()) ? meta.title.trim() : ORIG_META.title;
   treeMeta.subtitle = (meta && typeof meta.subtitle === 'string' && meta.subtitle.trim()) ? meta.subtitle.trim() : ORIG_META.subtitle;
 
@@ -3010,13 +3136,17 @@ function applyTreeCustom(meta, overridesFull) {
   document.querySelector('.brand h1').textContent = treeMeta.title;
   document.querySelector('.brand p').textContent = treeMeta.subtitle;
   document.title = treeMeta.title + ' · Merry Christmas';
+  applyDisabledVisuals();
 }
 
 function compactCustomFromState() {
-  const m = {}, g = {};
+  const m = {}, g = {}, d = {};
   if (treeMeta.title !== ORIG_META.title) m.t = treeMeta.title;
   if (treeMeta.subtitle !== ORIG_META.subtitle) m.s = treeMeta.subtitle;
+  const disMap = {};
+  gifts.forEach(gi => { if (gi.disabled) { disMap[gi.cfgIndex] = 1; d[gi.cfgIndex] = 1; } });
   GIFTS.forEach((item, idx) => {
+    if (disMap[idx]) return;
     let entry = null;
     Object.keys(SHORT_FIELD_MAP).forEach(shortK => {
       const fullK = SHORT_FIELD_MAP[shortK];
@@ -3027,21 +3157,24 @@ function compactCustomFromState() {
     });
     if (entry) g[idx] = entry;
   });
-  return { m, g };
+  return { m, g, d };
 }
 
 function buildShareUrl(usePwd, rawPwd, baseUrl, shareOpts) {
-  const { m, g } = compactCustomFromState();
-  const payload = { v: 1 };
+  const { m, g, d } = compactCustomFromState();
+  const payload = { v: 1, d };
   if (Object.keys(m).length) payload.m = m;
   if (Object.keys(g).length) payload.g = g;
-  payload.s = shareOpts || {
+  const baseSo = {
     m: window.__musicWanted === false ? 0 : 1,
     l: (typeof lightModeIdx === 'number' ? lightModeIdx : 0),
     sn: snowEnabled.value ? 1 : 0,
     r: autoRotate ? 1 : 0,
-    fx: 1
+    fx: 1,
+    fs: window.__fireworkSoundOn === false ? 0 : 1
   };
+  payload.s = shareOpts ? Object.assign(baseSo, shareOpts) : baseSo;
+  if (payload.s.fs === undefined) payload.s.fs = 1;
   let cleanPwd = '';
   if (usePwd) {
     cleanPwd = String(rawPwd || '').replace(/^\s+|\s+$/g, '');
@@ -3083,6 +3216,14 @@ window.addEventListener('keydown', e => { if (e.key !== 'Escape') tryAutoStartMu
 function resetTreeGiftsFresh() {
   closeModal();
   gifts.forEach(g => { g.opened = false; g.openT = 0; });
+  stamps = {};
+  wishes = [];
+  sessionState.rpResult = null;
+  sessionState.fortuneIdx = -1;
+  sessionState.triviaIdx = 0;
+  sessionState.hugs = 0;
+  sessionState.crownedName = '';
+  sessionState.finalePlayed = false;
   sparks.length = 0;
   fireworkUntil = 0; nextFireworkAt = 0;
   updateProgressUI();
@@ -3091,7 +3232,7 @@ function resetTreeGiftsFresh() {
 
 function applyVisitorLockedSettings() {
   const p = shareState.payload || {};
-  const s = p.s || { m: 1, l: 0, sn: 1, r: 1, fx: 1 };
+  const s = p.s || { m: 1, l: 0, sn: 1, r: 1, fx: 1, fs: 1 };
   window.__musicWanted = (s.m === undefined ? true : !!s.m);
   const lm = (typeof s.l === 'number' && LIGHT_MODES[s.l]) ? s.l : 0;
   lightModeIdx = lm;
@@ -3099,6 +3240,8 @@ function applyVisitorLockedSettings() {
   snowEnabled.value = (s.sn === undefined ? true : !!s.sn);
   autoRotate = (s.r === undefined ? true : !!s.r);
   window.__visitorFxOn = (s.fx === undefined ? true : !!s.fx);
+  window.__fireworkSoundOn = (s.fs === undefined ? true : !!s.fs);
+  if (!window.__musicWanted && Sound.musicOn) Sound.toggleMusic(false);
   document.getElementById('btnSnow').classList.toggle('active', snowEnabled.value);
   document.getElementById('btnRotate').classList.toggle('active', autoRotate);
   document.getElementById('btnMusic').classList.toggle('active', window.__musicWanted);
@@ -3182,9 +3325,18 @@ function initShareOrOwnerMode() {
       shareState.unlocked = !payload.k;
       document.body.classList.add('visitor-mode');
 
-      // 应用链接中携带的定制文案（不读访客本地 ownerCustom，保证每个链接打开内容一致）
+      // 应用链接中携带的定制文案与废除设置（不读访客本地 ownerCustom，保证每个链接打开内容一致）
+      const hasD = !!(payload.d && typeof payload.d === 'object');
       const mFull = payload.m ? { title: payload.m.t, subtitle: payload.m.s } : null;
-      applyTreeCustom(mFull, payload.g || null);
+      let visitorG = payload.g || null;
+      if (!hasD) {
+        // 兼容旧分享链接：按新「氧气之树」默认只保留红包，并同步红包新介绍
+        visitorG = JSON.parse(JSON.stringify(payload.g || {}));
+        if (!visitorG['8']) visitorG['8'] = {};
+        visitorG['8'].desc = ORIG_GIFTS[8].desc;
+        visitorG['8'].rp = ORIG_GIFTS[8].rpIntro;
+      }
+      applyTreeCustom(mFull, visitorG, hasD ? payload.d : DEFAULT_O2_DISABLED);
 
       document.getElementById('drawerSub').textContent = '访客模式下只能观赏和拆礼物哦。点击任意礼物镜头会转过去，点「拆开」直接拆礼物～';
 
@@ -3197,7 +3349,7 @@ function initShareOrOwnerMode() {
     } else {
       // 链接被截断或不完整：退回干净的默认地址并提示
       try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (e) {}
-      applyTreeCustom(ownerCustom.meta, ownerCustom.overrides);
+      applyTreeCustom(ownerCustom.meta, ownerCustom.overrides, ownerCustom.disabled);
       setTimeout(() => showToast('分享链接似乎不完整，已为你打开默认圣诞树'), 600);
       return;
     }
@@ -3205,7 +3357,7 @@ function initShareOrOwnerMode() {
   // 主人模式：应用本地保存的定制
   shareState.active = false;
   document.body.classList.remove('visitor-mode');
-  applyTreeCustom(ownerCustom.meta, ownerCustom.overrides);
+  applyTreeCustom(ownerCustom.meta, ownerCustom.overrides, ownerCustom.disabled);
 }
 
 // hash 被外部修改时重载，确保 URL 模式与页面严格一致
@@ -3222,18 +3374,31 @@ function closeCustomizeModal() {
   document.getElementById('customModal').classList.remove('show');
 }
 function renderCustomizeForm() {
+  let enabledCount = 0;
+  GIFTS.forEach((_, i) => { if (!(ownerCustom.disabled && ownerCustom.disabled[i])) enabledCount++; });
   let html = '<div class="cust-section-title">🌟 圣诞树名字与落款</div>' +
     '<div class="cust-gift-item">' +
     '<span class="cust-label">树的名字（显示在左上角标题）</span>' +
     '<input class="wish-input" id="custTreeTitle" maxlength="24" value="' + escapeHTML(treeMeta.title) + '">' +
     '<span class="cust-label">副标题 / 落款（例如：送给特别的你）</span>' +
     '<input class="wish-input" id="custTreeSub" maxlength="40" value="' + escapeHTML(treeMeta.subtitle) + '">' +
-    '</div><div class="cust-section-title">🎁 16 份礼物的文字（改哪份填哪份）</div>';
+    '</div><div class="cust-section-title">🎁 礼物设置（勾选「废除」即从树上和清单移除，当前启用 <span id="custEnabledCount">' + enabledCount + '</span> / 16 份）</div>' +
+    '<div class="cust-quick-row">' +
+    '<button type="button" class="cust-quick-btn" id="custOnlyRedpacket">🧧 只留赛博红包</button>' +
+    '<button type="button" class="cust-quick-btn" id="custEnableAll">✨ 全部启用</button>' +
+    '<span style="font-size:11.5px;color:var(--muted);align-self:center">选好后点下方「保存定制」生效</span>' +
+    '</div>';
   GIFTS.forEach((g, idx) => {
-    html += '<div class="cust-gift-item"><div class="cust-gift-head"><span>' + (g.icon || '🎁') + ' ' + ORIG_GIFTS[idx].tag + '</span><small>礼盒 #' + (idx + 1) + '</small></div>';
+    const isDis = !!(ownerCustom.disabled && ownerCustom.disabled[idx]);
+    html += '<div class="cust-gift-item' + (isDis ? ' is-disabled' : '') + '" data-gift-box="' + idx + '">';
+    html += '<div class="cust-gift-head"><span>' + (g.icon || '🎁') + ' ' + ORIG_GIFTS[idx].tag + '</span><small>礼盒 #' + (idx + 1) + '</small></div>';
+    html += '<label class="cust-dis-label"><span>🚫 废除这份礼物（不在树上和清单出现）</span><input type="checkbox" data-disable-idx="' + idx + '"' + (isDis ? ' checked' : '') + '></label>';
     html += '<span class="cust-label">小标签 / 名称</span><input class="wish-input" data-cfg="' + idx + '" data-field="tag" maxlength="20" value="' + escapeHTML(g.tag) + '">';
     html += '<span class="cust-label">礼物卡片大标题</span><input class="wish-input" data-cfg="' + idx + '" data-field="title" maxlength="30" value="' + escapeHTML(g.title) + '">';
     html += '<span class="cust-label">一句话介绍</span><input class="wish-input" data-cfg="' + idx + '" data-field="desc" maxlength="80" value="' + escapeHTML(g.desc) + '">';
+    if (g.type === 'redpacket') {
+      html += '<span class="cust-label">红包卡片内容（主人自己写，打开红包时显示）</span><input class="wish-input" data-cfg="' + idx + '" data-field="rpIntro" maxlength="120" value="' + escapeHTML(g.rpIntro || '') + '">';
+    }
     if (g.type === 'coupon') {
       html += '<span class="cust-label">兑换券面额内容</span><input class="wish-input" data-cfg="' + idx + '" data-field="couponValue" maxlength="40" value="' + escapeHTML(g.couponValue || '') + '">';
       html += '<span class="cust-label">兑换券备注说明</span><textarea class="edit-textarea" data-cfg="' + idx + '" data-field="couponNote" maxlength="300">' + escapeHTML(g.couponNote || '') + '</textarea>';
@@ -3245,6 +3410,37 @@ function renderCustomizeForm() {
   document.getElementById('customFormWrap').innerHTML = html;
 }
 
+function refreshCustDisableUI() {
+  let n = 0;
+  document.querySelectorAll('#customFormWrap [data-disable-idx]').forEach(chk => {
+    const idx = chk.getAttribute('data-disable-idx');
+    const box = document.querySelector('#customFormWrap [data-gift-box="' + idx + '"]');
+    if (box) box.classList.toggle('is-disabled', chk.checked);
+    if (!chk.checked) n++;
+  });
+  const el = document.getElementById('custEnabledCount');
+  if (el) el.textContent = n;
+}
+
+document.getElementById('customFormWrap').addEventListener('change', e => {
+  if (e.target && e.target.hasAttribute('data-disable-idx')) refreshCustDisableUI();
+});
+document.getElementById('customFormWrap').addEventListener('click', e => {
+  if (!e.target) return;
+  if (e.target.id === 'custOnlyRedpacket') {
+    document.querySelectorAll('#customFormWrap [data-disable-idx]').forEach(chk => {
+      const idx = parseInt(chk.getAttribute('data-disable-idx'), 10);
+      chk.checked = GIFTS[idx].type !== 'redpacket';
+    });
+    refreshCustDisableUI();
+    showToast('已勾选为只留红包，点「保存定制」生效');
+  } else if (e.target.id === 'custEnableAll') {
+    document.querySelectorAll('#customFormWrap [data-disable-idx]').forEach(chk => { chk.checked = false; });
+    refreshCustDisableUI();
+    showToast('已全部启用，点「保存定制」生效');
+  }
+});
+
 document.getElementById('btnCustomize').addEventListener('click', openCustomizeModal);
 document.getElementById('customClose').addEventListener('click', closeCustomizeModal);
 document.getElementById('customModal').addEventListener('click', e => { if (e.target.id === 'customModal') closeCustomizeModal(); });
@@ -3252,7 +3448,7 @@ document.getElementById('customModal').addEventListener('click', e => { if (e.ta
 document.getElementById('customSave').addEventListener('click', () => {
   const tVal = document.getElementById('custTreeTitle').value.trim() || ORIG_META.title;
   const sVal = document.getElementById('custTreeSub').value.trim() || ORIG_META.subtitle;
-  const ov = {};
+  const ov = {}, dis = {};
   document.querySelectorAll('#customFormWrap [data-cfg][data-field]').forEach(el => {
     const idx = parseInt(el.getAttribute('data-cfg'), 10);
     const field = el.getAttribute('data-field');
@@ -3260,19 +3456,24 @@ document.getElementById('customSave').addEventListener('click', () => {
     if (!ov[idx]) ov[idx] = {};
     ov[idx][field] = val;
   });
-  ownerCustom = { meta: { title: tVal, subtitle: sVal }, overrides: ov };
+  document.querySelectorAll('#customFormWrap [data-disable-idx]').forEach(chk => {
+    if (chk.checked) dis[parseInt(chk.getAttribute('data-disable-idx'), 10)] = 1;
+  });
+  const activeN = GIFTS.length - Object.keys(dis).length;
+  if (activeN < 1) { showToast('至少要保留 1 份礼物哦，不能全部废除'); return; }
+  ownerCustom = { meta: { title: tVal, subtitle: sVal }, overrides: ov, disabled: dis, v: 4 };
   lsSet(LS_CUSTOM_KEY, ownerCustom);
-  applyTreeCustom(ownerCustom.meta, ownerCustom.overrides);
+  applyTreeCustom(ownerCustom.meta, ownerCustom.overrides, ownerCustom.disabled);
   closeCustomizeModal();
-  showToast('定制已保存！点右上角「分享」就能发给朋友啦');
+  showToast('定制已保存！当前启用 ' + activeN + ' 份礼物，点右上角「分享」就能发给朋友啦');
 });
 
 document.getElementById('customResetDefault').addEventListener('click', () => {
-  ownerCustom = { meta: null, overrides: {} };
+  ownerCustom = { meta: null, overrides: {}, disabled: Object.assign({}, DEFAULT_O2_DISABLED), v: 4 };
   lsSet(LS_CUSTOM_KEY, ownerCustom);
-  applyTreeCustom(null, null);
+  applyTreeCustom(null, null, ownerCustom.disabled);
   renderCustomizeForm();
-  showToast('已恢复默认树名与礼物文案');
+  showToast('已恢复「氧气之树」默认（只留赛博红包）');
 });
 
 /* ---- 主人：分享弹窗 ---- */
@@ -3285,6 +3486,7 @@ function openShareModal() {
   document.getElementById('shareOptSnow').checked = !!snowEnabled.value;
   document.getElementById('shareOptRotate').checked = !!autoRotate;
   document.getElementById('shareOptFireworks').checked = true;
+  document.getElementById('shareOptFireworkSound').checked = window.__fireworkSoundOn !== false;
   document.getElementById('shareOptLights').value = String(lightModeIdx || 0);
   document.getElementById('shareModal').classList.add('show');
 }
@@ -3315,7 +3517,8 @@ document.getElementById('btnGenShare').addEventListener('click', () => {
       l: parseInt(document.getElementById('shareOptLights').value, 10) || 0,
       sn: document.getElementById('shareOptSnow').checked ? 1 : 0,
       r: document.getElementById('shareOptRotate').checked ? 1 : 0,
-      fx: document.getElementById('shareOptFireworks').checked ? 1 : 0
+      fx: document.getElementById('shareOptFireworks').checked ? 1 : 0,
+      fs: document.getElementById('shareOptFireworkSound').checked ? 1 : 0
     };
     res = buildShareUrl(usePwd, pwd, base, shareOpts);
   } catch (err) {
@@ -3333,7 +3536,8 @@ document.getElementById('btnGenShare').addEventListener('click', () => {
   const warn = res.url.length > 30000 ? '<br><span style="color:#ff9aa2">提示：文案较多导致链接偏长，部分聊天软件粘贴可能截断，建议直接复制链接发送或适当精简。</span>' : '';
   document.getElementById('shareMetaInfo').innerHTML =
     '模式：' + (res.hasPwd ? '<b style="color:#ffe3a3">已加密密码锁</b>（对方需输入密码才能拆礼物）' : '<b style="color:#ffe3a3">免密只读</b>（对方点开直接拆礼物）') +
-    '<br>固定氛围：音乐' + (res.payload.s.m ? '开' : '关') + ' · ' + LIGHT_MODES[res.payload.s.l].name + ' · 下雪' + (res.payload.s.sn ? '开' : '关') + ' · 旋转' + (res.payload.s.r ? '开' : '关') + ' · 烟花' + (res.payload.s.fx ? '开' : '关') +
+    '<br>固定氛围：音乐' + (res.payload.s.m ? '开' : '关') + ' · ' + LIGHT_MODES[res.payload.s.l].name + ' · 下雪' + (res.payload.s.sn ? '开' : '关') + ' · 旋转' + (res.payload.s.r ? '开' : '关') + ' · 烟花' + (res.payload.s.fx ? '开' : '关') + ' · 烟花音效' + (res.payload.s.fs ? '开' : '关') +
+    '<br>树上礼物：' + (16 - Object.keys(res.payload.d || {}).length) + ' / 16 份启用' + (Object.keys(res.payload.d || {}).length ? '（其余 ' + Object.keys(res.payload.d || {}).length + ' 份已废除）' : '') +
     '<br>链接长度：' + res.url.length + ' 字符（配置已编码在 # 号后，不会发给服务器）' + warn;
   Sound.init(); Sound.smallSparkle();
 });
@@ -3434,6 +3638,12 @@ window.__treeApp = {
       lightModeIdx,
       snowEnabled: !!snowEnabled.value,
       fxOn: window.__visitorFxOn !== false,
+      fxSoundOn: window.__fireworkSoundOn !== false,
+      activeGiftCount: gifts.filter(g => !g.disabled).length,
+      disabledCfgIndices: gifts.filter(g => g.disabled).map(g => g.cfgIndex).sort((a, b) => a - b),
+      stampCount: Object.keys(stamps || {}).length,
+      wishCount: (wishes || []).length,
+      rpResult: sessionState.rpResult ? sessionState.rpResult[0] : null,
       openedCount: gifts.filter(g => g.opened).length,
       fireworkActive: perfNow() < fireworkUntil,
       toolbarShown: getComputedStyle(document.querySelector('.toolbar')).display !== 'none',
