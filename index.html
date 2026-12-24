@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>圣诞星愿树 · Merry Christmas</title>
+<title>氧气之树 · Merry Christmas</title>
 <style>
   :root {
     --gold: #f6d186;
@@ -276,6 +276,7 @@
   .pill-btn.gold-cta { background: linear-gradient(135deg, rgba(246,209,134,0.26), rgba(212,164,76,0.16)); border-color: rgba(246,209,134,0.6); color: #ffe7b3; }
   .pill-btn.gold-cta:hover { background: linear-gradient(135deg, rgba(246,209,134,0.42), rgba(212,164,76,0.28)); }
   body.visitor-mode .owner-only { display: none !important; }
+  body.visitor-mode .toolbar { display: none !important; }
   body.visitor-mode #btnResetGifts { display: none !important; }
   body.visitor-mode .drawer-foot { justify-content: center; }
 
@@ -321,6 +322,9 @@
   .perm-list b { color: #ffe3a3; }
   .check-row { display: flex; align-items: center; gap: 9px; font-size: 13.5px; color: var(--text); cursor: pointer; margin-bottom: 12px; }
   .check-row input { accent-color: #e63946; width: 16px; height: 16px; cursor: pointer; }
+  .share-set-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; margin-bottom: 8px; }
+  .share-set-grid .check-row { margin-bottom: 6px; font-size: 13px; }
+  select.wish-input option { background: #142344; color: #f4f1ea; }
   .pwd-row { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; }
   .pwd-row .wish-input { margin-bottom: 0; }
   .share-link-box {
@@ -356,7 +360,7 @@
   #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
   @media (max-width: 760px) {
-    .visitor-bar { top: 150px; left: 12px; transform: none; padding: 6px 7px 6px 12px; font-size: 11.5px; gap: 8px; }
+    .visitor-bar { top: 66px; left: 12px; transform: none; padding: 6px 7px 6px 12px; font-size: 11.5px; gap: 8px; }
     .visitor-exit-btn { padding: 4px 11px; font-size: 11px; }
   }
 
@@ -388,14 +392,14 @@
 <canvas id="glCanvas"></canvas>
 
 <div class="brand">
-  <h1>圣诞星愿树</h1>
+  <h1>氧气之树</h1>
   <p>Merry Christmas · 拆开树上的惊喜</p>
 </div>
 
 <div class="toolbar">
   <button class="pill-btn owner-only" id="btnCustomize" title="定制树名与礼物文字">✎ <span>定制</span></button>
   <button class="pill-btn owner-only gold-cta" id="btnShare" title="生成只读分享链接">↗ <span>分享</span></button>
-  <button class="pill-btn" id="btnMusic" title="开关圣诞八音盒音乐">🎵 <span>音乐</span></button>
+  <button class="pill-btn active" id="btnMusic" title="开关圣诞八音盒音乐">🎵 <span>音乐</span></button>
   <button class="pill-btn" id="btnLights" title="切换彩灯光效">💡 <span id="lightLabel">暖金灯光</span></button>
   <button class="pill-btn active" id="btnSnow" title="开关下雪">❄️ <span>下雪</span></button>
   <button class="pill-btn active" id="btnRotate" title="开关自动旋转">⟳ <span>旋转</span></button>
@@ -455,7 +459,7 @@
       <svg width="58" height="58" viewBox="0 0 64 64"><rect x="14" y="28" width="36" height="28" rx="7" fill="url(#lockG)"/><path d="M21 28 V20 a11 11 0 0 1 22 0 V28" fill="none" stroke="#f6d186" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="40" r="4" fill="#3a2610"/><rect x="30" y="41" width="4" height="8" rx="2" fill="#3a2610"/><defs><linearGradient id="lockG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0c2"/><stop offset="1" stop-color="#d4a44c"/></linearGradient></defs></svg>
     </div>
     <div style="font-size:11.5px;letter-spacing:2px;color:#f6d186;margin-bottom:4px">🎄 圣诞密语保护</div>
-    <h3 class="gate-title" id="gateTreeTitle">圣诞星愿树</h3>
+    <h3 class="gate-title" id="gateTreeTitle">氧气之树</h3>
     <p class="gate-sub">朋友送给你的这棵圣诞树设了密码。<br>输入密码才能进来拆礼物哦～</p>
     <input type="password" class="wish-input" id="gatePwdInput" placeholder="请输入访问密码" autocomplete="off" style="text-align:center;font-size:14px;padding:12px">
     <div class="gate-err" id="gateErr">密码不对，再试一次吧～</div>
@@ -503,12 +507,29 @@
         ✓ 可以旋转观赏、拆礼物看卡片<br>
         ✓ <b>不能</b>修改树名 / 礼物文案 / 定制内容<br>
         ✓ <b>不能</b>点击「重新包装全部礼物」重置礼物<br>
+        ✓ 音乐 / 灯光 / 下雪 / 旋转 / 烟花按你固定的效果展示（访客不能改）<br>
+        ✓ 每次进入或重新进入都会重置为 16 份全新未拆礼物<br>
         ✓ 随时可以点顶部「退出」离开这棵分享树
       </div>
       <label class="check-row"><input type="checkbox" id="shareUsePwd"> 设置访问密码（可选，不设密码点开即看）</label>
       <div class="pwd-row" id="sharePwdRow" style="display:none">
         <input type="password" class="wish-input" id="sharePwdInput" placeholder="设一个密码，例如 noel2026" autocomplete="off">
         <button class="mini-btn" id="sharePwdToggle" style="flex:0 0 auto;padding:10px 12px">显示</button>
+      </div>
+      <div class="cust-section-title" style="margin-top:4px">🎛 氛围设置（由你固定，访客不能自己动）</div>
+      <div class="share-set-grid">
+        <label class="check-row"><input type="checkbox" id="shareOptMusic" checked> 🎵 音乐开启</label>
+        <label class="check-row"><input type="checkbox" id="shareOptSnow" checked> ❄️ 下雪开启</label>
+        <label class="check-row"><input type="checkbox" id="shareOptRotate" checked> ⟳ 自动旋转开启</label>
+        <label class="check-row"><input type="checkbox" id="shareOptFireworks" checked> 🎆 烟花特效开启</label>
+      </div>
+      <div class="pwd-row" style="margin-bottom:14px">
+        <span style="font-size:13px;white-space:nowrap;color:var(--text)">💡 固定灯光：</span>
+        <select id="shareOptLights" class="wish-input" style="margin-bottom:0;padding:9px 10px">
+          <option value="0" selected>暖金灯光</option>
+          <option value="1">炫彩灯效</option>
+          <option value="2">冰蓝梦境</option>
+        </select>
       </div>
       <button class="action-btn primary gate-btn-full" id="btnGenShare">↗ 生成分享链接</button>
       <div id="shareResult" style="display:none;margin-top:16px">
@@ -1772,11 +1793,12 @@ gifts.forEach((g, i) => {
 const topperStarVBO = createVBO(buildStar3D(0, 0, 0, 0.46, 0.19, 0.12, [1.0, 0.80, 0.28], 0.5));
 
 /* ==================== 持久化状态恢复 ==================== */
-const savedOpened = lsGet(LS_KEYS.opened, []);
+const savedOpened = (window.location.hash || '').indexOf('#s=') === 0 ? [] : lsGet(LS_KEYS.opened, []);
 if (Array.isArray(savedOpened)) {
   savedOpened.forEach(i => { if (gifts[i]) { gifts[i].opened = true; gifts[i].openT = 1; } });
 }
 function persistOpened() {
+  if (document.body.classList.contains('visitor-mode') || (window.location.hash || '').indexOf('#s=') === 0) return;
   lsSet(LS_KEYS.opened, gifts.map((g, i) => g.opened ? i : -1).filter(i => i >= 0));
 }
 let stamps = lsGet(LS_KEYS.stamps, {});
@@ -1839,6 +1861,7 @@ function explodeRocket(rk) {
 
 let fireworkUntil = 0, nextFireworkAt = 0;
 function startFireworks(seconds) {
+  if (document.body.classList.contains('visitor-mode') && window.__visitorFxOn === false) return false;
   const now = perfNow();
   fireworkUntil = Math.max(fireworkUntil, now + seconds);
   for (let i = 0; i < 4; i++) {
@@ -2840,22 +2863,29 @@ document.getElementById('btnResetView').addEventListener('click', () => { resetC
 
 /* ---- 右上角工具栏 ---- */
 document.getElementById('btnMusic').addEventListener('click', function() {
-  const on = Sound.toggleMusic();
+  if (document.body.classList.contains('visitor-mode')) return;
+  window.__musicWanted = !Sound.musicOn;
+  const on = Sound.toggleMusic(window.__musicWanted);
   this.classList.toggle('active', on);
 });
 document.getElementById('btnLights').addEventListener('click', function() {
+  if (document.body.classList.contains('visitor-mode')) return;
   lightModeIdx = (lightModeIdx + 1) % LIGHT_MODES.length;
   document.getElementById('lightLabel').textContent = LIGHT_MODES[lightModeIdx].name;
   Sound.smallSparkle();
 });
 document.getElementById('btnSnow').addEventListener('click', function() {
+  if (document.body.classList.contains('visitor-mode')) return;
   snowEnabled.value = !snowEnabled.value;
   this.classList.toggle('active', snowEnabled.value);
 });
 document.getElementById('btnRotate').addEventListener('click', function() {
+  if (document.body.classList.contains('visitor-mode')) return;
   autoRotate = !autoRotate;
   this.classList.toggle('active', autoRotate);
 });
+window.__musicWanted = true;
+window.__visitorFxOn = true;
 
 // 10 秒后提示条自动变淡
 setTimeout(() => { document.getElementById('hintBar').style.opacity = '0.45'; }, 11000);
@@ -2863,7 +2893,7 @@ setTimeout(() => { document.getElementById('hintBar').style.opacity = '0.45'; },
 
 /* ==================== 🔗 分享系统（主人定制 / 只读访客链接 / 可选密码 / 退出页） ==================== */
 const ORIG_GIFTS = JSON.parse(JSON.stringify(GIFTS));
-const ORIG_META = { title: '圣诞星愿树', subtitle: 'Merry Christmas · 拆开树上的惊喜' };
+const ORIG_META = { title: '氧气之树', subtitle: 'Merry Christmas · 拆开树上的惊喜' };
 const LS_CUSTOM_KEY = 'xmas_tree_owner_custom_v1';
 const treeMeta = { title: ORIG_META.title, subtitle: ORIG_META.subtitle };
 const SHORT_FIELD_MAP = { tag: 'tag', title: 'title', desc: 'desc', letter: 'letter', cv: 'couponValue', cn: 'couponNote' };
@@ -3000,11 +3030,18 @@ function compactCustomFromState() {
   return { m, g };
 }
 
-function buildShareUrl(usePwd, rawPwd, baseUrl) {
+function buildShareUrl(usePwd, rawPwd, baseUrl, shareOpts) {
   const { m, g } = compactCustomFromState();
   const payload = { v: 1 };
   if (Object.keys(m).length) payload.m = m;
   if (Object.keys(g).length) payload.g = g;
+  payload.s = shareOpts || {
+    m: window.__musicWanted === false ? 0 : 1,
+    l: (typeof lightModeIdx === 'number' ? lightModeIdx : 0),
+    sn: snowEnabled.value ? 1 : 0,
+    r: autoRotate ? 1 : 0,
+    fx: 1
+  };
   let cleanPwd = '';
   if (usePwd) {
     cleanPwd = String(rawPwd || '').replace(/^\s+|\s+$/g, '');
@@ -3029,13 +3066,57 @@ function updateVisitorBarText() {
   document.getElementById('visitorModeText').textContent = hasLock ? '✦ 访客模式（已解锁）· 仅可拆礼物看' : '✦ 访客模式 · 仅可拆礼物看';
 }
 
+function tryAutoStartMusic() {
+  if (window.__musicWanted === false || Sound.musicOn) return;
+  const gateOn = document.getElementById('gateOverlay').classList.contains('show');
+  const exitOn = document.getElementById('exitOverlay').classList.contains('show');
+  if (gateOn || exitOn) return;
+  Sound.init();
+  if (Sound.ctx && Sound.ctx.state === 'suspended') { try { Sound.ctx.resume(); } catch (e) {} }
+  const on = Sound.toggleMusic(true);
+  document.getElementById('btnMusic').classList.toggle('active', on);
+}
+window.addEventListener('pointerdown', tryAutoStartMusic, { passive: true });
+window.addEventListener('touchstart', tryAutoStartMusic, { passive: true });
+window.addEventListener('keydown', e => { if (e.key !== 'Escape') tryAutoStartMusic(); });
+
+function resetTreeGiftsFresh() {
+  closeModal();
+  gifts.forEach(g => { g.opened = false; g.openT = 0; });
+  sparks.length = 0;
+  fireworkUntil = 0; nextFireworkAt = 0;
+  updateProgressUI();
+  renderDrawer();
+}
+
+function applyVisitorLockedSettings() {
+  const p = shareState.payload || {};
+  const s = p.s || { m: 1, l: 0, sn: 1, r: 1, fx: 1 };
+  window.__musicWanted = (s.m === undefined ? true : !!s.m);
+  const lm = (typeof s.l === 'number' && LIGHT_MODES[s.l]) ? s.l : 0;
+  lightModeIdx = lm;
+  document.getElementById('lightLabel').textContent = LIGHT_MODES[lm].name;
+  snowEnabled.value = (s.sn === undefined ? true : !!s.sn);
+  autoRotate = (s.r === undefined ? true : !!s.r);
+  window.__visitorFxOn = (s.fx === undefined ? true : !!s.fx);
+  document.getElementById('btnSnow').classList.toggle('active', snowEnabled.value);
+  document.getElementById('btnRotate').classList.toggle('active', autoRotate);
+  document.getElementById('btnMusic').classList.toggle('active', window.__musicWanted);
+}
+
 function enterVisitorUnlocked() {
+  applyVisitorLockedSettings();
+  resetTreeGiftsFresh();
   shareState.unlocked = true;
   shareState.exited = false;
   updateVisitorBarText();
   document.getElementById('gateOverlay').classList.remove('show');
   document.getElementById('exitOverlay').classList.remove('show');
   document.getElementById('visitorBar').classList.add('show');
+  tryAutoStartMusic();
+  if (!Sound.musicOn && window.__musicWanted) {
+    showToast('轻点屏幕任意处即可开启圣诞音乐 ♪');
+  }
 }
 
 function showPasswordGate() {
@@ -3076,7 +3157,8 @@ function attemptShareUnlock() {
     enterVisitorUnlocked();
     Sound.init();
     Sound.chime();
-    startFireworks(2.4);
+    tryAutoStartMusic();
+    if (window.__visitorFxOn !== false) startFireworks(2.4);
     showToast('解锁成功，圣诞快乐！点击礼盒拆礼物吧');
   } else {
     document.getElementById('gateErr').textContent = '密码不对，再试一次吧～';
@@ -3199,6 +3281,11 @@ function openShareModal() {
   if (shareState.active) { showToast('访客模式下不能再生成分享链接哦'); return; }
   closeModal(); setDrawer(false); closeCustomizeModal();
   document.getElementById('shareBaseUrl').value = window.location.href.split('#')[0];
+  document.getElementById('shareOptMusic').checked = window.__musicWanted !== false;
+  document.getElementById('shareOptSnow').checked = !!snowEnabled.value;
+  document.getElementById('shareOptRotate').checked = !!autoRotate;
+  document.getElementById('shareOptFireworks').checked = true;
+  document.getElementById('shareOptLights').value = String(lightModeIdx || 0);
   document.getElementById('shareModal').classList.add('show');
 }
 function closeShareModal() { document.getElementById('shareModal').classList.remove('show'); }
@@ -3223,7 +3310,14 @@ document.getElementById('btnGenShare').addEventListener('click', () => {
   const base = document.getElementById('shareBaseUrl').value;
   let res;
   try {
-    res = buildShareUrl(usePwd, pwd, base);
+    const shareOpts = {
+      m: document.getElementById('shareOptMusic').checked ? 1 : 0,
+      l: parseInt(document.getElementById('shareOptLights').value, 10) || 0,
+      sn: document.getElementById('shareOptSnow').checked ? 1 : 0,
+      r: document.getElementById('shareOptRotate').checked ? 1 : 0,
+      fx: document.getElementById('shareOptFireworks').checked ? 1 : 0
+    };
+    res = buildShareUrl(usePwd, pwd, base, shareOpts);
   } catch (err) {
     if (String(err.message) === 'EMPTY_PASSWORD') {
       showToast('请先输入密码，或者取消勾选「设置访问密码」');
@@ -3239,6 +3333,7 @@ document.getElementById('btnGenShare').addEventListener('click', () => {
   const warn = res.url.length > 30000 ? '<br><span style="color:#ff9aa2">提示：文案较多导致链接偏长，部分聊天软件粘贴可能截断，建议直接复制链接发送或适当精简。</span>' : '';
   document.getElementById('shareMetaInfo').innerHTML =
     '模式：' + (res.hasPwd ? '<b style="color:#ffe3a3">已加密密码锁</b>（对方需输入密码才能拆礼物）' : '<b style="color:#ffe3a3">免密只读</b>（对方点开直接拆礼物）') +
+    '<br>固定氛围：音乐' + (res.payload.s.m ? '开' : '关') + ' · ' + LIGHT_MODES[res.payload.s.l].name + ' · 下雪' + (res.payload.s.sn ? '开' : '关') + ' · 旋转' + (res.payload.s.r ? '开' : '关') + ' · 烟花' + (res.payload.s.fx ? '开' : '关') +
     '<br>链接长度：' + res.url.length + ' 字符（配置已编码在 # 号后，不会发给服务器）' + warn;
   Sound.init(); Sound.smallSparkle();
 });
@@ -3271,7 +3366,7 @@ document.getElementById('btnCopyLink').addEventListener('click', () => {
 document.getElementById('btnCopyInvite').addEventListener('click', () => {
   if (!lastGeneratedShare) return;
   const lines = [
-    '🎄 送你一棵圣诞星愿树，点击链接拆开我挂在树上的礼物：',
+    '🎄 送你一棵「' + treeMeta.title + '」，点击链接拆开我挂在树上的礼物：',
     lastGeneratedShare.url
   ];
   if (lastGeneratedShare.hasPwd) lines.push('🔑 打开密码：' + lastGeneratedShare.pwd);
@@ -3334,6 +3429,14 @@ window.__treeApp = {
       lightMode: lightModeIdx,
       snow: snowEnabled.value,
       autoRotate,
+      musicOn: Sound.musicOn,
+      musicWanted: window.__musicWanted !== false,
+      lightModeIdx,
+      snowEnabled: !!snowEnabled.value,
+      fxOn: window.__visitorFxOn !== false,
+      openedCount: gifts.filter(g => g.opened).length,
+      fireworkActive: perfNow() < fireworkUntil,
+      toolbarShown: getComputedStyle(document.querySelector('.toolbar')).display !== 'none',
       shareActive: shareState.active,
       shareUnlocked: shareState.unlocked,
       shareExited: shareState.exited,
@@ -3342,7 +3445,7 @@ window.__treeApp = {
       exitShown: document.getElementById('exitOverlay').classList.contains('show')
     };
   },
-  shareApi: { sha256Hex, utf8ToB64Url, b64UrlToUtf8, buildShareUrl, openCustomizeModal, openShareModal, exitShareToExitScreen, attemptShareUnlock }
+  shareApi: { sha256Hex, utf8ToB64Url, b64UrlToUtf8, buildShareUrl, openCustomizeModal, openShareModal, exitShareToExitScreen, attemptShareUnlock, resetTreeGiftsFresh, applyVisitorLockedSettings, tryAutoStartMusic }
 };
 })();
 </script>
