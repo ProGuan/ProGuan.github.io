@@ -634,7 +634,7 @@ const GIFTS = [
     boxColor: [0.96, 0.76, 0.22], ribbonColor: [0.86, 0.12, 0.20], pattern: 1 }
 ];
 // 「氧气之树」默认废除要花钱的券（平安果、热可可/奶茶、奶茶自由券），红包和其余免费礼物保留
-const DEFAULT_O2_DISABLED = { 0: 1, 2: 1, 13: 1 };
+const DEFAULT_O2_DISABLED = { 0:1, 1:1, 2:1, 3:1, 4:1, 5:1, 6:1, 7:1, 9:1, 10:1, 11:1, 12:1, 13:1, 14:1, 15:1 };
 
 const FORTUNES = [
   { rank: '大吉', text: '心想事成 · 好运爆棚', sub: '接下来的一周，你会收到一个期待已久的好消息。' },
@@ -2682,11 +2682,9 @@ function renderModalContent(g) {
       '<p style="font-size:13.5px;line-height:1.85;margin:0;color:rgba(244,241,234,0.92)">' + t.text + '</p></div>' +
       '<div style="text-align:center;margin-top:12px"><button class="action-btn" data-act="trivia">下一条冷知识 →</button></div>';
   } else if (cfg.type === 'redpacket') {
-    const rpHTML = sessionState.rpResult
-      ? '<div class="fortune-slip"><div class="fortune-rank">彩头到账</div><div class="fortune-text">' + sessionState.rpResult[0] + '</div><div class="fortune-sub">' + sessionState.rpResult[1] + '</div></div>'
-      : '<div style="font-size:20px;color:#ffe7b3;line-height:1.5;font-weight:700">' + escapeHTML(cfg.rpMain || '') + '</div><div style="font-size:12.5px;color:rgba(255,231,179,0.8);line-height:1.6;margin-top:3px">' + escapeHTML(cfg.rpSub || '') + '</div>';
+    const rpHTML = '<div style="font-size:20px;color:#ffe7b3;line-height:1.5;font-weight:700">' + escapeHTML(cfg.rpMain || '') + '</div><div style="font-size:12.5px;color:rgba(255,231,179,0.8);line-height:1.6;margin-top:3px">' + escapeHTML(cfg.rpSub || '') + '</div>';
     bodyHTML = '<div class="interact-panel">' + rpHTML +
-      '<div style="margin-top:12px"><button class="action-btn primary" data-act="openrp">' + (sessionState.rpResult ? '🧧 再讨一个彩头' : '🧧 拆开红包') + '</button></div></div>';
+      '<div style="margin-top:12px"><button class="action-btn primary" data-act="openrp">' + (sessionState.rpResult ? '🧧 已收下（金额你自己定）' : '🧧 收下红包') + '</button></div></div>';
   } else if (cfg.type === 'crown') {
     const nameVal = sessionState.crownedName || '';
     bodyHTML = '<div class="interact-panel" id="crownPanel">' +
@@ -2892,17 +2890,10 @@ document.getElementById('giftCard').addEventListener('click', e => {
     sessionState.triviaIdx = (sessionState.triviaIdx + 1) % TRIVIA.length;
     renderModalContent(g);
   } else if (act === 'openrp') {
-    const prizes = [
-      ['好运额度 ∞ 元', '本年度有效期内的霉运已全部清零，好运无限续杯！'],
-      ['暴富值 +9999', '愿你钱包鼓鼓，想买的东西刚好都在打折。'],
-      ['心愿实现券 ×1', '圣诞老人已签收你的心愿单，正在加急派送中。'],
-      ['快乐加倍卡', '接下来七天，快乐翻倍、烦恼减半、睡眠香甜！'],
-      ['锦鲤附体签', '抽奖必中、考试必过、排队必快、上车必有座！'],
-      ['平安喜乐包', '金额无法估量，但每一分钱都买不到这份平安。']
-    ];
-    sessionState.rpResult = prizes[Math.floor(Math.random() * prizes.length)];
+    sessionState.rpResult = [g.cfg.rpMain || '红包', g.cfg.rpSub || ''];
     Sound.chime();
     startFireworks(2.2);
+    spawnBurst([g.center[0], g.center[1] + 0.7, g.center[2]], true);
     renderModalContent(g);
   } else if (act === 'crown') {
     const input = document.getElementById('crownName');
@@ -2992,7 +2983,7 @@ const SHORT_FIELD_MAP = { tag: 'tag', title: 'title', desc: 'desc', letter: 'let
 
 let ownerCustom = lsGet(LS_CUSTOM_KEY, { meta: null, overrides: {} });
 if (!ownerCustom || typeof ownerCustom !== 'object') ownerCustom = { meta: null, overrides: {} };
-if (ownerCustom.v !== 5) {
+if (ownerCustom.v !== 6) {
   // v4 一次性迁移：默认「氧气之树」只保留赛博红包并更新其介绍；历史文字草稿保留以便随时恢复
   ownerCustom.disabled = Object.assign({}, DEFAULT_O2_DISABLED);
   if (!ownerCustom.overrides || typeof ownerCustom.overrides !== 'object') ownerCustom.overrides = {};
@@ -3001,7 +2992,7 @@ if (ownerCustom.v !== 5) {
   ownerCustom.overrides[8].rpMain = GIFTS[8].rpMain;
   ownerCustom.overrides[8].rpSub = GIFTS[8].rpSub;
   delete ownerCustom.overrides[8].rpIntro;
-  ownerCustom.v = 5;
+  ownerCustom.v = 6;
   lsSet(LS_CUSTOM_KEY, ownerCustom);
 }
 
@@ -3383,7 +3374,7 @@ function renderCustomizeForm() {
     '<input class="wish-input" id="custTreeSub" maxlength="40" value="' + escapeHTML(treeMeta.subtitle) + '">' +
     '</div><div class="cust-section-title">🎁 礼物设置（勾选「废除」即从树上和清单移除，当前启用 <span id="custEnabledCount">' + enabledCount + '</span> / 16 份）</div>' +
     '<div class="cust-quick-row">' +
-    '<button type="button" class="cust-quick-btn" id="custDefaultO2">🌲 氧气之树默认（去要钱券）</button>' +
+    '<button type="button" class="cust-quick-btn" id="custDefaultO2">🌲 氧气之树默认（只留红包）</button>' +
     '<button type="button" class="cust-quick-btn" id="custOnlyRedpacket">🧧 只留赛博红包</button>' +
     '<button type="button" class="cust-quick-btn" id="custEnableAll">✨ 全部启用</button>' +
     '<span style="font-size:11.5px;color:var(--muted);align-self:center">选好后点下方「保存定制」生效</span>' +
@@ -3477,7 +3468,7 @@ document.getElementById('customSave').addEventListener('click', () => {
 });
 
 document.getElementById('customResetDefault').addEventListener('click', () => {
-  ownerCustom = { meta: null, overrides: {}, disabled: Object.assign({}, DEFAULT_O2_DISABLED), v: 5 };
+  ownerCustom = { meta: null, overrides: {}, disabled: Object.assign({}, DEFAULT_O2_DISABLED), v: 6 };
   lsSet(LS_CUSTOM_KEY, ownerCustom);
   applyTreeCustom(null, null, ownerCustom.disabled);
   renderCustomizeForm();
