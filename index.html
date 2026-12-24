@@ -605,7 +605,7 @@ const GIFTS = [
   { tag: '心愿胶囊', icon: '✨', title: '圣诞心愿瓶', desc: '写下一句心愿，让圣诞树替你保管。', type: 'wish', model: 'gem',
     boxColor: [0.12, 0.66, 0.72], ribbonColor: [0.95, 0.97, 1.0], pattern: 2 },
 
-  { tag: '赛博红包', icon: '🧧', title: '圣诞赛博红包', desc: '你自己说几块钱罢。。🤤', rpIntro: '你自己说 介绍：我财大气粗((并非', type: 'redpacket', model: 'star',
+  { tag: '赛博红包', icon: '🧧', title: '圣诞赛博红包', desc: '你自己说几块钱罢。。🤤', rpMain: '你自己说', rpSub: '我财大气粗((并非', type: 'redpacket', model: 'star',
     boxColor: [0.88, 0.12, 0.14], ribbonColor: [1.0, 0.78, 0.20], pattern: 3 },
 
   { tag: '圣诞冷知识', icon: '🌨️', title: '雪人的冷知识', desc: '关于圣诞节，你可能不知道的趣味小事。', type: 'trivia', model: 'snowman',
@@ -633,12 +633,8 @@ const GIFTS = [
     letter: '恭喜你拆到了这棵圣诞树的终极礼盒！🎉\n\n愿你新年：\n有钱有闲，有爱有梦；\n眼里有光，心里有暖；\n所求皆如愿，所行化坦途。\n\n Merry Christmas，愿你一直被这个世界温柔以待。',
     boxColor: [0.96, 0.76, 0.22], ribbonColor: [0.86, 0.12, 0.20], pattern: 1 }
 ];
-// 「氧气之树」默认废除红包以外的礼物，树上只保留 1 份赛博红包
-const DEFAULT_O2_DISABLED = (() => {
-  const d = {};
-  GIFTS.forEach((g, i) => { if (g.type !== 'redpacket') d[i] = 1; });
-  return d;
-})();
+// 「氧气之树」默认废除要花钱的券（平安果、热可可/奶茶、奶茶自由券），红包和其余免费礼物保留
+const DEFAULT_O2_DISABLED = { 0: 1, 2: 1, 13: 1 };
 
 const FORTUNES = [
   { rank: '大吉', text: '心想事成 · 好运爆棚', sub: '接下来的一周，你会收到一个期待已久的好消息。' },
@@ -2688,7 +2684,7 @@ function renderModalContent(g) {
   } else if (cfg.type === 'redpacket') {
     const rpHTML = sessionState.rpResult
       ? '<div class="fortune-slip"><div class="fortune-rank">彩头到账</div><div class="fortune-text">' + sessionState.rpResult[0] + '</div><div class="fortune-sub">' + sessionState.rpResult[1] + '</div></div>'
-      : '<div style="font-size:17px;color:#ffe7b3;line-height:1.9;font-weight:600">' + escapeHTML(cfg.rpIntro || '') + '</div>';
+      : '<div style="font-size:20px;color:#ffe7b3;line-height:1.5;font-weight:700">' + escapeHTML(cfg.rpMain || '') + '</div><div style="font-size:12.5px;color:rgba(255,231,179,0.8);line-height:1.6;margin-top:3px">' + escapeHTML(cfg.rpSub || '') + '</div>';
     bodyHTML = '<div class="interact-panel">' + rpHTML +
       '<div style="margin-top:12px"><button class="action-btn primary" data-act="openrp">' + (sessionState.rpResult ? '🧧 再讨一个彩头' : '🧧 拆开红包') + '</button></div></div>';
   } else if (cfg.type === 'crown') {
@@ -2992,18 +2988,20 @@ const ORIG_GIFTS = JSON.parse(JSON.stringify(GIFTS));
 const ORIG_META = { title: '氧气之树', subtitle: 'Merry Christmas · 拆开树上的惊喜' };
 const LS_CUSTOM_KEY = 'xmas_tree_owner_custom_v1';
 const treeMeta = { title: ORIG_META.title, subtitle: ORIG_META.subtitle };
-const SHORT_FIELD_MAP = { tag: 'tag', title: 'title', desc: 'desc', letter: 'letter', cv: 'couponValue', cn: 'couponNote', rp: 'rpIntro' };
+const SHORT_FIELD_MAP = { tag: 'tag', title: 'title', desc: 'desc', letter: 'letter', cv: 'couponValue', cn: 'couponNote', rm: 'rpMain', rs: 'rpSub' };
 
 let ownerCustom = lsGet(LS_CUSTOM_KEY, { meta: null, overrides: {} });
 if (!ownerCustom || typeof ownerCustom !== 'object') ownerCustom = { meta: null, overrides: {} };
-if (ownerCustom.v !== 4) {
+if (ownerCustom.v !== 5) {
   // v4 一次性迁移：默认「氧气之树」只保留赛博红包并更新其介绍；历史文字草稿保留以便随时恢复
   ownerCustom.disabled = Object.assign({}, DEFAULT_O2_DISABLED);
   if (!ownerCustom.overrides || typeof ownerCustom.overrides !== 'object') ownerCustom.overrides = {};
   if (!ownerCustom.overrides[8] || typeof ownerCustom.overrides[8] !== 'object') ownerCustom.overrides[8] = {};
   ownerCustom.overrides[8].desc = GIFTS[8].desc;
-  ownerCustom.overrides[8].rpIntro = GIFTS[8].rpIntro;
-  ownerCustom.v = 4;
+  ownerCustom.overrides[8].rpMain = GIFTS[8].rpMain;
+  ownerCustom.overrides[8].rpSub = GIFTS[8].rpSub;
+  delete ownerCustom.overrides[8].rpIntro;
+  ownerCustom.v = 5;
   lsSet(LS_CUSTOM_KEY, ownerCustom);
 }
 
@@ -3334,7 +3332,8 @@ function initShareOrOwnerMode() {
         visitorG = JSON.parse(JSON.stringify(payload.g || {}));
         if (!visitorG['8']) visitorG['8'] = {};
         visitorG['8'].desc = ORIG_GIFTS[8].desc;
-        visitorG['8'].rp = ORIG_GIFTS[8].rpIntro;
+        visitorG['8'].rm = ORIG_GIFTS[8].rpMain;
+        visitorG['8'].rs = ORIG_GIFTS[8].rpSub;
       }
       applyTreeCustom(mFull, visitorG, hasD ? payload.d : DEFAULT_O2_DISABLED);
 
@@ -3384,6 +3383,7 @@ function renderCustomizeForm() {
     '<input class="wish-input" id="custTreeSub" maxlength="40" value="' + escapeHTML(treeMeta.subtitle) + '">' +
     '</div><div class="cust-section-title">🎁 礼物设置（勾选「废除」即从树上和清单移除，当前启用 <span id="custEnabledCount">' + enabledCount + '</span> / 16 份）</div>' +
     '<div class="cust-quick-row">' +
+    '<button type="button" class="cust-quick-btn" id="custDefaultO2">🌲 氧气之树默认（去要钱券）</button>' +
     '<button type="button" class="cust-quick-btn" id="custOnlyRedpacket">🧧 只留赛博红包</button>' +
     '<button type="button" class="cust-quick-btn" id="custEnableAll">✨ 全部启用</button>' +
     '<span style="font-size:11.5px;color:var(--muted);align-self:center">选好后点下方「保存定制」生效</span>' +
@@ -3397,7 +3397,8 @@ function renderCustomizeForm() {
     html += '<span class="cust-label">礼物卡片大标题</span><input class="wish-input" data-cfg="' + idx + '" data-field="title" maxlength="30" value="' + escapeHTML(g.title) + '">';
     html += '<span class="cust-label">一句话介绍</span><input class="wish-input" data-cfg="' + idx + '" data-field="desc" maxlength="80" value="' + escapeHTML(g.desc) + '">';
     if (g.type === 'redpacket') {
-      html += '<span class="cust-label">红包卡片内容（主人自己写，打开红包时显示）</span><input class="wish-input" data-cfg="' + idx + '" data-field="rpIntro" maxlength="120" value="' + escapeHTML(g.rpIntro || '') + '">';
+      html += '<span class="cust-label">红包卡片第一行（主人自己写）</span><input class="wish-input" data-cfg="' + idx + '" data-field="rpMain" maxlength="40" value="' + escapeHTML(g.rpMain || '') + '">';
+      html += '<span class="cust-label">红包卡片小字（自动换行缩小显示）</span><input class="wish-input" data-cfg="' + idx + '" data-field="rpSub" maxlength="60" value="' + escapeHTML(g.rpSub || '') + '">';
     }
     if (g.type === 'coupon') {
       html += '<span class="cust-label">兑换券面额内容</span><input class="wish-input" data-cfg="' + idx + '" data-field="couponValue" maxlength="40" value="' + escapeHTML(g.couponValue || '') + '">';
@@ -3427,7 +3428,14 @@ document.getElementById('customFormWrap').addEventListener('change', e => {
 });
 document.getElementById('customFormWrap').addEventListener('click', e => {
   if (!e.target) return;
-  if (e.target.id === 'custOnlyRedpacket') {
+  if (e.target.id === 'custDefaultO2') {
+    document.querySelectorAll('#customFormWrap [data-disable-idx]').forEach(chk => {
+      const idx = parseInt(chk.getAttribute('data-disable-idx'), 10);
+      chk.checked = !!DEFAULT_O2_DISABLED[idx];
+    });
+    refreshCustDisableUI();
+    showToast('已勾选氧气之树默认（废除 3 张要钱券），点「保存定制」生效');
+  } else if (e.target.id === 'custOnlyRedpacket') {
     document.querySelectorAll('#customFormWrap [data-disable-idx]').forEach(chk => {
       const idx = parseInt(chk.getAttribute('data-disable-idx'), 10);
       chk.checked = GIFTS[idx].type !== 'redpacket';
@@ -3461,7 +3469,7 @@ document.getElementById('customSave').addEventListener('click', () => {
   });
   const activeN = GIFTS.length - Object.keys(dis).length;
   if (activeN < 1) { showToast('至少要保留 1 份礼物哦，不能全部废除'); return; }
-  ownerCustom = { meta: { title: tVal, subtitle: sVal }, overrides: ov, disabled: dis, v: 4 };
+  ownerCustom = { meta: { title: tVal, subtitle: sVal }, overrides: ov, disabled: dis, v: 5 };
   lsSet(LS_CUSTOM_KEY, ownerCustom);
   applyTreeCustom(ownerCustom.meta, ownerCustom.overrides, ownerCustom.disabled);
   closeCustomizeModal();
@@ -3469,11 +3477,11 @@ document.getElementById('customSave').addEventListener('click', () => {
 });
 
 document.getElementById('customResetDefault').addEventListener('click', () => {
-  ownerCustom = { meta: null, overrides: {}, disabled: Object.assign({}, DEFAULT_O2_DISABLED), v: 4 };
+  ownerCustom = { meta: null, overrides: {}, disabled: Object.assign({}, DEFAULT_O2_DISABLED), v: 5 };
   lsSet(LS_CUSTOM_KEY, ownerCustom);
   applyTreeCustom(null, null, ownerCustom.disabled);
   renderCustomizeForm();
-  showToast('已恢复「氧气之树」默认（只留赛博红包）');
+  showToast('已恢复「氧气之树」默认（去除要钱券，保留红包与其他礼物）');
 });
 
 /* ---- 主人：分享弹窗 ---- */
