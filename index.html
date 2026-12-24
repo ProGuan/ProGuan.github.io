@@ -2,9 +2,10 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎄%3C/text%3E%3C/svg%3E">
-<title>氧气之树 · Merry Christmas</title>
+<title>圣诞星愿树 · 圣诞快乐</title>
 <style>
   :root {
     --gold: #f6d186;
@@ -398,7 +399,7 @@
 <canvas id="glCanvas"></canvas>
 
 <div class="brand">
-  <h1>氧气之树</h1>
+  <h1>圣诞星愿树</h1>
   <p>Merry Christmas · 拆开树上的惊喜</p>
 </div>
 
@@ -2976,23 +2977,24 @@ setTimeout(() => { document.getElementById('hintBar').style.opacity = '0.45'; },
 
 /* ==================== 🔗 分享系统（主人定制 / 只读访客链接 / 可选密码 / 退出页） ==================== */
 const ORIG_GIFTS = JSON.parse(JSON.stringify(GIFTS));
-const ORIG_META = { title: '氧气之树', subtitle: 'Merry Christmas · 拆开树上的惊喜' };
+const ORIG_META = { title: '圣诞星愿树', subtitle: 'Merry Christmas · 拆开树上的惊喜' };
 const LS_CUSTOM_KEY = 'xmas_tree_owner_custom_v1';
 const treeMeta = { title: ORIG_META.title, subtitle: ORIG_META.subtitle };
 const SHORT_FIELD_MAP = { tag: 'tag', title: 'title', desc: 'desc', letter: 'letter', cv: 'couponValue', cn: 'couponNote', rm: 'rpMain', rs: 'rpSub' };
 
 let ownerCustom = lsGet(LS_CUSTOM_KEY, { meta: null, overrides: {} });
 if (!ownerCustom || typeof ownerCustom !== 'object') ownerCustom = { meta: null, overrides: {} };
-if (ownerCustom.v !== 7) {
+if (ownerCustom.v !== 8) {
   // v4 一次性迁移：默认「氧气之树」只保留赛博红包并更新其介绍；历史文字草稿保留以便随时恢复
-  ownerCustom.disabled = Object.assign({}, DEFAULT_O2_DISABLED);
+  ownerCustom.disabled = {};
+  if (ownerCustom.meta && ownerCustom.meta.title === '氧气之树') ownerCustom.meta = null;
   if (!ownerCustom.overrides || typeof ownerCustom.overrides !== 'object') ownerCustom.overrides = {};
   if (!ownerCustom.overrides[8] || typeof ownerCustom.overrides[8] !== 'object') ownerCustom.overrides[8] = {};
   ownerCustom.overrides[8].desc = GIFTS[8].desc;
   ownerCustom.overrides[8].rpMain = GIFTS[8].rpMain;
   ownerCustom.overrides[8].rpSub = GIFTS[8].rpSub;
   delete ownerCustom.overrides[8].rpIntro;
-  ownerCustom.v = 7;
+  ownerCustom.v = 8;
   lsSet(LS_CUSTOM_KEY, ownerCustom);
 }
 
@@ -3100,7 +3102,7 @@ function applyTreeCustom(meta, overridesFull, disabledMap) {
   GIFTS.forEach((g, i) => {
     Object.keys(ORIG_GIFTS[i]).forEach(k => { g[k] = ORIG_GIFTS[i][k]; });
   });
-  const effDis = (disabledMap && typeof disabledMap === 'object') ? disabledMap : DEFAULT_O2_DISABLED;
+  const effDis = (disabledMap && typeof disabledMap === 'object') ? disabledMap : {};
   gifts.forEach(g => { g.disabled = !!effDis[g.cfgIndex]; });
   treeMeta.title = (meta && typeof meta.title === 'string' && meta.title.trim()) ? meta.title.trim() : ORIG_META.title;
   treeMeta.subtitle = (meta && typeof meta.subtitle === 'string' && meta.subtitle.trim()) ? meta.subtitle.trim() : ORIG_META.subtitle;
@@ -3468,7 +3470,7 @@ document.getElementById('customSave').addEventListener('click', () => {
 });
 
 document.getElementById('customResetDefault').addEventListener('click', () => {
-  ownerCustom = { meta: null, overrides: {}, disabled: Object.assign({}, DEFAULT_O2_DISABLED), v: 7 };
+  ownerCustom = { meta: null, overrides: {}, disabled: {}, v: 8 };
   lsSet(LS_CUSTOM_KEY, ownerCustom);
   applyTreeCustom(null, null, ownerCustom.disabled);
   renderCustomizeForm();
