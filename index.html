@@ -634,7 +634,7 @@ const GIFTS = [
     boxColor: [0.96, 0.76, 0.22], ribbonColor: [0.86, 0.12, 0.20], pattern: 1 }
 ];
 // 「氧气之树」默认废除要花钱的券（平安果、热可可/奶茶、奶茶自由券），红包和其余免费礼物保留
-const DEFAULT_O2_DISABLED = { 0:1, 1:1, 2:1, 3:1, 4:1, 5:1, 6:1, 7:1, 9:1, 10:1, 11:1, 12:1, 13:1, 14:1, 15:1 };
+const DEFAULT_O2_DISABLED = { 0: 1, 2: 1, 13: 1 };
 
 const FORTUNES = [
   { rank: '大吉', text: '心想事成 · 好运爆棚', sub: '接下来的一周，你会收到一个期待已久的好消息。' },
@@ -2983,7 +2983,7 @@ const SHORT_FIELD_MAP = { tag: 'tag', title: 'title', desc: 'desc', letter: 'let
 
 let ownerCustom = lsGet(LS_CUSTOM_KEY, { meta: null, overrides: {} });
 if (!ownerCustom || typeof ownerCustom !== 'object') ownerCustom = { meta: null, overrides: {} };
-if (ownerCustom.v !== 6) {
+if (ownerCustom.v !== 7) {
   // v4 一次性迁移：默认「氧气之树」只保留赛博红包并更新其介绍；历史文字草稿保留以便随时恢复
   ownerCustom.disabled = Object.assign({}, DEFAULT_O2_DISABLED);
   if (!ownerCustom.overrides || typeof ownerCustom.overrides !== 'object') ownerCustom.overrides = {};
@@ -2992,7 +2992,7 @@ if (ownerCustom.v !== 6) {
   ownerCustom.overrides[8].rpMain = GIFTS[8].rpMain;
   ownerCustom.overrides[8].rpSub = GIFTS[8].rpSub;
   delete ownerCustom.overrides[8].rpIntro;
-  ownerCustom.v = 6;
+  ownerCustom.v = 7;
   lsSet(LS_CUSTOM_KEY, ownerCustom);
 }
 
@@ -3374,7 +3374,7 @@ function renderCustomizeForm() {
     '<input class="wish-input" id="custTreeSub" maxlength="40" value="' + escapeHTML(treeMeta.subtitle) + '">' +
     '</div><div class="cust-section-title">🎁 礼物设置（勾选「废除」即从树上和清单移除，当前启用 <span id="custEnabledCount">' + enabledCount + '</span> / 16 份）</div>' +
     '<div class="cust-quick-row">' +
-    '<button type="button" class="cust-quick-btn" id="custDefaultO2">🌲 氧气之树默认（只留红包）</button>' +
+    '<button type="button" class="cust-quick-btn" id="custDefaultO2">🌲 氧气之树默认（去要钱券）</button>' +
     '<button type="button" class="cust-quick-btn" id="custOnlyRedpacket">🧧 只留赛博红包</button>' +
     '<button type="button" class="cust-quick-btn" id="custEnableAll">✨ 全部启用</button>' +
     '<span style="font-size:11.5px;color:var(--muted);align-self:center">选好后点下方「保存定制」生效</span>' +
@@ -3468,7 +3468,7 @@ document.getElementById('customSave').addEventListener('click', () => {
 });
 
 document.getElementById('customResetDefault').addEventListener('click', () => {
-  ownerCustom = { meta: null, overrides: {}, disabled: Object.assign({}, DEFAULT_O2_DISABLED), v: 6 };
+  ownerCustom = { meta: null, overrides: {}, disabled: Object.assign({}, DEFAULT_O2_DISABLED), v: 7 };
   lsSet(LS_CUSTOM_KEY, ownerCustom);
   applyTreeCustom(null, null, ownerCustom.disabled);
   renderCustomizeForm();
