@@ -1457,6 +1457,17 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
   box-sizing: border-box;
 }
 
+
+/* v23 多节日叠加切换胶囊与全年常开 */
+.hero-multi-bar { margin: 12px 0 12px; padding: 10px 12px; border-radius: 14px; background: rgba(255, 210, 120, 0.07); border: 1px solid rgba(255, 210, 120, 0.22); text-align: left; }
+.hero-multi-label { font-size: 12px; color: rgba(255, 228, 170, 0.94); margin-bottom: 8px; line-height: 1.45; }
+.hero-multi-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.hero-multi-chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(255, 220, 150, 0.32); background: rgba(20, 26, 52, 0.72); color: #f7e7c2; font-size: 13px; line-height: 1.2; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .12s ease, background .15s ease; }
+.hero-multi-chip small { font-size: 10.5px; padding: 2px 6px; border-radius: 999px; background: rgba(255,255,255,0.1); color: #ffd98a; }
+.hero-multi-chip.active { background: linear-gradient(135deg, #e0302e, #c91f24); border-color: #ffce6e; color: #fff; box-shadow: 0 4px 14px rgba(224,48,46,0.32); }
+.hero-multi-chip.active small { background: rgba(255,255,255,0.22); color: #fff; }
+.hero-multi-chip:active { transform: scale(0.97); }
+
 /* 补丁附加覆盖 */
 #inviteModal, #adminGateModal, #uiPromptModal { z-index: 9800 !important; }
 #myReportModal { z-index: 9700 !important; }
@@ -3112,7 +3123,7 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
     }
     // 距离未来最近的 14 天内的节日作为预告主打，否则默认元旦季
     var sched = getYearSchedule(now);
-    if (sched.length && sched[0].occ.diffDays <= 14) return sched[0].fest;
+    if (sched.length) return sched[0].fest;
     return festivalById('newyear');
   }
 
@@ -3258,12 +3269,31 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
     }
     var PREVIEW_MS = 14 * 86400000;
     if (active) {
-      return { canOpen: true, state: 'live', startMs: active.startMs, endMs: active.endMs, msLeft: active.endMs - t, nextStartMs: nextW ? nextW.startMs : 0, label: '开放中' };
+      return { canOpen: true, state: 'live', inSeason: true, startMs: active.startMs, endMs: active.endMs, msLeft: active.endMs - t, nextStartMs: nextW ? nextW.startMs : 0, label: '开放中' };
     }
     if (nextW && (nextW.startMs - t) <= PREVIEW_MS) {
-      return { canOpen: true, state: 'preview', startMs: nextW.startMs, endMs: nextW.endMs, msLeft: nextW.endMs - t, nextStartMs: nextW.startMs, label: '预热开放中' };
+      return { canOpen: true, state: 'preview', inSeason: false, startMs: nextW.startMs, endMs: nextW.endMs, msLeft: nextW.endMs - t, nextStartMs: nextW.startMs, label: '预热开放中' };
     }
-    return { canOpen: false, state: 'closed', startMs: nextW ? nextW.startMs : 0, endMs: prevW ? prevW.endMs : 0, nextStartMs: nextW ? nextW.startMs : 0, prevEndMs: prevW ? prevW.endMs : 0, label: '已过线自动关闭' };
+    // 全年天天有地图保障：非正式窗口且非预热期时进入「日常常开」，所有节日 3D 地图仍可自由进入
+    var futureStart = nextW ? nextW.startMs : (t + 30 * 86400000);
+    return { canOpen: true, state: 'daily', inSeason: false, startMs: t, endMs: futureStart, msLeft: futureStart - t, nextStartMs: futureStart, prevEndMs: prevW ? prevW.endMs : 0, label: '日常开放中（全年可进）' };
+  }
+
+  // 当前处于正式窗口或预热期的节日列表（多节日叠加时会返回多个，互不覆盖；live 在前、按正日先后排序）
+  function getActiveFestivals(now) {
+    now = now || new Date();
+    var list = FESTIVALS.map(function (f) {
+      return { fest: f, wi: getWindowInfo(f, now), occ: getOccurrence(f, now) };
+    }).filter(function (x) {
+      return x.wi.state === 'live' || x.wi.state === 'preview';
+    });
+    list.sort(function (a, b) {
+      var ra = a.wi.state === 'live' ? 0 : 1, rb = b.wi.state === 'live' ? 0 : 1;
+      if (ra !== rb) return ra - rb;
+      if (a.occ.date.getTime() !== b.occ.date.getTime()) return a.occ.date.getTime() - b.occ.date.getTime();
+      return FESTIVALS.indexOf(a.fest) - FESTIVALS.indexOf(b.fest);
+    });
+    return list.map(function (x) { return x.fest; });
   }
 
   global.FestData = {
@@ -3282,7 +3312,8 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
     schedule: getYearSchedule,
     featured: getFeaturedFestival,
     applyGifts: applyFestivalToGifts,
-    windowInfo: getWindowInfo
+    windowInfo: getWindowInfo,
+    activeList: getActiveFestivals
   };
 })(window);
 
@@ -4970,23 +5001,11 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
   }
   var F = window.FestData.byId(FEST_ID);
 
-  // 分享链接有效期检查：有 exp 按 exp；老链接无 exp 按其节日当前窗口自动判断（窗口内有效，过线自动关闭）
+  // 节日地图全年常开：带节日标识的 #s= 分享链接不再因 exp 或窗口过线关闭；密码锁与邀请码验证照常生效
   if (isShare && shareParsed) {
-    var nowMs = Date.now(), expired = false, expMs = null;
-    if (typeof sharePayload.exp === 'number' && isFinite(sharePayload.exp)) {
-      expMs = sharePayload.exp;
-      expired = nowMs > expMs;
-    } else {
-      var lw = window.FestData.windowInfo(F, new Date(nowMs));
-      expired = !lw.canOpen;
-      expMs = lw.endMs || null;
-    }
-    if (expired) {
-      window.__BOOT_TREE_ENGINE = false;
-      window.__closedInfo = { kind: 'share', title: (sharePayload.m && sharePayload.m.t) || (F.name + '分享树'), endMs: expMs, fest: F };
-    }
+    window.__BOOT_TREE_ENGINE = true;
   }
-  // 直接节日树 #f= 检查：窗口内或预热期可开；过线后自动关闭
+  // 节日树 #f= 全年每天均可直接打开
   if (isFest) {
     var wi = window.FestData.windowInfo(F, new Date());
     window.__FEST_WINDOW_INFO = wi;
@@ -7133,7 +7152,7 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
   }
 
   // ==================== 首页（正式界面）渲染 ====================
-  var homeFilter = 'all', homeSort = 'next', homeSearch = '';
+  var homeFilter = 'all', homeSort = 'next', homeSearch = '', heroPickedFestId = '';
 
   var homeOpenFolds = { foldHeroActs: false, foldFestivals: false, foldSchedule: false, foldGuide: false };
   function renderHome() {
@@ -7148,20 +7167,49 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
     if ($('navNickBtn')) $('navNickBtn').title = AD.visitor.tempTest ? '当前为临时测试账号（不记录历史数据），点击改名转正' : '设置你的昵称';
 
     var now = new Date();
-    var feat = FD.featured(now);
+    var activeFests = FD.activeList ? FD.activeList(now) : FD.FESTIVALS.filter(function (f) { var w = FD.windowInfo(f, now); return w.state === 'live' || w.state === 'preview'; });
+    var defaultFeat = FD.featured(now);
+    var feat = defaultFeat;
+    if (heroPickedFestId) {
+      for (var hpi = 0; hpi < activeFests.length; hpi++) {
+        if (activeFests[hpi].id === heroPickedFestId) { feat = activeFests[hpi]; break; }
+      }
+    }
     var y1 = now.getFullYear(), y2 = y1 + 1;
-    var nyTarget = new Date(y1 + (now.getMonth() === 0 ? 0 : 1), 0, 1);
 
     var wiFeat = FD.windowInfo(feat, now);
-    var heroBadge = '🔥 当前主打节日 · ' + feat.subName + (wiFeat.state === 'live' ? ' · 开放中' : (wiFeat.state === 'preview' ? ' · 预热开放' : ''));
+    var heroBadge = wiFeat.state === 'live' ? ('🟢 节日正当时 · ' + feat.subName + ' · 开放中')
+      : (wiFeat.state === 'preview' ? ('🔥 节前预热 · ' + feat.subName + ' · 预热开放')
+      : (feat.id === defaultFeat.id ? ('✨ 今日主打地图 · ' + feat.subName + ' · 常开可进') : ('✨ ' + feat.name + ' · 常开可进')));
     var heroTitle = feat.icon + ' ' + feat.name + ' · ' + feat.subName;
-    var nyFest = FD.byId('newyear');
     var heroSub = esc(feat.c && feat.c.greet ? feat.c.greet : '每个重要节日都有专属庆典');
-    var cdTarget = (feat.id === 'newyear') ? nyTarget.getTime() : (wiFeat.endMs || nyTarget.getTime());
-    var cdPrefix = feat.id === 'newyear' ? '⏳ 距离下次元旦还有 ' : '⏳ 倒计时 ';
+    var cdTarget, cdPrefix;
+    if (wiFeat.state === 'live') {
+      cdTarget = wiFeat.endMs;
+      cdPrefix = '⏳ 本期正当时倒计时 ';
+    } else if (wiFeat.state === 'preview') {
+      cdTarget = (wiFeat.startMs && wiFeat.startMs > now.getTime()) ? wiFeat.startMs : (wiFeat.nextStartMs || (now.getTime() + 86400000));
+      cdPrefix = '⏳ 距' + feat.name + '正日 ';
+    } else {
+      cdTarget = (wiFeat.nextStartMs && wiFeat.nextStartMs > now.getTime()) ? wiFeat.nextStartMs : (now.getTime() + 7 * 86400000);
+      cdPrefix = '⏳ 距下次' + feat.name + ' ';
+    }
     var pillSource = (feat.acts || []).map(function (a) { return { fest: feat, act: a, tag: '🎪' }; });
     global.__homePillSource = pillSource;
-    var msLeft = Math.max(0, cdTarget - now.getTime());
+    var msLeft = Math.max(1000, cdTarget - now.getTime());
+
+    var multiSwitchHTML = '';
+    if (activeFests.length >= 2) {
+      multiSwitchHTML = '<div class="hero-multi-bar">' +
+        '<div class="hero-multi-label">🎉 多节叠加同庆：当前 ' + activeFests.length + ' 个节日期地图同时开放，点标签直接切换 ↓</div>' +
+        '<div class="hero-multi-chips">' + activeFests.map(function (af) {
+          var aw = FD.windowInfo(af, now);
+          var tag = aw.state === 'live' ? '正当时' : '预热';
+          var on = af.id === feat.id;
+          return '<button type="button" class="hero-multi-chip' + (on ? ' active' : '') + '" data-hero-fest="' + esc(af.id) + '">' +
+            '<span>' + af.icon + ' ' + esc(af.name) + '</span><small>' + tag + '</small></button>';
+        }).join('') + '</div></div>';
+    }
 
     var heroSubBrief = esc(feat.c && feat.c.greet ? feat.c.greet : '每个重要节日都有专属庆典');
     var cleanCtas = '<button class="action-btn primary hero-cta-big" data-go-fest="' + esc(feat.id) + '">' + sceneIconOf(feat.id) + ' 进入' + esc(feat.name) + '场景</button>' +
@@ -7171,9 +7219,10 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
         '<span class="hero-badge">' + esc(heroBadge) + '</span>' +
         '<div class="hero-title">' + heroTitle + '</div>' +
         '<div class="hero-sub hero-sub-brief">' + heroSubBrief + '</div>' +
+        multiSwitchHTML +
         '<div class="hero-meta-row">' +
           '<span class="hero-scene-badge">🎬 ' + esc(sceneLabelOf(feat.id)) + '</span>' +
-          '<span class="hero-count" id="heroCount" data-target="' + cdTarget + '" data-prefix="倒计时 ">' + formatMs(msLeft) + '</span>' +
+          '<span class="hero-count" id="heroCount" data-target="' + cdTarget + '" data-prefix="' + esc(cdPrefix) + '">' + esc(cdPrefix) + formatMs(msLeft) + '</span>' +
         '</div>' +
         '<div class="hero-actions">' + cleanCtas + '</div>' +
       '</div>';
@@ -7185,8 +7234,8 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
           '<div style="margin-top:8px;font-size:11.5px;color:rgba(255,255,255,0.62)">你的昵称：<b style="color:#ffe3a3">' + esc(AD.visitor.name) + '</b>（点顶栏昵称可改）</div>' +
         '</div>' +
         '<div class="side-card">' +
-          '<h3>⏰ 自动开放与过线自动关闭规则</h3>' +
-          '<p>每个节日树与它的分享链接只在所属节日有效期内开放（临近 14 天预热可试玩），正式窗口结束后自动关闭。</p>' +
+          '<h3>🗺️ 每天都有地图进 · 多节叠加同开</h3>' +
+          '<p>全年 365 天每天保证有地图可进，29 个节日场景平时也常开可玩。遇到春节档等多节日叠加时，同期多个节日同时开放、互不影响，上方标签一键切换；节日分享链接长期有效不过期。</p>' +
         '</div>' +
       '</div>';
 
@@ -7206,8 +7255,8 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
       return { f: f, occ: FD.occurrence(f, now), wi: FD.windowInfo(f, now) };
     });
     if (homeSort === 'next') cards.sort(function (a, b) {
-      if (a.wi.canOpen !== b.wi.canOpen) return a.wi.canOpen ? -1 : 1;
-      if (a.wi.state !== b.wi.state) return a.wi.state === 'live' ? -1 : (b.wi.state === 'live' ? 1 : 0);
+      var rank = function (st) { return st === 'live' ? 0 : (st === 'preview' ? 1 : 2); };
+      if (rank(a.wi.state) !== rank(b.wi.state)) return rank(a.wi.state) - rank(b.wi.state);
       return a.occ.date - b.occ.date;
     });
     else if (homeSort === 'month') cards.sort(function (a, b) { return FD.dateInYear(a.f, y1) - FD.dateInYear(b.f, y1); });
@@ -7218,19 +7267,28 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
       var wi = item.wi;
       var isFeat = f.id === feat.id;
       var badge;
-      if (wi.state === 'live') badge = '<span class="badge-mini badge-live">🟢 开放中 · ' + (occ.diffDays === 0 ? '就是今天！' : '窗口内') + '</span>';
+      if (wi.state === 'live') badge = '<span class="badge-mini badge-live">🟢 开放中 · ' + (occ.diffDays === 0 ? '就是今天！' : '正当时') + '</span>';
       else if (wi.state === 'preview') badge = '<span class="badge-mini badge-live">🔥 预热开放可玩</span>';
-      else badge = '<span class="badge-mini" style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.62)">⏰ 过线自动关闭</span>';
+      else badge = '<span class="badge-mini" style="background:rgba(120,180,255,0.14);color:#bfe0ff">✨ 常开可进</span>';
       if (isFeat && wi.canOpen) badge += ' <span class="badge-mini">⭐ 主打</span>';
       var lunarInfo = occ.lunarStr ? occ.lunarStr : (f.rule.t === 'nth' ? f.dateLabel : '');
+      var dateLine;
+      if (wi.state === 'live') {
+        var edD = new Date(wi.endMs);
+        dateLine = '🔥 正在开放中 · 本期至 ' + (edD.getMonth() + 1) + '月' + edD.getDate() + '日';
+      } else if (wi.state === 'preview') {
+        dateLine = '📅 正日 ' + occ.shortDate + '（' + (occ.diffDays === 0 ? '今天' : occ.diffDays + ' 天后') + '）· 已预热开放';
+      } else {
+        dateLine = '📅 下次正日：' + occ.shortDate + '（' + (occ.diffDays === 0 ? '今天' : occ.diffDays + ' 天后') + '）';
+      }
       var actMinis = (f.acts || []).slice(0, 3).map(function (a) { return '<span class="fc-act-mini">' + esc(a.title) + '</span>'; }).join('');
-      return '<div class="fest-card' + (isFeat || occ.inWindow ? ' is-now' : '') + '" data-fcard="' + esc(f.id) + '">' +
+      return '<div class="fest-card' + (isFeat || wi.state === 'live' ? ' is-now' : '') + '" data-fcard="' + esc(f.id) + '">' +
         '<div class="fc-top"><div class="fc-icon">' + f.icon + '</div><div><div class="fc-name">' + esc(f.name) + '</div><div class="fc-sub">' + esc(f.subName) + '</div></div></div>' +
-        '<div class="fc-date">📅 下次：' + occ.shortDate + '（' + (occ.diffDays === 0 ? '今天' : occ.diffDays + ' 天后') + '）' + (lunarInfo ? '<br><span style="color:rgba(255,255,255,0.62);font-size:11.5px">' + esc(lunarInfo) + '</span>' : '') + '</div>' +
+        '<div class="fc-date">' + dateLine + (lunarInfo ? '<br><span style="color:rgba(255,255,255,0.62);font-size:11.5px">' + esc(lunarInfo) + '</span>' : '') + '</div>' +
         '<div style="display:flex;gap:4px;flex-wrap:wrap">' + badge + '</div>' +
         '<div class="fc-scene-tag" style="font-size:11.5px;color:#ffd98a;opacity:0.92;margin-top:6px">' + esc(sceneLabelOf(f.id)) + '</div>' +
         '<div class="fc-acts">' + actMinis + '</div>' +
-        '<div class="fc-foot"><button class="fc-go" data-fgo="' + esc(f.id) + '">' + (wi.canOpen ? (sceneIconOf(f.id) + ' 进 3D 场景') : '⏰ 已自动关') + '</button><button class="fc-play" data-fplay="' + esc(f.id) + '">🎪 活动</button></div>' +
+        '<div class="fc-foot"><button class="fc-go" data-fgo="' + esc(f.id) + '">' + sceneIconOf(f.id) + ' 进 3D 场景</button><button class="fc-play" data-fplay="' + esc(f.id) + '">🎪 活动</button></div>' +
       '</div>';
     }).join('');
 
@@ -7266,10 +7324,10 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
         '</div>' +
       '</div>' +
       '<div class="home-folds">' +
-        foldWrap('foldHeroActs', '🎪 当前节日专属活动', pillSource.length + ' 个玩法', heroActsFoldBody) +
+        foldWrap('foldHeroActs', '🎪 ' + esc(feat.name) + '专属活动', pillSource.length + ' 个玩法', heroActsFoldBody) +
         foldWrap('foldFestivals', '🎊 全年 29 个节日与活动', '共 29 个 · 筛选 / 搜索', '<div class="filter-bar" style="margin-top:12px"><div class="filter-chips">' + chipsHTML + '</div><input class="search-input" id="homeSearchInput" placeholder="搜索节日，如：中秋、七夕…" value="' + esc(homeSearch) + '"><button class="chip-filter' + (homeSort === 'next' ? ' active' : '') + '" id="homeSortBtn">排序：' + (homeSort === 'next' ? '按最近发生' : homeSort === 'month' ? '按月日期' : '按传统顺序') + '</button></div><div class="fest-grid">' + cardsHTML + '</div>') +
         foldWrap('foldSchedule', '📜 全年节日日期速查表', y1 + '–' + y2 + ' 年 · 点行直达', '<div class="sched-table-wrap" style="margin-top:12px"><table class="sched-table"><thead><tr><th>节日</th><th>固定规律</th><th>' + y1 + ' 年</th><th>' + y2 + ' 年</th><th>农历 / 备注</th></tr></thead><tbody>' + tableRows + '</tbody></table></div>') +
-        foldWrap('foldGuide', '📖 邀请码与开放规则', '有效期与验证机制', guideBoxesHTML) +
+        foldWrap('foldGuide', '📖 邀请码与开放规则', '天天有地图 · 多节同开', guideBoxesHTML) +
       '</div>' +
       '<div style="text-align:center;margin:24px 0 16px;color:rgba(255,255,255,0.42);font-size:11.5px">' +
         '<button class="h-nav-btn" id="footerAdminBtn" style="display:none">🛠 管理后台入口</button>' +
@@ -7314,6 +7372,13 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
     });
     document.querySelectorAll('[data-go-fest]').forEach(function (b) {
       b.addEventListener('click', function () { goHash('#f=' + b.getAttribute('data-go-fest')); });
+    });
+    document.querySelectorAll('[data-hero-fest]').forEach(function (b) {
+      b.addEventListener('click', function (e) {
+        if (e && e.stopPropagation) e.stopPropagation();
+        heroPickedFestId = b.getAttribute('data-hero-fest') || '';
+        renderHomeKeepScroll();
+      });
     });
     document.querySelectorAll('[data-hfilter]').forEach(function (b) {
       b.addEventListener('click', function () { homeOpenFolds.foldFestivals = true; homeFilter = b.getAttribute('data-hfilter'); renderHomeKeepScroll(); });
@@ -8081,12 +8146,12 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
         if (b) {
           e.preventDefault();
           e.stopImmediatePropagation();
-          toast('预览模式下不开放对外分享（该节日窗口已过线，过线自动关）', 3400);
+          toast('联机房间模式下请回首页进入节日场景后分享～', 3400);
         }
       }, true);
       if (global.__treeApp && global.__treeApp.shareApi && global.__treeApp.shareApi.openShareModal) {
         global.__treeApp.shareApi.openShareModal = function () {
-          toast('预览模式下不开放对外分享（该节日窗口已过线，过线自动关）', 3400);
+          toast('联机房间模式下请回首页进入节日场景后分享～', 3400);
         };
       }
     }
@@ -13895,7 +13960,6 @@ function buildShareUrl(usePwd, rawPwd, baseUrl, shareOpts) {
   const { m, g, d } = compactCustomFromState();
   const payload = { v: 1, d };
   if (window.__FEST_ID) payload.f = window.__FEST_ID;
-  try { var __wiExp = (window.FestData && window.__FEST) ? window.FestData.windowInfo(window.__FEST, new Date()) : null; if (__wiExp && __wiExp.endMs) payload.exp = __wiExp.endMs; } catch (e) {}
   if (Object.keys(m).length) payload.m = m;
   if (Object.keys(g).length) payload.g = g;
   const baseSo = {
