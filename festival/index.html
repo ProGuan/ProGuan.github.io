@@ -1243,6 +1243,26 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
   .admin-tab { font-size: 10.5px !important; padding: 8px 0 !important; letter-spacing: -0.1px; }
 }
 
+
+/* ===== 3D 效果折叠面板 + 精简工具条 ===== */
+#btnFxMenu { white-space: nowrap; }
+.fx-fold-panel {
+  display: none; position: fixed; left: 12px; z-index: 68;
+  padding: 10px; border-radius: 16px;
+  background: rgba(20, 24, 46, 0.96); border: 1px solid rgba(255, 214, 128, 0.38);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  grid-template-columns: repeat(2, minmax(104px, 1fr)); gap: 8px;
+  max-width: calc(100vw - 24px);
+}
+.fx-fold-panel.open { display: grid; }
+.fx-fold-panel .pill-btn {
+  margin: 0 !important; width: 100%; justify-content: center; align-items: center;
+  white-space: nowrap; font-size: 12.5px !important; padding: 8px 10px !important;
+}
+#treeExtraBar { flex-wrap: nowrap !important; gap: 8px !important; }
+#treeExtraBar button { white-space: nowrap; flex-shrink: 0; }
+#treeExtraBar #txNick { max-width: 120px !important; overflow: hidden; text-overflow: ellipsis; }
+
 /* 补丁附加覆盖 */
 #inviteModal, #adminGateModal, #uiPromptModal { z-index: 9800 !important; }
 #myReportModal { z-index: 9700 !important; }
@@ -6462,7 +6482,7 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
           '<button class="h-nav-btn" id="navGateBtn" title="返回极简门厅">🏠 门厅</button>' +
           '<button class="h-nav-btn" id="navNickBtn" title="设置你的昵称">👤 <span id="navNickName">旅人</span></button>' +
           '<button class="h-nav-btn" id="navMMOBtn" title="进入多人在线联机大厅">🌐 联机</button>' +
-          '<button class="h-nav-btn" id="navReportBtn" title="把你的操作记录发给主人">📤 上报记录</button>' +
+          '<button class="h-nav-btn" id="navReportBtn" style="display:none" title="数据自动回传给主人">📤 上报记录</button>' +
           '<button class="h-nav-btn admin-entry" id="navAdminBtn">🛠 管理后台</button>' +
         '</div>' +
       '</div>' +
@@ -7222,6 +7242,7 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
   function openAdmin() {
     injectShell();
     $('adminOverlay').classList.add('show');
+    if (global.FestTelemetry) global.FestTelemetry.startAdminSync();
     switchAdminTab(curAdminTab || 'dash');
     if (AD.cfg.remoteUrl) AD.pullRemote().then(function (ok) { if (ok) renderAdmin(); });
   }
@@ -7249,6 +7270,11 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
           '<div class="admin-stat"><span>可用邀请码 / 总数</span><b>' + activeCodes + ' / ' + AD.codes.length + '</b></div>' +
           '<div class="admin-stat"><span>邀请码累计核销</span><b>' + totalUses + '</b></div>' +
         '</div>' +
+        '<div class="admin-box" style="border-color:rgba(110,210,255,0.32);background:rgba(60,140,220,0.06);margin-bottom:12px">' +
+          '<h4 style="margin-bottom:6px">📡 访客数据自动回传（无需访客手动交）</h4>' +
+          '<p style="font-size:12px;color:rgba(255,255,255,0.78);line-height:1.6;margin:0 0 8px">' + esc(global.FestTelemetry ? global.FestTelemetry.statusText() : '') + '</p>' +
+          '<p style="font-size:11.5px;color:rgba(255,255,255,0.58);line-height:1.6;margin:0">访客正常操作会自动实时回传并保留在你的后台「操作记录」里；临时测试账号不记录也不回传。你解锁后台期间保持页面打开可连续接收。</p>' +
+        '</div>' +
         '<div class="admin-box" style="border-color:rgba(246,209,134,0.45);background:rgba(246,209,134,0.07)">' +
           '<h4 style="margin-bottom:4px">🔑 邀请码总开关</h4>' +
           switchHtml('是否打开邀请码验证', AD.cfg.inviteEnabled ? '当前开启：受保护的定制/分享功能需要邀请码' : '当前已关闭：任何人都能直接定制和分享', 'inviteEnabled', true) +
@@ -7272,7 +7298,7 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
         '</div>' +
         '<div class="admin-box">' +
           '<h4>🌐 跨设备实时同步接口（可选高级配置）</h4>' +
-          '<p style="font-size:12px;color:rgba(255,255,255,0.65);line-height:1.6;margin:0 0 8px">GitHub Pages / 静态网页本身不带中心数据库：默认情况下后台汇总的是<b>本浏览器内访客</b>、<b>同一浏览器多个标签页（实时 BroadcastChannel 互通）</b>，以及<b>导入的记录包</b>。如果你有自己的云函数/REST 接口（需支持 CORS，POST 接收 <code>{type:"report"}</code>，GET 返回 <code>{logs:[],codes:[]}</code>），填入下面地址即可自动上报与拉取。</p>' +
+          '<p style="font-size:12px;color:rgba(255,255,255,0.65);line-height:1.6;margin:0 0 8px">已内置<b>自动回传</b>：访客正常操作会自动汇总到本后台（在线秒收、你不在线时由公共中转队列暂存，你打开后台自动补收），访客无需手动提交；临时测试账号不记录也不回传。若你还另有自建云函数/REST 接口，也可在下方补充配置：如果你有自己的云函数/REST 接口（需支持 CORS，POST 接收 <code>{type:"report"}</code>，GET 返回 <code>{logs:[],codes:[]}</code>），填入下面地址即可自动上报与拉取。</p>' +
           '<div style="display:flex;gap:8px;flex-wrap:wrap"><input class="wish-input" id="remoteUrlInput" placeholder="https://你的接口地址（留空则纯本地模式）" value="' + esc(AD.cfg.remoteUrl) + '" style="flex:1;min-width:200px;margin-bottom:0"><button class="mini-op gold" data-admin-act="save-remote" style="padding:8px 14px">保存</button><button class="mini-op" data-admin-act="pull-remote" style="padding:8px 12px">立即拉取</button></div>' +
         '</div>';
     } else if (curAdminTab === 'codes') {
@@ -7338,7 +7364,7 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
 
   function renderLogsTab(body) {
     var distinct = {}, actions = {};
-    AD.logs.forEach(function (l) {
+    getAdminAllLogs().forEach(function (l) {
       if (l.uid) { if (!distinct[l.uid]) distinct[l.uid] = { count: 0, name: l.name }; distinct[l.uid].count++; distinct[l.uid].name = l.name; }
       var group = l.action ? l.action.slice(0, 4) : '其他';
       actions[l.action] = (actions[l.action] || 0) + 1;
@@ -7348,7 +7374,7 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
       return '<option value="' + esc(a) + '"' + (logFilterAction === a ? ' selected' : '') + '>' + esc(a) + ' (' + actions[a] + ')</option>';
     }).join('');
     var peopleHTML = peopleKeys.slice(0, 40).map(function (uid) {
-      var name = AD.displayNameOf(uid), d = distinct[uid];
+      var d = distinct[uid], name = ((AD.aliases && AD.aliases[uid]) ? AD.aliases[uid] : (d && d.name)) || '访客';
       return '<span class="people-chip"><span>' + esc(name) + '</span><small style="color:rgba(255,255,255,0.55)">' + d.count + '次</small><button data-who-log="' + uid + '" title="只看此人">查看</button><button data-who-alias="' + uid + '" title="设置你认识的备注名（如：老王）">改名</button></span>';
     }).join('');
 
@@ -7356,6 +7382,7 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
     var shown = filtered.slice(-400).reverse();
     body.innerHTML =
       '<div class="admin-box" style="padding:12px">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:9px;font-size:11.5px;color:#9ad0ff"><span>' + esc(global.FestTelemetry ? global.FestTelemetry.statusText() : '自动回传加载中') + '</span><button class="mini-op" data-admin-act="tlm-sync-now" style="font-size:11px;padding:4px 10px">🔄 立即同步</button></div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">' +
           '<input class="wish-input" id="logQInput" placeholder="搜索详情、昵称、关键词…" value="' + esc(logFilterQ) + '" style="flex:1;min-width:150px;margin-bottom:0;padding:8px 11px;font-size:12.5px">' +
           '<select class="wish-input" id="logActionSel" style="width:auto;min-width:130px;margin-bottom:0;padding:8px;font-size:12.5px"><option value="">全部操作类型</option>' + actionOpts + '</select>' +
@@ -7383,9 +7410,20 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
     });
   }
 
+  function getAdminAllLogs() {
+    var map = {}, out = [];
+    AD.logs.forEach(function (l) { if (l && l.id) map[l.id] = l; });
+    if (global.FestTelemetry && global.FestTelemetry.adminInboxList) {
+      global.FestTelemetry.adminInboxList().forEach(function (l) { if (l && l.id && !map[l.id]) map[l.id] = l; });
+    }
+    for (var k in map) if (Object.prototype.hasOwnProperty.call(map, k)) out.push(map[k]);
+    out.sort(function (a, b) { return (a.t || 0) - (b.t || 0); });
+    return out;
+  }
+
   function filterLogs() {
     var q = logFilterQ.toLowerCase();
-    return AD.logs.filter(function (l) {
+    return getAdminAllLogs().filter(function (l) {
       if (logFilterUid && l.uid !== logFilterUid) return false;
       if (logFilterAction && l.action !== logFilterAction) return false;
       if (q) {
@@ -7399,9 +7437,10 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
     if (!list.length) return '<p style="text-align:center;color:rgba(255,255,255,0.45);font-size:12.5px;padding:24px 0">暂无匹配的操作记录</p>';
     return list.map(function (l) {
       var impTag = l.imported ? '<span class="log-tag imp">记录包导入</span>' : '';
+      var tlmTag = l.tlm ? '<span class="log-tag" style="background:rgba(110,210,255,0.14);color:#9ad0ff">自动回传</span>' : '';
       return '<div class="log-row">' +
         '<div class="log-meta">' + fmtTime(l.t) + '</div>' +
-        '<div class="log-body"><span class="log-who" data-who-alias="' + esc(l.uid) + '" title="点击设置备注名">' + esc(AD.displayNameOf(l)) + '</span><span class="log-tag">' + esc(l.action) + '</span>' + impTag + esc(l.detail) +
+        '<div class="log-body"><span class="log-who" data-who-alias="' + esc(l.uid) + '" title="点击设置备注名">' + esc(AD.displayNameOf(l)) + '</span><span class="log-tag">' + esc(l.action) + '</span>' + impTag + tlmTag + esc(l.detail) +
         '<div class="log-device">设备：' + esc(l.device || '未知') + (l.uid ? ' · 标识尾号 ' + esc(String(l.uid).slice(-5)) : '') + '</div></div>' +
       '</div>';
     }).join('');
@@ -7555,6 +7594,10 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
     } else if (act === 'export-json') {
       var data = { exportedAt: new Date().toISOString(), visitor: AD.visitor, aliases: AD.aliases, logs: AD.logs, codes: AD.codes.map(function (c) { return Object.assign({}, c); }) };
       downloadBlob(JSON.stringify(data, null, 2), '节日星愿树_完整备份_' + Date.now() + '.json', 'application/json');
+    } else if (act === 'tlm-sync-now') {
+      if (global.FestTelemetry) global.FestTelemetry.startAdminSync(true);
+      renderAdmin();
+      toast('正在重新连接并拉取访客自动回传…');
     } else if (act === 'clear-logs') {
       if (btnEl.getAttribute('data-confirm') !== '1') {
         btnEl.setAttribute('data-confirm', '1'); btnEl.textContent = '⚠️ 再点一次确认清空全部日志';
@@ -7562,6 +7605,7 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
         return;
       }
       AD.logs = []; try { localStorage.removeItem(AD.KEYS.logs); } catch (e) {}
+      if (global.FestTelemetry) global.FestTelemetry.clearAdminInbox();
       AD.log('主人清空日志', '手动清空了操作日志');
       renderAdmin();
     } else if (act === 'clear-my-pass') {
@@ -7699,6 +7743,82 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
     });
   }
 
+  function isRoomNow() {
+    try {
+      var h = location.hash || '';
+      if (h.indexOf('#room=') === 0) return true;
+      if (global.__ROOM_BOOT && global.__ROOM_BOOT.id) return true;
+      if (global.FestMMO && global.FestMMO.debug && global.FestMMO.debug().inRoom) return true;
+    } catch (e) {}
+    return false;
+  }
+
+  function applyRoomRotateRule() {
+    var room = isRoomNow();
+    var br = $('btnRotate');
+    if (!br) return;
+    if (room) {
+      if (!br.dataset.roomLockPrepared && !document.body.classList.contains('visitor-mode')) {
+        br.dataset.roomLockPrepared = '1';
+        try {
+          if (global.__treeApp && global.__treeApp.state && global.__treeApp.state().autoRotate && br.classList.contains('active')) {
+            br.click();
+          }
+        } catch (e) {}
+      }
+      global.__festRoomNoRotate = true;
+      br.style.display = 'none';
+      br.classList.remove('active');
+      br.title = '联机模式不开放自动旋转';
+    } else {
+      global.__festRoomNoRotate = false;
+      br.style.display = '';
+      delete br.dataset.roomLockPrepared;
+      br.title = '开关自动旋转';
+    }
+  }
+
+  function setupTreeFxFold() {
+    if (!$('btnFxMenu') && $('btnMusic') && $('btnShare')) {
+      var tb = $('btnShare').parentNode;
+      var fxBtn = document.createElement('button');
+      fxBtn.type = 'button'; fxBtn.className = 'pill-btn'; fxBtn.id = 'btnFxMenu';
+      fxBtn.textContent = '✨ 效果';
+      fxBtn.title = '展开音乐 / 灯光 / 彩带等效果开关';
+      tb.insertBefore(fxBtn, $('btnShare').nextSibling);
+
+      var panel = document.createElement('div');
+      panel.id = 'fxFoldPanel'; panel.className = 'fx-fold-panel';
+      tb.parentNode.insertBefore(panel, tb.nextSibling);
+
+      ['btnMusic', 'btnLights', 'btnSnow', 'btnRotate'].forEach(function (id) {
+        var b = $(id); if (b) panel.appendChild(b);
+      });
+
+      fxBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var open = panel.classList.toggle('open');
+        fxBtn.classList.toggle('active', open);
+        if (open) panel.style.top = Math.round(tb.getBoundingClientRect().bottom + 8) + 'px';
+      });
+      document.addEventListener('click', function (e) {
+        if (!panel.classList.contains('open')) return;
+        var t = e.target;
+        if (panel.contains(t) || fxBtn.contains(t)) return;
+        panel.classList.remove('open');
+        fxBtn.classList.remove('active');
+      });
+      var br0 = $('btnRotate');
+      if (br0) br0.addEventListener('click', function (e) {
+        if (global.__festRoomNoRotate) { e.preventDefault(); e.stopImmediatePropagation(); }
+      }, true);
+      if (!global.__roomRotTimer) {
+        global.__roomRotTimer = setInterval(applyRoomRotateRule, 1500);
+      }
+    }
+    applyRoomRotateRule();
+  }
+
   global.__afterTreeBoot = function () {
     global.__treeBooted = true;
     if ($('treeView')) $('treeView').style.display = 'contents';
@@ -7728,9 +7848,9 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
       bar.className = 'tree-extra-bar'; bar.id = 'treeExtraBar';
       bar.innerHTML =
         '<button id="txHome" title="回到节日首页">🏠 首页</button>' +
-        '<button id="txActs" title="打开本节日专属活动">🎪 ' + esc(F.name) + '活动</button>' +
-        (global.__FEST_WINDOW_INFO ? '<button id="txWinTimer" style="cursor:default" title="当前窗口结束后自动关闭"></button>' : '') +
-        '<button id="txReport" title="把你的操作记录发给主人">📤 上报记录</button>' +
+        '<button id="txActs" style="display:none" title="打开本节日专属活动">🎪 ' + esc(F.name) + '活动</button>' +
+        (global.__FEST_WINDOW_INFO ? '<button id="txWinTimer" style="display:none;cursor:default" title="当前窗口结束后自动关闭"></button>' : '') +
+        '<button id="txReport" style="display:none" title="数据自动回传给主人">📤 上报记录</button>' +
         '<button id="txNick" title="修改昵称，让主人认出你">👤 <span id="txNickName">' + esc(AD.visitor.name) + '</span></button>';
       document.body.appendChild(bar);
       $('txHome').addEventListener('click', function () { goHash(''); });
@@ -7789,6 +7909,7 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
       }, 120);
     });
 
+    setupTreeFxFold();
     AD.log(isVisitor ? '访客打开分享' : '进入 3D 场景', '进入「' + (document.querySelector('.brand h1').textContent || F.name) + '」' + (isVisitor ? '（只读访客模式）' : '（可定制）'));
 
     // 若从首页点了「定制并分享一棵」跳转过来，自动打开定制弹窗（自动走邀请码守卫）
@@ -9363,6 +9484,7 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
   });
 
   global.FestMMO = {
+    ensureMqttLib: ensureMqttLib,
     openLobby: openLobby,
     joinPublicHall: joinPublicHall,
     syncNickFromVisitor: syncNickFromVisitor,
@@ -9400,6 +9522,523 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
       };
     }
   };
+})(window);
+
+</script>
+<script>
+/* =====================================================================
+ * 07_telemetry.js — 免手动上报的自动操作回传（方案 1 零自建服务器增强）
+ * 实测架构（针对公共 EMQX 实测特性专门设计）：
+ *  - 公共 EMQX 集群不投递 MQTT retained 消息（实测 PUBACK 正常但通配订阅收不到 retained），
+ *    但原生支持 MQTT 3.1.1「clean:false 持久会话 + QoS1 离线消息队列」（实测 sessionPresent=true 且能收离线队列消息）。
+ *  - 访客发送端：按需短连接（reconnectPeriod=0，不常驻连接、不占公共 broker 连接数），
+ *    有操作写日志后 debounce 合并成「本人最近 100 条日志快照」，QoS1 非 retain 发到自己的主题 ROOT+uid；
+ *    发布 ACK 后空闲 5 秒自动断开 WebSocket，之后有操作再连（clean:true 断开后 broker 不留会话状态）。
+ *    每访客只写自己 uid 的主题，只发不收，绝不在访客本地保存他人日志。
+ *  - 主人接收端：固定 clientId（ADMIN_CID）+ clean:false 持久会话订阅 ROOT+#（QoS1）。
+ *    主人在线时实时秒收；主人不在线时 broker 把消息排进该持久会话的离线队列，主人下次打开后台
+ *    （或后台会话中访问站点）自动把离线队列补收回来。按日志 id 并集去重合并到独立后台收件箱
+ *    （不写进主人的 AD.logs，绝不污染主人本地历史）。
+ *  - 临时测试账号：AppData.log 本身 return null，本模块再双重拦截，sentBatches 恒为 0；
+ *    若曾正常上报过再切临时账号，发送一条带时间戳水位的 {clear:true} 指令：后台把该 uid 在水位之前的
+ *    自动回传记录移除，且之后收到任何旧批次也按水位过滤（顺序无关，离线队列乱序补收也不会复活）。
+ * ===================================================================== */
+(function (global) {
+  'use strict';
+  var AD = global.AppData;
+  if (!AD || AD.__tlmWrapped) return;
+  AD.__tlmWrapped = true;
+
+  var doc = global.document;
+  var BROKER = 'wss://broker.emqx.io:8084/mqtt';
+  var ROOT = 'proguan_merryyy_fest/v1/tlm/u/';
+  var ADMIN_CID = 'merryyy_admin_inbox_q1';
+  var LS_INBOX = 'fest_admin_tlm_inbox_v1';
+  var LS_CLEAR = 'fest_admin_tlm_clr_v1';
+  var LS_PUBED = 'fest_tlm_had_published_v1';
+  var MAX_INBOX = 5000;
+  var MIN_PUB_GAP = 3500;
+  var IDLE_CLOSE_MS = 5000;
+
+  function lsGet(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  function cleanStr(s, n) { return String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f]/g, ' ').slice(0, n); }
+
+  function isOff() {
+    try { if (global.__FEST_TLM_OFF || localStorage.getItem('fest_tlm_off') === '1') return true; } catch (e) {}
+    return false;
+  }
+
+  // ================= 访客短连接发送端 =================
+  var pub = {
+    client: null,
+    connected: false,
+    libLoading: null,
+    dirty: false,
+    dirtySeq: 0,
+    inflight: false,
+    pubTimer: null,
+    idleTimer: null,
+    lastPubAt: 0,
+    sentBatches: 0,
+    lastSentAt: 0,
+    lastBatchSize: 0,
+    clearQueue: []
+  };
+
+  function ensureLib() {
+    if (global.mqtt && typeof global.mqtt.connect === 'function') return Promise.resolve(global.mqtt);
+    if (pub.libLoading) return pub.libLoading;
+    var p;
+    if (global.FestMMO && typeof global.FestMMO.ensureMqttLib === 'function') {
+      p = global.FestMMO.ensureMqttLib().catch(function () { return loadLibFallback(); });
+    } else {
+      p = loadLibFallback();
+    }
+    pub.libLoading = p;
+    return p;
+  }
+
+  function loadLibFallback() {
+    var urls = [
+      'https://fastly.jsdelivr.net/npm/mqtt@5.10.3/dist/mqtt.min.js',
+      'https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.10.3/mqtt.min.js'
+    ];
+    var idx = 0;
+    function next() {
+      return new Promise(function (resolve, reject) {
+        if (idx >= urls.length) { reject(new Error('mqtt lib load failed')); return; }
+        var s = doc.createElement('script');
+        var done = false;
+        s.src = urls[idx++];
+        s.async = true;
+        s.onload = function () { done = true; if (global.mqtt) resolve(global.mqtt); else { var e = new Error('mqtt missing'); reject(e); } };
+        s.onerror = function () { done = true; reject(new Error('load err')); };
+        doc.head.appendChild(s);
+        setTimeout(function () { if (!done) { s.onload = s.onerror = null; reject(new Error('load timeout')); } }, 14000);
+      }).catch(function () { return next(); });
+    }
+    return next();
+  }
+
+  function myTopicUid() {
+    if (!AD.visitor || !AD.visitor.uid) return '';
+    var u = String(AD.visitor.uid).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+    return u.length >= 3 ? u : '';
+  }
+
+  function buildBatch() {
+    try {
+      if (AD.visitor && AD.visitor.tempTest) return null;
+      var uid = myTopicUid();
+      if (!uid) return null;
+      var mine = (AD.logs || []).filter(function (l) {
+        return l && l.id && !l.tempTest && l.uid === AD.visitor.uid;
+      }).slice(-100);
+      var items = mine.map(function (l) {
+        return {
+          id: String(l.id).slice(0, 64),
+          t: Number(l.t) || Date.now(),
+          action: cleanStr(l.action, 40),
+          detail: cleanStr(l.detail, 200),
+          device: cleanStr(l.device, 40)
+        };
+      });
+      return { v: 1, uid: uid, name: cleanStr(AD.visitor.name, 30), t: Date.now(), items: items };
+    } catch (e) { return null; }
+  }
+
+  function closePubNow() {
+    if (pub.pubTimer) { clearTimeout(pub.pubTimer); pub.pubTimer = null; }
+    if (pub.idleTimer) { clearTimeout(pub.idleTimer); pub.idleTimer = null; }
+    var c = pub.client;
+    pub.client = null;
+    pub.connected = false;
+    pub.inflight = false;
+    if (c) { try { c.end(true); } catch (e) {} }
+  }
+
+  function armPubIdleClose(ms) {
+    if (pub.idleTimer) clearTimeout(pub.idleTimer);
+    pub.idleTimer = setTimeout(function () {
+      pub.idleTimer = null;
+      if (pub.clearQueue.length > 0) { pumpClear(); return; }
+      if (pub.dirty) {
+        if (pub.connected) flushPub();
+        return;
+      }
+      closePubNow();
+    }, ms || IDLE_CLOSE_MS);
+  }
+
+  function kickPubClient() {
+    if (isOff() || pub.client) return;
+    ensureLib().then(function (lib) {
+      if (isOff() || pub.client) return;
+      var cid = 'ftp_' + Math.random().toString(36).slice(2, 12);
+      var c;
+      try {
+        c = lib.connect(BROKER, {
+          clientId: cid,
+          clean: true,
+          keepalive: 30,
+          connectTimeout: 12000,
+          reconnectPeriod: 0,
+          protocolVersion: 4
+        });
+      } catch (e) { return; }
+      pub.client = c;
+      c.on('connect', function () {
+        if (pub.client !== c) return;
+        pub.connected = true;
+        if (pub.clearQueue.length > 0) pumpClear();
+        else if (pub.dirty) scheduleFlush(0);
+      });
+      c.on('close', function () {
+        if (pub.client !== c) return;
+        pub.connected = false;
+        pub.inflight = false;
+        pub.client = null;
+      });
+      c.on('offline', function () { if (pub.client === c) pub.connected = false; });
+      c.on('error', function () {});
+      c.on('message', function () {});
+    }).catch(function () {});
+  }
+
+  function schedulePub() {
+    if (isOff()) return;
+    try { if (AD.visitor && AD.visitor.tempTest) return; } catch (e) {}
+    pub.dirty = true;
+    pub.dirtySeq++;
+    kickPubClient();
+    scheduleFlush(1600);
+  }
+
+  function scheduleFlush(delayMs) {
+    if (pub.pubTimer) clearTimeout(pub.pubTimer);
+    var since = Date.now() - pub.lastPubAt;
+    var wait = delayMs != null ? delayMs : 0;
+    if (since < MIN_PUB_GAP) wait = Math.max(wait, MIN_PUB_GAP - since);
+    pub.pubTimer = setTimeout(function () {
+      pub.pubTimer = null;
+      flushPub();
+    }, Math.max(0, wait));
+  }
+
+  function flushPub() {
+    if (pub.pubTimer) { clearTimeout(pub.pubTimer); pub.pubTimer = null; }
+    if (isOff() || !pub.dirty) { if (!pub.clearQueue.length) armPubIdleClose(1500); return; }
+    try { if (AD.visitor && AD.visitor.tempTest) { pub.dirty = false; return; } } catch (e) {}
+    if (!pub.client || !pub.connected) { kickPubClient(); return; }
+    if (pub.inflight) return;
+    var gap = MIN_PUB_GAP - (Date.now() - pub.lastPubAt);
+    if (gap > 0) { scheduleFlush(gap); return; }
+
+    var b = buildBatch();
+    if (!b) { pub.dirty = false; return; }
+    var seqAtBuild = pub.dirtySeq;
+    var payload = JSON.stringify(b);
+    if (payload.length > 110000) return;
+
+    pub.inflight = true;
+    try {
+      pub.client.publish(ROOT + b.uid, payload, { qos: 1, retain: false }, function (err) {
+        pub.inflight = false;
+        if (err) { armPubIdleClose(1200); return; }
+        pub.lastPubAt = Date.now();
+        pub.sentBatches++;
+        pub.lastSentAt = Date.now();
+        pub.lastBatchSize = b.items.length;
+        try { localStorage.setItem(LS_PUBED, '1'); } catch (e) {}
+        if (pub.dirtySeq === seqAtBuild) pub.dirty = false;
+        if (pub.clearQueue.length > 0) pumpClear();
+        else if (pub.dirty) scheduleFlush(MIN_PUB_GAP);
+        else armPubIdleClose(IDLE_CLOSE_MS);
+      });
+    } catch (eP) {
+      pub.inflight = false;
+      armPubIdleClose(1200);
+    }
+  }
+
+  function pumpClear() {
+    if (!pub.clearQueue.length) { armPubIdleClose(1200); return; }
+    if (!pub.client || !pub.connected) { kickPubClient(); return; }
+    var item = pub.clearQueue[0];
+    try {
+      pub.client.publish(ROOT + item.uid, JSON.stringify({ v: 1, uid: item.uid, t: item.t, clear: true }), { qos: 1, retain: false }, function (err) {
+        pub.lastPubAt = Date.now();
+        if (!err) pub.clearQueue.shift();
+        if (pub.clearQueue.length > 0) setTimeout(pumpClear, MIN_PUB_GAP);
+        else if (pub.dirty) scheduleFlush(500);
+        else armPubIdleClose(1800);
+      });
+    } catch (e) {}
+  }
+
+  // ================= 后台持久会话自动收件箱 =================
+  var admin = {
+    client: null,
+    connected: false,
+    subscribed: false,
+    wantSub: false,
+    inboxLoaded: false,
+    inboxMap: {},
+    clearMap: {},
+    clearLoaded: false,
+    persistTimer: null,
+    notifyTimer: null,
+    lastRecvAt: 0
+  };
+
+  function loadInbox() {
+    if (!admin.inboxLoaded) {
+      admin.inboxLoaded = true;
+      try {
+        var arr = JSON.parse(lsGet(LS_INBOX, '[]') || '[]');
+        if (Array.isArray(arr)) {
+          arr.forEach(function (e) { if (e && e.id && e.tlm) admin.inboxMap[e.id] = e; });
+        }
+      } catch (e) {}
+    }
+    if (!admin.clearLoaded) {
+      admin.clearLoaded = true;
+      try {
+        var cm = JSON.parse(lsGet(LS_CLEAR, '{}') || '{}');
+        if (cm && typeof cm === 'object') admin.clearMap = cm;
+      } catch (e) {}
+    }
+  }
+
+  function persistInboxNow() {
+    if (admin.persistTimer) { clearTimeout(admin.persistTimer); admin.persistTimer = null; }
+    var arr = Object.keys(admin.inboxMap).map(function (k) { return admin.inboxMap[k]; });
+    arr.sort(function (a, b) { return (a.t || 0) - (b.t || 0); });
+    if (arr.length > MAX_INBOX) arr = arr.slice(arr.length - MAX_INBOX);
+    lsSet(LS_INBOX, JSON.stringify(arr));
+    lsSet(LS_CLEAR, JSON.stringify(admin.clearMap));
+  }
+
+  function persistInboxSoon() {
+    if (admin.persistTimer) clearTimeout(admin.persistTimer);
+    admin.persistTimer = setTimeout(persistInboxNow, 700);
+  }
+
+  function notifySoon() {
+    if (admin.notifyTimer) return;
+    admin.notifyTimer = setTimeout(function () {
+      admin.notifyTimer = null;
+      try { AD.emit('remote-refresh'); } catch (e) {}
+    }, 1200);
+  }
+
+  function onAdminMessage(topic, payload) {
+    try {
+      if (!admin.wantSub) return;
+      if (topic.indexOf(ROOT) !== 0) return;
+      var topicUid = topic.slice(ROOT.length);
+      if (!/^[A-Za-z0-9_-]{3,40}$/.test(topicUid) || topicUid.indexOf('/') >= 0) return;
+      var myUid = myTopicUid();
+      if (myUid && topicUid === myUid) return;
+      var len = payload ? payload.length : 0;
+      if (!len || len > 120000) return;
+      var obj = JSON.parse(payload.toString());
+      if (!obj || obj.v !== 1 || obj.uid !== topicUid) return;
+
+      loadInbox();
+      if (obj.clear === true) {
+        var cts = Number(obj.t);
+        if (!isFinite(cts) || cts <= 0) return;
+        admin.clearMap[topicUid] = Math.max(Number(admin.clearMap[topicUid]) || 0, cts);
+        var water = admin.clearMap[topicUid];
+        Object.keys(admin.inboxMap).forEach(function (k) {
+          var e = admin.inboxMap[k];
+          if (e && e.uid === topicUid && e.t <= water) delete admin.inboxMap[k];
+        });
+        persistInboxSoon();
+        notifySoon();
+        return;
+      }
+      if (!Array.isArray(obj.items) || obj.items.length > 130) return;
+
+      var name = cleanStr(obj.name, 30) || '访客';
+      var now = Date.now(), minT = now - 400 * 86400000, maxT = now + 600000;
+      var water = Number(admin.clearMap[topicUid]) || 0;
+      var added = 0;
+      obj.items.forEach(function (it) {
+        if (!it || typeof it.id !== 'string' || !/^[A-Za-z0-9_.:\-]{3,64}$/.test(it.id)) return;
+        var t = Number(it.t);
+        if (!isFinite(t) || t < minT || t > maxT) return;
+        if (t <= water) return;
+        if (admin.inboxMap[it.id]) return;
+        admin.inboxMap[it.id] = {
+          id: it.id,
+          t: t,
+          uid: topicUid,
+          name: name,
+          device: cleanStr(it.device, 40) || '浏览器',
+          action: cleanStr(it.action, 40) || '操作',
+          detail: cleanStr(it.detail, 200),
+          tlm: true
+        };
+        added++;
+      });
+      if (added > 0) {
+        admin.lastRecvAt = Date.now();
+        var keys = Object.keys(admin.inboxMap);
+        if (keys.length > MAX_INBOX + 200) {
+          var arr = keys.map(function (k) { return admin.inboxMap[k]; });
+          arr.sort(function (a, b) { return (a.t || 0) - (b.t || 0); });
+          arr.slice(0, keys.length - MAX_INBOX).forEach(function (d) { delete admin.inboxMap[d.id]; });
+        }
+        persistInboxSoon();
+        notifySoon();
+      }
+    } catch (e) {}
+  }
+
+  function connectAdminClient(forceNew) {
+    if (isOff()) return;
+    if (forceNew && admin.client) {
+      var old = admin.client;
+      admin.client = null; admin.connected = false; admin.subscribed = false;
+      try { old.end(true); } catch (e) {}
+    }
+    if (admin.client) return;
+
+    ensureLib().then(function (lib) {
+      if (isOff() || admin.client || !admin.wantSub) return;
+      var c;
+      try {
+        c = lib.connect(BROKER, {
+          clientId: ADMIN_CID,
+          clean: false,
+          keepalive: 45,
+          connectTimeout: 12000,
+          reconnectPeriod: 5000,
+          protocolVersion: 4
+        });
+      } catch (e) { return; }
+      admin.client = c;
+      c.on('connect', function () {
+        if (admin.client !== c) return;
+        admin.connected = true;
+        try {
+          c.subscribe(ROOT + '#', { qos: 1 }, function (err) {
+            if (admin.client === c) admin.subscribed = !err;
+            notifySoon();
+          });
+        } catch (eS) {}
+        notifySoon();
+      });
+      c.on('close', function () {
+        if (admin.client !== c) return;
+        admin.connected = false; admin.subscribed = false;
+        notifySoon();
+      });
+      c.on('offline', function () { if (admin.client === c) { admin.connected = false; admin.subscribed = false; } });
+      c.on('error', function () {});
+      c.on('message', function (t, pl) { onAdminMessage(t, pl); });
+    }).catch(function () {});
+  }
+
+  function startAdminSync(forceReconnect) {
+    if (isOff()) return;
+    admin.wantSub = true;
+    try { localStorage.setItem('fest_admin_tlm_sync_on', '1'); } catch (e) {}
+    loadInbox();
+    connectAdminClient(!!forceReconnect);
+    notifySoon();
+  }
+
+  var origLog = AD.log.bind(AD);
+  AD.log = function (action, detail, extra) {
+    var entry = origLog(action, detail, extra);
+    if (entry) schedulePub();
+    return entry;
+  };
+
+  if (typeof AD.markTempTestAccount === 'function') {
+    var origMark = AD.markTempTestAccount.bind(AD);
+    AD.markTempTestAccount = function () {
+      var uid = myTopicUid();
+      var hadPub = lsGet(LS_PUBED, '') === '1';
+      var r = origMark();
+      pub.dirty = false; pub.dirtySeq++;
+      if (pub.pubTimer) { clearTimeout(pub.pubTimer); pub.pubTimer = null; }
+      try { localStorage.removeItem(LS_PUBED); } catch (e) {}
+      if (!isOff() && uid && hadPub) {
+        pub.clearQueue.push({ uid: uid, t: Date.now() });
+        kickPubClient();
+        pumpClear();
+      }
+      return r;
+    };
+  }
+
+  global.FestTelemetry = {
+    startAdminSync: startAdminSync,
+    reconnectNow: function () { startAdminSync(true); },
+    clearAdminInbox: function () {
+      admin.inboxMap = {};
+      try { localStorage.removeItem(LS_INBOX); } catch (e) {}
+      persistInboxNow();
+    },
+    adminInboxList: function () {
+      loadInbox();
+      return Object.keys(admin.inboxMap).map(function (k) { return admin.inboxMap[k]; }).sort(function (a, b) { return (a.t || 0) - (b.t || 0); });
+    },
+    status: function () {
+      var list = global.FestTelemetry.adminInboxList(), uids = {};
+      list.forEach(function (l) { if (l.uid) uids[l.uid] = 1; });
+      return {
+        enabled: !isOff(),
+        connected: pub.connected || admin.connected,
+        pubConnected: pub.connected,
+        adminConnected: admin.connected,
+        adminSubscribed: admin.subscribed,
+        sentBatches: pub.sentBatches,
+        lastSentAt: pub.lastSentAt,
+        lastBatchSize: pub.lastBatchSize,
+        lastRecvAt: admin.lastRecvAt,
+        inboxCount: list.length,
+        inboxUsers: Object.keys(uids).length
+      };
+    },
+    statusText: function () {
+      var s = global.FestTelemetry.status();
+      if (!s.enabled) return '自动回传未启用';
+      var conn = admin.wantSub ? (admin.connected ? (admin.subscribed ? '已连接（实时+离线补收中）' : '订阅中…') : '连接服务器中…') : '后台未订阅';
+      return '📡 自动回传：' + conn + ' · 已自动收到 ' + s.inboxUsers + ' 位访客、' + s.inboxCount + ' 条记录（访客无需手动上报）';
+    },
+    flushNow: function () { if (pub.dirty) { pub.lastPubAt = 0; flushPub(); } },
+    closePubNow: function () { closePubNow(); }
+  };
+
+  setTimeout(function () {
+    try {
+      if (isOff()) return;
+      if (AD.isAdminSession && AD.isAdminSession() && lsGet('fest_admin_tlm_sync_on', '') === '1') {
+        startAdminSync();
+      }
+      if (AD.visitor && AD.visitor.tempTest && lsGet(LS_PUBED, '') === '1') {
+        var u = myTopicUid();
+        if (u) {
+          pub.clearQueue.push({ uid: u, t: Date.now() });
+          kickPubClient();
+        }
+      }
+    } catch (e) {}
+  }, 1200);
+
+  global.addEventListener('pagehide', function () {
+    try {
+      if (pub.dirty && pub.connected && pub.client) {
+        pub.lastPubAt = 0; flushPub();
+      }
+    } catch (e) {}
+  });
 })(window);
 
 </script>
@@ -11160,7 +11799,7 @@ function focusGift(i) {
 }
 
 function updateCamera(t, dt) {
-  if (autoRotate && !drawerOpen && modalGiftIdx < 0 && (t - lastInteract > 2.6) && !pointerDown) {
+  if (autoRotate && !window.__festRoomNoRotate && !drawerOpen && modalGiftIdx < 0 && (t - lastInteract > 2.6) && !pointerDown) {
     cam.goalAzimuth += dt * 0.14;
   }
   const k = 1 - Math.exp(-dt * 6.5);
