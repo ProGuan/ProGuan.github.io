@@ -9195,9 +9195,9 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
         '<div class="mmo-card-head"><h3>🧧 发拼手气红包</h3><button type="button" class="mmo-close-x" id="mmoRpSendClose">×</button></div>' +
         '<div class="rp-field-grid">' +
           '<label class="rp-label" for="rpSendCount">红包个数</label>' +
-          '<input type="number" inputmode="numeric" id="rpSendCount" class="mmo-input rp-num-input" min="1" max="50" step="1" value="5">' +
+          '<input type="text" inputmode="numeric" id="rpSendCount" class="mmo-input rp-num-input" maxlength="3" value="5">' +
           '<label class="rp-label" for="rpSendTotal">总金额(元)</label>' +
-          '<input type="number" inputmode="decimal" id="rpSendTotal" class="mmo-input rp-num-input" min="0.01" max="200000" step="0.01" value="20">' +
+          '<input type="text" inputmode="decimal" id="rpSendTotal" class="mmo-input rp-num-input" maxlength="12" value="20">' +
           '<label class="rp-label" for="rpSendDur">领取时限</label>' +
           '<select id="rpSendDur" class="mmo-input rp-num-input"><option value="30">30 秒</option><option value="60" selected>60 秒（推荐）</option><option value="120">2 分钟</option><option value="300">5 分钟</option></select>' +
         '</div>' +
@@ -9221,24 +9221,97 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
     om.innerHTML = '<div class="mmo-card rp-card" id="mmoRpOpenCard"><div id="mmoRpOpenBody"></div></div>';
     doc.body.appendChild(om);
 
-    $('mmoRpSendClose').addEventListener('click', function () { sm.classList.remove('show'); });
-    sm.addEventListener('click', function (e) { if (e.target === sm) sm.classList.remove('show'); });
+    function closeSendModal() { cancelPendingRpSend(); sm.classList.remove('show'); }
+    $('mmoRpSendClose').addEventListener('click', closeSendModal);
+    sm.addEventListener('click', function (e) { if (e.target === sm) closeSendModal(); });
     om.addEventListener('click', function (e) { if (e.target === om) { om.classList.remove('show'); st.curRpModalRid = ''; } });
+
+    $('rpSendSubmit').addEventListener('click', function (e) {
+      if (e && e.stopPropagation) e.stopPropagation();
+      submitRpForm();
+    });
 
     ['rpSendCount', 'rpSendTotal', 'rpSendDur'].forEach(function (id) {
       $(id).addEventListener('input', updateRpSendHint);
       $(id).addEventListener('change', updateRpSendHint);
+      $(id).addEventListener('keydown', function (e) {
+        if (e && e.key === 'Enter') { e.preventDefault(); submitRpForm(); }
+      });
     });
 
     doc.addEventListener('click', onRpDelegatedClick);
   }
 
+  function parseRpNumber(v) {
+    var n = parseFloat(String(v == null ? '' : v).replace(/[^0-9.]/g, ''));
+    return isFinite(n) ? n : 0;
+  }
+
+  function cancelPendingRpSend() {
+    st._pendingRpToken = '';
+  }
+
+  function readRpForm(showError) {
+    var cntEl = $('rpSendCount'), totEl = $('rpSendTotal'), durEl = $('rpSendDur');
+    if (!cntEl || !totEl || !durEl) return null;
+    var count = Math.round(parseRpNumber(cntEl.value));
+    var total = Math.round(parseRpNumber(totEl.value) * 100) / 100;
+    var durSec = Math.round(parseRpNumber(durEl.value)) || 60;
+    if (!(count >= 1 && count <= 50)) {
+      if (showError) toast('红包个数请填 1–50 的整数');
+      return null;
+    }
+    if (!(total >= count * 0.01)) {
+      if (showError) toast('总金额太少啦：' + count + ' 个红包至少要 ¥' + (count * 0.01).toFixed(2) + '（每个至少 0.01 元）');
+      return null;
+    }
+    if (total > 200000) {
+      if (showError) toast('单个红包总额最多 ¥200000');
+      return null;
+    }
+    return { count: count, total: total, durSec: durSec };
+  }
+
+  function submitRpForm() {
+    var opts = readRpForm(true);
+    if (!opts) return false;
+    if (!st.inRoom) { toast('请先进入一个联机房间再发红包～'); openLobby(); return false; }
+    cancelPendingRpSend();
+    if (st.connected) return doSendRedPacket(opts);
+
+    // 连接尚未就绪：连上后自动发出（最多等 7 秒；用户手动关闭弹窗立即取消，绝不误发）
+    var token = 'rpt_' + nowMs().toString(36) + '_' + randStr(4);
+    st._pendingRpToken = token;
+    var sm = $('mmoRpSendModal');
+    toast('联机服务器还在连接，连上后会自动帮你发出（也可稍等再点）…');
+    var tries = 0;
+    var timer = setInterval(function () {
+      tries++;
+      if (st._pendingRpToken !== token || !st.inRoom || !sm || !sm.classList.contains('show')) {
+        clearInterval(timer);
+        return;
+      }
+      if (st.connected) {
+        clearInterval(timer);
+        st._pendingRpToken = '';
+        doSendRedPacket(opts);
+        return;
+      }
+      if (tries >= 28) {
+        clearInterval(timer);
+        st._pendingRpToken = '';
+        toast('联机服务器暂时没连上，请检查网络后再点一次「塞钱发红包」');
+      }
+    }, 250);
+    return true;
+  }
+
   function updateRpSendHint() {
     var h = $('rpSendHint');
     if (!h) return;
-    var cnt = Math.round(Number($('rpSendCount').value) || 0);
-    var tot = Math.round((Number($('rpSendTotal').value) || 0) * 100) / 100;
-    var dur = Number($('rpSendDur').value) || 60;
+    var cnt = Math.round(parseRpNumber($('rpSendCount').value));
+    var tot = Math.round(parseRpNumber($('rpSendTotal').value) * 100) / 100;
+    var dur = parseRpNumber($('rpSendDur').value) || 60;
     if (cnt < 1 || cnt > 50) { h.textContent = '红包个数请填 1–50 之间的整数'; return; }
     if (tot < cnt * 0.01) { h.textContent = '总金额太少啦：' + cnt + ' 个红包至少要 ¥' + (cnt * 0.01).toFixed(2) + '（每个至少 0.01 元）'; return; }
     h.innerHTML = '预计发出 <b>' + cnt + '</b> 个拼手气红包，共 <b>¥' + tot.toFixed(2) + '</b>；满 ' + cnt + ' 人抢到即公示，未领满则 <b>' + dur + ' 秒</b>后按已抢到的结算公示。';
@@ -9247,6 +9320,8 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
   function openRpSendModal() {
     if (!st.inRoom) { openLobby(); return; }
     ensureRpModals();
+    closeRoomPanel();
+    cancelPendingRpSend();
     try {
       var last = JSON.parse(lsGet('fest_rp_last_cfg', '') || 'null');
       if (last) {
@@ -9261,9 +9336,10 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
 
   function doSendRedPacket(opts) {
     if (!st.inRoom || !st.connected) { toast('还在连接联机服务器，连上就能发红包～'); return false; }
-    var count = Math.round(Number(opts && opts.count));
-    var totalFen = Math.round(Number(opts && (opts.total != null ? opts.total : opts.totalYuan)) * 100);
-    var durSec = Math.round(Number((opts && (opts.durSec || opts.dur)) || 60));
+    cancelPendingRpSend();
+    var count = Math.round(parseRpNumber(opts && opts.count));
+    var totalFen = Math.round(parseRpNumber(opts && (opts.total != null ? opts.total : opts.totalYuan)) * 100);
+    var durSec = Math.round(parseRpNumber(opts && (opts.durSec || opts.dur))) || 60;
     if (!(count >= 1 && count <= 50)) { toast('红包个数请填 1–50 的整数'); return false; }
     if (!(totalFen >= count)) { toast('总金额至少要是 ¥' + (count * 0.01).toFixed(2) + '（每个最少 0.01 元）'); return false; }
     if (totalFen > 20000000) { toast('单个红包总额最多 ¥200000'); return false; }
@@ -9641,7 +9717,7 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
   }
 
   function sendRedRain(opts) {
-    if (!opts) { openRpSendModal(); return false; }
+    if (!opts || typeof opts !== 'object' || opts.count == null) { openRpSendModal(); return false; }
     return doSendRedPacket(opts);
   }
 
@@ -10041,7 +10117,7 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
     });
 
     $('mmoActFire').addEventListener('click', sendFireworks);
-    $('mmoActRain').addEventListener('click', sendRedRain);
+    $('mmoActRain').addEventListener('click', function (e) { if (e && e.stopPropagation) e.stopPropagation(); openRpSendModal(); });
     $('mmoActLantern').addEventListener('click', sendSkyLanterns);
     $('mmoActCopy').addEventListener('click', copyRoomLink);
     $('mmoChangeNickBtn').addEventListener('click', function () {
