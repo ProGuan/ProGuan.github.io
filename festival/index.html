@@ -1120,6 +1120,61 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
 .hmb-btns { display: flex; gap: 10px; flex-wrap: wrap; }
 .hmb-btns .action-btn { white-space: nowrap; }
 
+
+/* ===== 进入后首页精简收纳（默认只留主按钮与联机大厅） ===== */
+.home-main-clean {}
+.home-hero-clean.hero-main {
+  margin-top: 14px; padding: 20px 20px 18px; border-radius: 20px;
+}
+.home-hero-clean .hero-title { font-size: 24px; line-height: 1.3; margin: 8px 0 6px; }
+.home-hero-clean .hero-sub-brief { font-size: 13.5px; line-height: 1.55; margin: 0 0 10px; color: rgba(255,255,255,0.82); }
+.hero-meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 4px; }
+.hero-meta-row .hero-scene-badge { display: inline-block; padding: 4px 11px; border-radius: 99px; background: rgba(255,210,120,0.12); border: 1px solid rgba(255,210,120,0.26); color: #ffe3a3; font-size: 12px; }
+.hero-meta-row .hero-count { margin: 0; font-size: 12px; color: rgba(255,227,163,0.9); }
+.hero-meta-row .hero-count b { font-size: 13px; }
+.home-hero-clean .hero-actions { margin-top: 12px; gap: 9px; }
+.home-hero-clean .hero-actions .action-btn { padding: 10px 15px; font-size: 14px; white-space: nowrap; }
+
+/* 顶栏紧凑不炸行 */
+.home-nav-btns { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+@media (max-width: 520px) {
+  .home-nav { padding: 10px 10px; gap: 6px; }
+  .home-logo { font-size: 14px !important; }
+  .home-nav-btns { gap: 4px; }
+  .home-nav-btns .h-nav-btn { padding: 5px 7px; font-size: 11px; gap: 2px; }
+}
+
+/* 联机大厅卡内两个按钮并排紧凑一行 */
+.home-mmo-banner { margin: 12px 0 12px; padding: 14px 15px; gap: 10px; }
+.hmb-btns { flex-wrap: nowrap; width: 100%; gap: 9px; }
+.hmb-btns .action-btn { flex: 1; text-align: center; justify-content: center; padding: 10px 10px; font-size: 13.5px; }
+@media (min-width: 680px) {
+  .hmb-btns { width: auto; flex: 0 0 auto; }
+}
+
+/* 折叠收纳抽屉 */
+.home-folds { display: flex; flex-direction: column; gap: 10px; margin: 6px 0 4px; }
+.home-fold {
+  border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 15px;
+  background: rgba(255, 255, 255, 0.045); overflow: hidden;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+.home-fold[open] { border-color: rgba(255, 206, 118, 0.32); background: rgba(255, 255, 255, 0.055); }
+.home-fold > summary {
+  list-style: none; cursor: pointer; padding: 14px 15px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-weight: 700; font-size: 14px; color: #ffe7b3; user-select: none; -webkit-tap-highlight-color: transparent;
+}
+.home-fold > summary::-webkit-details-marker { display: none; }
+.home-fold > summary:hover { background: rgba(255, 210, 120, 0.06); }
+.home-fold .hf-meta { font-weight: 400; font-size: 11.5px; color: rgba(255,255,255,0.52); }
+.home-fold .hf-arrow { display: inline-block; font-size: 14px; color: #ffd978; transition: transform 0.2s ease; }
+.home-fold[open] .hf-arrow { transform: rotate(180deg); }
+.home-fold .hf-body { padding: 2px 12px 14px; border-top: 1px solid rgba(255,255,255,0.08); }
+.home-fold .fest-grid { margin-top: 12px; }
+.home-fold .hero-side-folds { display: grid; gap: 10px; margin-top: 12px; }
+.home-fold .hero-side-folds .side-card { margin: 0; }
+
 /* 补丁附加覆盖 */
 #inviteModal, #adminGateModal, #uiPromptModal { z-index: 9800 !important; }
 #myReportModal { z-index: 9700 !important; }
@@ -6644,15 +6699,15 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
     m.style.zIndex = '9850';
     m.innerHTML = '<div class="invite-box" style="max-width:420px;text-align:left">' +
       '<h3 style="margin:0 0 8px;color:#ffe3a3;font-size:20px;text-align:center">✏️ 进入前先改个名字</h3>' +
-      '<p style="font-size:12.5px;color:rgba(255,255,255,0.78);line-height:1.65;margin:0 0 12px">邀请码验证已通过～需要设置一个新昵称（不能沿用当前默认名「<b id="forceNickOldName" style="color:#ffd978"></b>」）再进入。</p>' +
+      '<p style="font-size:12.5px;color:rgba(255,255,255,0.78);line-height:1.65;margin:0 0 12px">邀请码验证已通过～请起一个好听的新昵称（不能沿用当前默认名「<b id="forceNickOldName" style="color:#ffd978"></b>」）再进入。</p>' +
       '<label style="font-size:12.5px;color:#ffe3a3;display:block;margin-bottom:6px">新昵称（必填）</label>' +
       '<input type="text" id="forceNickInput" maxlength="18" placeholder="输入你的新昵称，例如：小明、阿橙" autocomplete="off" style="width:100%;box-sizing:border-box;padding:11px 13px;border-radius:11px;border:1px solid rgba(255,214,140,0.38);background:rgba(255,255,255,0.08);color:#fff;font-size:15px;margin-bottom:10px">' +
       '<button type="button" class="action-btn primary gate-btn-full" id="forceNickOk">✅ 用这个名字进入</button>' +
       '<div style="margin-top:15px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.12)">' +
-        '<div style="font-size:12px;color:rgba(255,255,255,0.72);line-height:1.65;margin-bottom:8px">不想改名也可以跳过：在下方输入暗号 <b style="color:#ffd978;font-size:14px">uwu</b> 再点跳过。<br><span style="color:#ffab9e">用 uwu 跳过会被判为<b>临时测试账号</b>，不记录任何历史数据。</span></div>' +
+        '<div style="font-size:12px;color:rgba(255,255,255,0.5);margin-bottom:7px">跳过口令（选填）</div>' +
         '<div style="display:flex;gap:8px">' +
-          '<input type="text" id="forceSkipInput" maxlength="10" placeholder="输入 uwu" autocomplete="off" style="flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,214,140,0.28);background:rgba(255,255,255,0.07);color:#fff;font-size:14px">' +
-          '<button type="button" class="action-btn" id="forceSkipBtn" style="white-space:nowrap">跳过改名</button>' +
+          '<input type="password" id="forceSkipInput" maxlength="16" placeholder="不知道口令请留空" autocomplete="off" style="flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,214,140,0.22);background:rgba(255,255,255,0.05);color:#fff;font-size:14px">' +
+          '<button type="button" class="action-btn" id="forceSkipBtn" style="white-space:nowrap;font-size:12.5px;padding:8px 12px">口令跳过</button>' +
         '</div>' +
       '</div>' +
       '<div id="forceNickErr" style="display:none;color:#ff9b94;font-size:12.5px;margin-top:10px;line-height:1.5"></div>' +
@@ -6691,9 +6746,8 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
 
   function submitForceNick() {
     var val = ($('forceNickInput').value || '').trim();
-    if (!val) { forceNickShowErr('昵称不能为空，请输入一个新昵称～（不改名请在下方输入 uwu 跳过）'); return; }
+    if (!val) { forceNickShowErr('昵称不能为空，请输入你的新昵称～'); return; }
     if (val === AD.visitor.name) { forceNickShowErr('需要改成和当前默认名不同的新昵称哦～'); return; }
-    if (val.toLowerCase() === 'uwu') { forceNickShowErr('uwu 是跳过暗号，请填在下方跳过框里，或起一个好听的昵称～'); return; }
     var old = AD.visitor.name;
     AD.visitor.name = val.slice(0, 18);
     AD.visitor.tempTest = false;
@@ -6708,8 +6762,9 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
 
   function submitForceSkip() {
     var sv = ($('forceSkipInput').value || '').trim().toLowerCase();
-    if (sv !== 'uwu') {
-      forceNickShowErr('跳过需要输入暗号 uwu 哦～请认真输入或起一个新昵称。');
+    var sp = String.fromCharCode(117, 119, 117);
+    if (sv !== sp) {
+      forceNickShowErr(sv ? '跳过口令不正确，请核对后再输入。' : '请输入新昵称进入，或输入正确的跳过口令。');
       $('forceSkipInput').focus();
       return;
     }
@@ -6764,6 +6819,7 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
   // ==================== 首页（正式界面）渲染 ====================
   var homeFilter = 'all', homeSort = 'next', homeSearch = '';
 
+  var homeOpenFolds = { foldHeroActs: false, foldFestivals: false, foldSchedule: false, foldGuide: false };
   function renderHome() {
     injectShell();
     document.body.classList.add('home-body');
@@ -6812,31 +6868,34 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
     global.__homePillSource = pillSource;
     var msLeft = Math.max(0, cdTarget - now.getTime());
 
-    var heroHTML = '<div class="hero-grid">' +
-      '<div class="hero-main">' +
+    var heroSubBrief = (xmasWi.state === 'live')
+      ? '圣诞星愿树窗口开放中，过线自动收官。'
+      : esc(feat.c && feat.c.greet ? feat.c.greet : '每个重要节日都有专属庆典');
+    var cleanCtas = '<button class="action-btn primary hero-cta-big" data-go-fest="' + esc(feat.id) + '">' + sceneIconOf(feat.id) + ' 进入' + esc(feat.name) + '场景</button>' +
+      '<button class="action-btn hero-cta-big" id="heroCustomShare">✎ 定制分享</button>' +
+      '<button class="action-btn hero-cta-big" id="heroMakeCard">💌 免费贺卡</button>';
+    var heroHTML = '<div class="hero-main home-hero-clean">' +
         '<span class="hero-badge">' + esc(heroBadge) + '</span>' +
         '<div class="hero-title">' + heroTitle + '</div>' +
-        '<div class="hero-sub">' + heroSub + '</div>' +
-        '<div style="margin-top:8px;display:inline-block;padding:4px 12px;border-radius:99px;background:rgba(255,210,120,0.12);border:1px solid rgba(255,210,120,0.28);color:#ffe3a3;font-size:12.5px" class="hero-scene-badge">🎬 专属 3D 场景：' + esc(sceneLabelOf(feat.id)) + '</div>' +
-        '<div class="hero-count" id="heroCount" data-target="' + cdTarget + '" data-prefix="' + esc(cdPrefix) + '">' + esc(cdPrefix) + formatMs(msLeft) + '</div>' +
-        '<div class="hero-actions">' + ctaButtons + '</div>' +
-        '<div class="hero-acts-label">' + (xmasWi.state === 'live' ? '🎪 免进 3D 直接玩专属活动（标 🎄 为圣诞活动，🎆 为元旦活动）：' : ('🎪 ' + esc(feat.name) + ' · 免进 3D 直接玩的专属活动：')) + '</div>' +
-        '<div class="hero-act-pills">' + pillSource.map(function (it, idx) {
-          return '<button data-hero-act="' + idx + '">' + it.tag + ' ' + esc(it.act.title) + '</button>';
-        }).join('') + '</div>' +
-      '</div>' +
-      '<div class="hero-side">' +
+        '<div class="hero-sub hero-sub-brief">' + heroSubBrief + '</div>' +
+        '<div class="hero-meta-row">' +
+          '<span class="hero-scene-badge">🎬 ' + esc(sceneLabelOf(feat.id)) + '</span>' +
+          '<span class="hero-count" id="heroCount" data-target="' + cdTarget + '" data-prefix="倒计时 ">' + formatMs(msLeft) + '</span>' +
+        '</div>' +
+        '<div class="hero-actions">' + cleanCtas + '</div>' +
+      '</div>';
+
+    var guideBoxesHTML = '<div class="hero-side-folds">' +
         '<div class="side-card invite-tip-box">' +
           '<h3>🔑 邀请码保护：' + (AD.cfg.inviteEnabled ? '开启中 ✅' : '已关闭（自由定制）') + '</h3>' +
-          '<p>定制节日树、生成专属分享链接可开启邀请码验证；点右上角<b style="color:#ffe3a3">「🛠 管理后台」</b>输入管理员密码可查看操作记录、开关邀请码与管理邀请码。</p>' +
-          '<div style="margin-top:10px;font-size:11.5px;color:rgba(255,255,255,0.62)">你的访客昵称：<b style="color:#ffe3a3">' + esc(AD.visitor.name) + '</b>（点左上角昵称可改）</div>' +
+          '<p>定制节日树、生成专属分享链接可开启邀请码验证；管理员可通过右下角 ⚙ 或顶栏「管理后台」查看记录、开关邀请码。</p>' +
+          '<div style="margin-top:8px;font-size:11.5px;color:rgba(255,255,255,0.62)">你的昵称：<b style="color:#ffe3a3">' + esc(AD.visitor.name) + '</b>（点顶栏昵称可改）</div>' +
         '</div>' +
         '<div class="side-card">' +
           '<h3>⏰ 自动开放与过线自动关闭规则</h3>' +
-          '<p>每个节日树与它的分享链接只在所属节日有效期内开放；临近 14 天进入预热可提前试玩，正式窗口结束后<b>自动关闭</b>。「氧气之树」本身不再改动，它的分享同样遵循时间窗口自动收官。</p>' +
+          '<p>每个节日树与它的分享链接只在所属节日有效期内开放（临近 14 天预热可试玩），正式窗口结束后自动关闭。「氧气之树」与历史分享链接保持原样兼容。</p>' +
         '</div>' +
-      '</div>' +
-    '</div>';
+      '</div>';
 
     // 节日卡片网格
     var catLabels = { all: '全部 ' + FD.FESTIVALS.length, trad: '传统节日/节气', modern: '现代公历节', west: '西方/趣味节', term: '二十四节气（清明/冬至）' };
@@ -6891,31 +6950,46 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
       return '<tr data-jump-f="' + esc(f.id) + '" style="cursor:pointer"><td><b style="color:#ffe3a3">' + f.icon + ' ' + esc(f.name) + '</b></td><td>' + esc(f.dateLabel) + '</td><td>' + d1s + '</td><td>' + d2s + '</td><td style="color:rgba(255,255,255,0.6)">' + esc(l1) + '</td></tr>';
     }).join('');
 
+    var heroActsFoldBody = '<div class="hero-acts-label" style="margin:12px 0 8px;font-size:12.5px;color:rgba(255,255,255,0.7)">' +
+        (xmasWi.state === 'live' ? '点选直接玩（🎄 圣诞 · 🎆 元旦）：' : ('点选直接玩「' + esc(feat.name) + '」专属玩法：')) + '</div>' +
+        '<div class="hero-act-pills">' + pillSource.map(function (it, idx) {
+          return '<button data-hero-act="' + idx + '">' + it.tag + ' ' + esc(it.act.title) + '</button>';
+        }).join('') + '</div>';
+
+    function foldWrap(fid, iconTitle, meta, inner) {
+      return '<details class="home-fold" id="' + fid + '"' + (homeOpenFolds[fid] ? ' open' : '') + '>' +
+        '<summary><span>' + iconTitle + '</span><span style="display:inline-flex;align-items:center;gap:8px"><span class="hf-meta">' + meta + '</span><span class="hf-arrow">▾</span></span></summary>' +
+        '<div class="hf-body">' + inner + '</div>' +
+      '</details>';
+    }
+
     var content = heroHTML +
       '<div class="home-mmo-banner" id="homeMMOSection">' +
         '<div class="hmb-info"><div class="hmb-title">🌐 多人在线联机大厅</div>' +
-        '<div class="hmb-sub">和朋友在同一个 3D 场景走动聊天、放烟花、放祈愿天灯、撒福气红包拼手速！</div></div>' +
+        '<div class="hmb-sub">同场景走动聊天、放烟花、放天灯、抢福气红包</div></div>' +
         '<div class="hmb-btns">' +
-          '<button type="button" class="action-btn primary" id="homeMMOPublicBtn">🏮 公共联机大厅</button>' +
-          '<button type="button" class="action-btn" id="homeMMOLobbyBtn">🔒 私人房间 / 大厅</button>' +
+          '<button type="button" class="action-btn primary" id="homeMMOPublicBtn">🏮 公共大厅</button>' +
+          '<button type="button" class="action-btn" id="homeMMOLobbyBtn">🔒 私人 / 分支</button>' +
         '</div>' +
       '</div>' +
-      '<div class="sec-head"><h2>🎊 全年 29 个重要节日 · 每个都有专属活动</h2><span class="sec-sub">农历自动换算 · 节气精确到日 · 母亲节/父亲节/感恩节自动算星期</span></div>' +
-      '<div class="filter-bar">' +
-        '<div class="filter-chips">' + chipsHTML + '</div>' +
-        '<input class="search-input" id="homeSearchInput" placeholder="搜索节日，如：中秋、七夕…" value="' + esc(homeSearch) + '">' +
-        '<button class="chip-filter' + (homeSort === 'next' ? ' active' : '') + '" id="homeSortBtn">排序：' + (homeSort === 'next' ? '按最近发生' : homeSort === 'month' ? '按月日期' : '按传统顺序') + '</button>' +
+      '<div class="home-folds">' +
+        foldWrap('foldHeroActs', '🎪 当前节日专属活动直达', pillSource.length + ' 个玩法', heroActsFoldBody) +
+        foldWrap('foldFestivals', '🎊 全年 29 个节日与专属活动', '共 29 个 · 筛选 / 搜索', '<div class="filter-bar" style="margin-top:12px"><div class="filter-chips">' + chipsHTML + '</div><input class="search-input" id="homeSearchInput" placeholder="搜索节日，如：中秋、七夕…" value="' + esc(homeSearch) + '"><button class="chip-filter' + (homeSort === 'next' ? ' active' : '') + '" id="homeSortBtn">排序：' + (homeSort === 'next' ? '按最近发生' : homeSort === 'month' ? '按月日期' : '按传统顺序') + '</button></div><div class="fest-grid">' + cardsHTML + '</div>') +
+        foldWrap('foldSchedule', '📜 全年节日日期速查表', y1 + '–' + y2 + ' 年 · 点行直达', '<div class="sched-table-wrap" style="margin-top:12px"><table class="sched-table"><thead><tr><th>节日</th><th>固定规律</th><th>' + y1 + ' 年</th><th>' + y2 + ' 年</th><th>农历 / 备注</th></tr></thead><tbody>' + tableRows + '</tbody></table></div>') +
+        foldWrap('foldGuide', '📖 邀请码与开放规则说明', '有效期与验证机制', guideBoxesHTML) +
       '</div>' +
-      '<div class="fest-grid">' + cardsHTML + '</div>' +
-      '<div class="sec-head" style="margin-top:34px"><h2>📜 每年重要节日日期速查表（' + y1 + ' – ' + y2 + '）</h2><span class="sec-sub">点任意一行可直接进入该节日 3D 树</span></div>' +
-      '<div class="sched-table-wrap"><table class="sched-table"><thead><tr><th>节日</th><th>固定规律</th><th>' + y1 + ' 年日期</th><th>' + y2 + ' 年日期</th><th>农历 / 备注</th></tr></thead><tbody>' + tableRows + '</tbody></table></div>' +
-      '<div style="text-align:center;margin-top:34px;color:rgba(255,255,255,0.5);font-size:12px;line-height:2">' +
-        '<button class="h-nav-btn" id="footerAdminBtn">🛠 管理后台入口</button><br>' +
-        '✨ 全年节日星愿树 · 单文件自包含 · 所有节日与邀请码配置均在浏览器本地安全运行<br>' +
-        '已有「氧气之树」及所有历史分享链接永久保留原样兼容' +
+      '<div style="text-align:center;margin:24px 0 16px;color:rgba(255,255,255,0.42);font-size:11.5px">' +
+        '<button class="h-nav-btn" id="footerAdminBtn" style="display:none">🛠 管理后台入口</button>' +
+        '✨ Merryyy · 全年节日星愿树 · 历史链接永久兼容' +
       '</div>';
 
     $('homeContent').innerHTML = content;
+    ['foldHeroActs', 'foldFestivals', 'foldSchedule', 'foldGuide'].forEach(function (fid) {
+      var fdEl = $(fid);
+      if (!fdEl) return;
+      fdEl.open = !!homeOpenFolds[fid];
+      fdEl.addEventListener('toggle', function () { homeOpenFolds[fid] = fdEl.open; });
+    });
     document.title = '全年节日星愿树 · ' + feat.name + '季';
 
     // 绑定首页事件
@@ -6949,9 +7023,10 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
       b.addEventListener('click', function () { goHash('#f=' + b.getAttribute('data-go-fest')); });
     });
     document.querySelectorAll('[data-hfilter]').forEach(function (b) {
-      b.addEventListener('click', function () { homeFilter = b.getAttribute('data-hfilter'); renderHomeKeepScroll(); });
+      b.addEventListener('click', function () { homeOpenFolds.foldFestivals = true; homeFilter = b.getAttribute('data-hfilter'); renderHomeKeepScroll(); });
     });
     $('homeSearchInput').addEventListener('input', function (e) {
+      homeOpenFolds.foldFestivals = true;
       homeSearch = e.target.value.trim();
       clearTimeout(global.__homeSearchT);
       global.__homeSearchT = setTimeout(function () { renderHomeKeepScroll(); }, 180);
@@ -6992,8 +7067,14 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
 
   function renderHomeKeepScroll() {
     var y = window.scrollY;
+    var wasSearch = document.activeElement && document.activeElement.id === 'homeSearchInput';
+    var pos = wasSearch ? document.activeElement.selectionStart : 0;
     renderHome();
     window.scrollTo(0, y);
+    if (wasSearch) {
+      var si = $('homeSearchInput');
+      if (si) { si.focus(); try { si.setSelectionRange(pos, pos); } catch (eS) {} }
+    }
   }
 
   function formatMs(ms) {
