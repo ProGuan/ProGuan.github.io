@@ -1398,6 +1398,32 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
   .rp-w-amt { font-size: 13px; }
 }
 
+
+/* ===== 弹窗与 HUD 层级统一整理：HUD < 抽屉 < 树内弹窗 < 密码门 < 业务弹窗 < 邀请码/联机大弹窗 ===== */
+#treeExtraBar, .tree-extra-bar { z-index: 600 !important; }
+.fx-fold-panel { z-index: 680 !important; }
+#mmoTagsLayer { z-index: 450 !important; }
+.mmo-mini-feed { z-index: 460 !important; }
+.mmo-joy, .mmo-hud-pill { z-index: 540 !important; }
+.mmo-rain-layer { z-index: 700 !important; }
+.mmo-rp-float { z-index: 710 !important; }
+.mmo-hud-leave { z-index: 720 !important; }
+.mmo-banner { z-index: 750 !important; }
+
+.drawer-mask { z-index: 880 !important; }
+.drawer { z-index: 881 !important; }
+.modal-mask { z-index: 900 !important; }
+.gate-overlay { z-index: 920 !important; }
+#fallbackMsg { z-index: 930 !important; }
+
+.modal-mask .card-foot { gap: 8px !important; }
+
+/* 打开礼盒/定制/分享/礼物清单时，临时隐去飘动提示层，关闭后自动恢复 */
+body.tree-overlay-open .mmo-rain-layer,
+body.tree-overlay-open .mmo-banner,
+body.tree-overlay-open #mmoMiniFeed,
+body.tree-overlay-open .mmo-rp-float { display: none !important; }
+
 /* 补丁附加覆盖 */
 #inviteModal, #adminGateModal, #uiPromptModal { z-index: 9800 !important; }
 #myReportModal { z-index: 9700 !important; }
@@ -10399,6 +10425,31 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
   global.addEventListener('beforeunload', function () {
     if (st.inRoom) { try { sendObj({ type: 'bye', nick: myNick }); } catch (e) {} }
   });
+
+  /* 树原生弹窗/抽屉开关状态同步到 body，临时隐藏飘动浮层 */
+  function syncTreeOverlayClass() {
+    var ids = ['modalMask', 'customModal', 'shareModal'];
+    var open = false;
+    for (var i = 0; i < ids.length; i++) {
+      var el = $(ids[i]);
+      if (el && el.classList.contains('show')) { open = true; break; }
+    }
+    var dm = doc.querySelector('.drawer-mask'), dr = doc.querySelector('.drawer');
+    if (dm && dm.classList.contains('show')) open = true;
+    if (dr && dr.classList.contains('open')) open = true;
+    if (doc.body) doc.body.classList.toggle('tree-overlay-open', open);
+  }
+  try {
+    ['modalMask', 'customModal', 'shareModal'].forEach(function (id) {
+      var el = $(id);
+      if (el) new MutationObserver(syncTreeOverlayClass).observe(el, { attributes: true, attributeFilter: ['class'] });
+    });
+    doc.querySelectorAll('.drawer-mask, .drawer').forEach(function (el) {
+      new MutationObserver(syncTreeOverlayClass).observe(el, { attributes: true, attributeFilter: ['class'] });
+    });
+    doc.addEventListener('click', function () { setTimeout(syncTreeOverlayClass, 30); }, true);
+  } catch (eObs) {}
+  syncTreeOverlayClass();
 
   global.FestMMO = {
     ensureMqttLib: ensureMqttLib,
