@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎄%3C/text%3E%3C/svg%3E">
-<title>圣诞星愿树 · 圣诞快乐</title>
+<title>MerryGuan · 全年节日星愿树</title>
 <style>
   :root {
     --gold: #f6d186;
@@ -1471,14 +1471,14 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
 <canvas id="glCanvas"></canvas>
 
 <div class="brand">
-  <h1>圣诞星愿树</h1>
-  <p>Merry Christmas · 拆开树上的惊喜</p>
+  <h1>星愿树</h1>
+  <p>拆开树上的星光惊喜</p>
 </div>
 
 <div class="toolbar">
   <button class="pill-btn owner-only" id="btnCustomize" title="定制树名与礼物文字">✎ <span>定制</span></button>
   <button class="pill-btn owner-only gold-cta" id="btnShare" title="生成只读分享链接">↗ <span>分享</span></button>
-  <button class="pill-btn active" id="btnMusic" title="开关圣诞八音盒音乐">🎵 <span>音乐</span></button>
+  <button class="pill-btn active" id="btnMusic" title="开关八音盒音乐">🎵 <span>音乐</span></button>
   <button class="pill-btn" id="btnLights" title="切换彩灯光效">💡 <span id="lightLabel">暖金灯光</span></button>
   <button class="pill-btn active" id="btnSnow" title="开关下雪">❄️ <span>下雪</span></button>
   <button class="pill-btn active" id="btnRotate" title="开关自动旋转">⟳ <span>旋转</span></button>
@@ -1502,10 +1502,10 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
 <div class="drawer-mask" id="drawerMask"></div>
 <aside class="drawer" id="drawer">
   <div class="drawer-head">
-    <h2>🎁 圣诞礼物清单</h2>
+    <h2>🎁 星愿礼物清单</h2>
     <button class="close-x" id="drawerClose" aria-label="关闭">×</button>
   </div>
-  <div class="drawer-sub" id="drawerSub">点击任意礼物可让镜头转过去找到它；点「拆开」直接拆礼物。有些挂在树枝上，转一转圣诞树就能看到～</div>
+  <div class="drawer-sub" id="drawerSub">点击任意礼物可让镜头转过去找到它；点「拆开」直接拆礼物。有些藏在树上各个角落，转一转变换视角就能看到～</div>
   <div class="drawer-list" id="drawerList"></div>
   <div class="drawer-foot">
     <span id="drawerStat">已收集 0 / 16</span>
@@ -1537,12 +1537,12 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
     <div class="gate-icon">
       <svg width="58" height="58" viewBox="0 0 64 64"><rect x="14" y="28" width="36" height="28" rx="7" fill="url(#lockG)"/><path d="M21 28 V20 a11 11 0 0 1 22 0 V28" fill="none" stroke="#f6d186" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="40" r="4" fill="#3a2610"/><rect x="30" y="41" width="4" height="8" rx="2" fill="#3a2610"/><defs><linearGradient id="lockG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0c2"/><stop offset="1" stop-color="#d4a44c"/></linearGradient></defs></svg>
     </div>
-    <div style="font-size:11.5px;letter-spacing:2px;color:#f6d186;margin-bottom:4px">🎄 圣诞密语保护</div>
-    <h3 class="gate-title" id="gateTreeTitle">氧气之树</h3>
-    <p class="gate-sub">朋友送给你的这棵圣诞树设了密码。<br>输入密码才能进来拆礼物哦～</p>
+    <div style="font-size:11.5px;letter-spacing:2px;color:#f6d186;margin-bottom:4px"><span id="gateLockBadge">✨ 星愿密语保护</span></div>
+    <h3 class="gate-title" id="gateTreeTitle">星愿礼</h3>
+    <p class="gate-sub">朋友送给你的这份星愿礼设了密码。<br>输入密码才能进来拆礼物哦～</p>
     <input type="password" class="wish-input" id="gatePwdInput" placeholder="请输入访问密码" autocomplete="off" style="text-align:center;font-size:14px;padding:12px">
     <div class="gate-err" id="gateErr">密码不对，再试一次吧～</div>
-    <button class="action-btn primary gate-btn-full" id="gateSubmit">🔓 解锁圣诞树</button>
+    <button class="action-btn primary gate-btn-full" id="gateSubmit">🔓 解锁星愿礼</button>
     <button class="replay-link" id="gateLeave" style="margin-top:14px">先不进了，退出</button>
   </div>
 </div>
@@ -1550,11 +1550,11 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
 <!-- 退出分享页 -->
 <div class="gate-overlay" id="exitOverlay">
   <div class="gate-card" id="exitCard">
-    <div style="font-size:48px;margin-bottom:8px">🎄</div>
-    <h3 class="gate-title">你已退出这棵圣诞树</h3>
-    <p class="gate-sub" id="exitText">感谢光临这片圣诞星光。<br>愿你岁岁平安，圣诞快乐！</p>
-    <button class="action-btn primary gate-btn-full" id="exitReenter">↩ 重新进入这棵圣诞树</button>
-    <button class="action-btn gate-btn-full" id="exitOwn" style="margin-top:10px">✦ 去弄一棵我自己的圣诞树</button>
+    <div style="font-size:48px;margin-bottom:8px">✨</div>
+    <h3 class="gate-title">你已退出这份星愿礼</h3>
+    <p class="gate-sub" id="exitText">感谢光临这片星光。<br>愿你天天开心，所愿皆成！</p>
+    <button class="action-btn primary gate-btn-full" id="exitReenter">↩ 重新进入</button>
+    <button class="action-btn gate-btn-full" id="exitOwn" style="margin-top:10px">✦ 去弄一份我自己的星愿礼</button>
   </div>
 </div>
 
@@ -1562,8 +1562,8 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
 <div class="modal-mask" id="customModal">
   <div class="gift-card" style="width:580px">
     <button class="close-x card-close" id="customClose" aria-label="关闭">×</button>
-    <div style="text-align:center"><span class="card-tag">✎ 主人专属 · 定制圣诞树</span></div>
-    <h3 class="card-title" style="font-size:22px">定制我的圣诞树</h3>
+    <div style="text-align:center"><span class="card-tag">✎ 主人专属 · 定制星愿礼</span></div>
+    <h3 class="card-title" style="font-size:22px">定制我的星愿礼</h3>
     <p class="card-desc">改树的名字、落款，以及每份礼物上想说的话。保存后点右上角「分享」，就能生成别人改不了的专属链接。</p>
     <div class="card-body" id="customFormWrap"></div>
     <div class="card-foot">
@@ -1577,8 +1577,8 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
 <div class="modal-mask" id="shareModal">
   <div class="gift-card" style="width:500px">
     <button class="close-x card-close" id="shareClose" aria-label="关闭">×</button>
-    <div style="text-align:center"><span class="card-tag">↗ 分享圣诞树 · 只读链接</span></div>
-    <h3 class="card-title" style="font-size:23px">把这棵圣诞树分享给朋友</h3>
+    <div style="text-align:center"><span class="card-tag">↗ 分享星愿礼 · 只读链接</span></div>
+    <h3 class="card-title" style="font-size:23px">把这份星愿礼分享给朋友</h3>
     <p class="card-desc">链接会把你的定制文案打包进去，朋友打开后自动进入只读访客模式。</p>
     <div class="card-body">
       <div class="perm-list">
@@ -1592,7 +1592,7 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
       </div>
       <label class="check-row"><input type="checkbox" id="shareUsePwd"> 设置访问密码（可选，不设密码点开即看）</label>
       <div class="pwd-row" id="sharePwdRow" style="display:none">
-        <input type="password" class="wish-input" id="sharePwdInput" placeholder="设一个密码，例如 noel2026" autocomplete="off">
+        <input type="password" class="wish-input" id="sharePwdInput" placeholder="设一个访问密码" autocomplete="off">
         <button class="mini-btn" id="sharePwdToggle" style="flex:0 0 auto;padding:10px 12px">显示</button>
       </div>
       <div class="cust-section-title" style="margin-top:4px">🎛 氛围设置（由你固定，访客不能自己动）</div>
@@ -1780,7 +1780,7 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
         { name: '炫彩灯效', colors: [[1.0,0.25,0.32],[0.25,0.92,0.45],[0.25,0.62,1.0],[1.0,0.82,0.22],[0.95,0.32,0.95]] },
         { name: '冰蓝梦境', colors: [[0.35,0.80,1.0],[0.65,0.92,1.0],[0.40,0.55,1.0],[0.85,0.95,1.0],[0.25,0.95,0.85]] }
       ],
-      snowLabel: '下雪', musicLabel: '圣诞旋律', docSuffix: 'Merry Christmas', melody: null
+      snowLabel: '落雪', musicLabel: '冬日旋律', docSuffix: '冬日星愿', melody: WALTZ_MELODY
     },
     star_blue: { // 元旦/跨年：星蓝金辉树
       foliageA: [0.06, 0.28, 0.34], foliageB: [0.05, 0.24, 0.30], foliagePat: 8,
@@ -2920,22 +2920,58 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
       }
     },
     {
-      id: 'christmas_eve', name: '平安夜', subName: '平安果之夜', icon: '🍎', cat: 'west', rule: { t: 'fixed', m: 12, d: 24 },
-      dateLabel: '12月24日', win: [0, 1], palette: 'pine_snow', isChristmasLike: true,
+      id: 'christmas_eve', name: '平安夜', subName: '平安暖星夜', icon: '🍎', cat: 'west', rule: { t: 'fixed', m: 12, d: 24 },
+      dateLabel: '12月24日', win: [0, 1], palette: 'blue_gold',
       acts: [
         { mod: 'luck_draw', title: '平安夜平安签', desc: '抽一枚平安符，保佑岁岁平安' },
         { mod: 'kongming', title: '平安心愿灯', desc: '为在意的人放一盏平安灯' }
       ],
-      c: { kw: '平安夜', greet: '平安喜乐，岁岁平安', giftMode: 'christmas' }
+      c: {
+        kw: '平安夜', greet: '平安喜乐，岁岁平安', title: '平安夜暖星树', subtitle: '🍎 平安喜乐 · 拆开冬夜星光',
+        letter: '见字如面。\n\n今夜的风很轻，灯很暖。愿你走过的每一段路都有人惦记，许下的每一个心愿都在慢慢发芽。\n\n平安不只是今天晚上的祝福，而是往后每一年、每一天，都有人盼你平平安安、开开心心回家。\n\n平安喜乐，岁岁常安。',
+        finale: '恭喜你拆开今晚的压轴星光！\n\n愿你新的一年：所求皆如愿，所行化坦途；身边有暖灯，心里有热爱，岁岁平安，年年欢喜。',
+        coupons: [
+          ['平安果心意券', '一颗脆甜的平安果', '凭此券可兑换一颗平安果或一个温暖的拥抱，愿你平平安安。', '🍎'],
+          ['晚安好梦券', '一夜无梦好眠', '今晚把烦恼交给星星，睡个好觉，明天满血复活。', '🌙'],
+          ['热可可暖手券', '一杯热饮的温柔', '凭券领取一杯热可可或热奶茶的心意，暖暖手也暖暖心。', '☕'],
+          ['平安符守护券', '一整年平安顺遂', '愿你出入平安、万事顺遂，所有担心的事都有好结果。', '🧧']
+        ],
+        facts: [
+          ['❄️', '雪花都是六角形', '雪花结晶属于六方晶系，在冰点附近的云层里生长，几乎每一片都是独特的六瓣形状。'],
+          ['🍎', '平安果的谐音浪漫', '「平安果」是中文谐音文化的美好创造——用苹果（苹）寄托平安（安）的心意。'],
+          ['🌟', '冬夜星空最亮时', '冬天夜晚空气干燥、尘埃水汽少，是一年四季里夜空能见度最高、星星看起来最清亮的季节之一。'],
+          ['🕯️', '烛光的色温最治愈', '暖色烛光的色温约 1800K–2000K，接近黄昏夕照，能让人自然放松、产生安全感。'],
+          ['🧣', '红色让人温暖', '色彩心理学研究发现，红色与橙色系的暖色调环境会让人主观感觉温度略高几度。'],
+          ['🔔', '钟声为什么传得远', '冬夜地面冷空气密度大、声音折射向地面弯曲，所以清脆的铃声在寒冷夜晚常常传得比夏天更远。']
+        ]
+      }
     },
     {
-      id: 'christmas', name: '圣诞节', subName: '圣诞星愿树', icon: '🎄', cat: 'west', rule: { t: 'fixed', m: 12, d: 25 },
-      dateLabel: '12月25日', win: [0, 0], palette: 'pine_snow', isChristmasLike: true,
+      id: 'christmas', name: '圣诞节', subName: '冬日暖星季', icon: '✨', cat: 'west', rule: { t: 'fixed', m: 12, d: 25 },
+      dateLabel: '12月25日', win: [0, 0], palette: 'blue_gold',
       acts: [
-        { mod: 'luck_draw', title: '圣诞幸运签', desc: '圣诞老人送你的专属好运签' },
-        { mod: 'fireworks_show', title: '圣诞烟花秀', desc: '为星空放一场盛大烟花' }
+        { mod: 'luck_draw', title: '冬日幸运签', desc: '抽一支冬日暖阳下的专属好运签' },
+        { mod: 'fireworks_show', title: '暖冬烟花秀', desc: '为冬夜星空放一场盛大烟花' }
       ],
-      c: { kw: '圣诞', greet: '圣诞快乐，拆开树上的惊喜', giftMode: 'christmas' }
+      c: {
+        kw: '冬日', greet: '冬日暖阳，万事顺意', title: '冬日暖星树', subtitle: '✨ 冬日暖阳 · 拆开星光惊喜',
+        letter: '见字如面。\n\n一年走到岁末，辛苦你认真生活了这么久。冬天的意义，大概就是把一年的故事收拢好，再用暖暖的光照亮下一程。\n\n愿你天冷有衣穿、心寒有人暖，想做的事都有进展，想见的人都能见到。往后的日子，热气腾腾，闪闪发光。\n\n冬日快乐，万事胜意。',
+        finale: '恭喜你拆到了岁末的终极星光礼盒！🎉\n\n愿你新的一岁：\n有钱有闲，有爱有梦；\n眼里有光，心里有暖；\n所求皆如愿，所行化坦途。',
+        coupons: [
+          ['冬日暖阳券', '一个暖洋洋的拥抱', '凭此券可兑换一个结结实实的拥抱，驱散所有寒意与疲惫。', '☀️'],
+          ['岁末犒劳券', '吃一顿想吃的', '辛苦一年啦，凭此券安排一顿自己最想吃的犒劳大餐。', '🍲'],
+          ['心愿成真券', '帮实现一个小小心愿', '写下一个小小心愿交给我，一起努力把它变成现实。', '🌟'],
+          ['好运加持券', '接下来一周顺顺利利', '愿你出门遇好事、抬头见暖阳，好运一路加持。', '🍀']
+        ],
+        facts: [
+          ['❄️', '为什么下雪时特别安静', '刚落下的新雪结构疏松多孔，能吸收大量环境噪音，所以大雪覆盖后世界会显得格外安静。'],
+          ['🌅', '冬至后白昼变长', '冬至是一年中北半球白昼最短的一天，过了冬至太阳直射点北移，白天就会一天比一天长。'],
+          ['🔥', '围炉夜话的暖意', '人们围坐在一起聊天时，皮肤的温热感和轻松的话题会让大脑释放催产素，让人更有亲近感。'],
+          ['🎆', '烟花颜色的秘密', '烟花的颜色来自不同的金属元素：锶盐显红、钠盐显金黄、铜盐显蓝绿、钡盐显绿、镁粉显亮白。'],
+          ['🧤', '为什么手脚最先冷', '天气冷时人体会优先收缩四肢末梢血管，把热量留给心脑等重要器官，所以手脚最先觉得凉。'],
+          ['✨', '冬夜许愿的仪式感', '心理学研究表明，把愿望认真写下来并告诉信任的人，实现它的行动力会提高一倍左右。']
+        ]
+      }
     }
   ];
 
@@ -3005,7 +3041,7 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
 
   function festivalById(id) {
     for (var i = 0; i < FESTIVALS.length; i++) if (FESTIVALS[i].id === id) return FESTIVALS[i];
-    return FESTIVALS[FESTIVALS.length - 1]; // 默认圣诞兜底
+    return festivalById('newyear'); // 未知 id 兜底到元旦
   }
 
   // 获取某节日在指定公历年的庆祝日期（除夕特殊：以该年正月初一前推）
@@ -3083,18 +3119,6 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
   // 把节日内容映射到 v7 引擎的 GIFTS / FORTUNES / SANTA_QUOTES / TRIVIA（原地修改内容，保持引用）
   function applyFestivalToGifts(F, orig) {
     var cid = F.id;
-    if (F.c && F.c.giftMode === 'christmas') {
-      // 平安夜与圣诞节使用经典圣诞礼物（平安夜可标记标题提示，但保留经典全套）
-      if (cid === 'christmas_eve') {
-        orig.GIFTS[0].desc = '平安夜的第一个祝福：愿你岁岁平安，温暖常伴。';
-        orig.GIFTS[1].tag = '平安夜幸运签';
-        orig.GIFTS[8].desc = orig.CHRISTMAS_RP_DESC;
-      }
-      orig.ORIG_META.title = F.c.title || (F.id === 'christmas_eve' ? '平安夜星愿树' : '圣诞星愿树');
-      orig.ORIG_META.subtitle = F.c.subtitle || (F.id === 'christmas_eve' ? '平安夜 · 愿岁岁平安' : 'Merry Christmas · 拆开树上的惊喜');
-      orig.THEME_DOC_SUFFIX = F.id === 'christmas_eve' ? '平安夜 · 平安喜乐' : 'Merry Christmas';
-      return;
-    }
     var c = F.c;
     var G = orig.GIFTS;
     // 保留 v7 的 16 个槽位类型与 model 不变，只覆盖文本/图标/标签
@@ -3137,6 +3161,7 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
     else if (F.id === 'aprilfool' || F.id === 'singles') wStyle = 'pop';
     else if (['valentine', 'love520', 'qixi', 'women', 'mothers', 'children'].indexOf(F.id) >= 0) wStyle = 'pink';
     else if (['arbor', 'qingming', 'labor', 'youth', 'teachers', 'chongyang', 'fathers', 'thanksgiving', 'wintersolstice'].indexOf(F.id) >= 0) wStyle = 'garden';
+    else if (F.id === 'christmas' || F.id === 'christmas_eve') wStyle = 'winter';
     var WRAP = {
       cny: {
         boxes: [[0.88,0.13,0.16],[0.96,0.34,0.16],[0.78,0.08,0.14],[0.95,0.64,0.18],[0.62,0.12,0.22],[0.92,0.22,0.24]],
@@ -3172,6 +3197,11 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
         boxes: [[0.22,0.62,0.34],[0.95,0.74,0.24],[0.84,0.30,0.22],[0.26,0.54,0.62],[0.72,0.52,0.28],[0.94,0.86,0.64]],
         ribbons: [[0.98,0.82,0.34],[0.96,0.94,0.82],[0.86,0.30,0.26]],
         models: ['star','heart','apple','gem','candy']
+      },
+      winter: {
+        boxes: [[0.16,0.42,0.78],[0.94,0.76,0.28],[0.90,0.94,1.0],[0.42,0.66,0.95],[0.88,0.26,0.32],[0.30,0.58,0.72]],
+        ribbons: [[1.0,0.86,0.38],[0.98,0.92,1.0],[0.62,0.88,1.0]],
+        models: ['star','gem','apple','crown','heart']
       }
     };
     var wp = WRAP[wStyle];
@@ -3197,6 +3227,7 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
     var triv = normTrivia(c.facts || []);
     orig.TRIVIA.length = 0;
     triv.forEach(function(x) { orig.TRIVIA.push(x); });
+    if (!orig.TRIVIA.length) orig.TRIVIA.push({ icon: '✨', title: '星光小确幸', text: '心理学研究发现，把美好的祝福认真送给别人时，自己也会感到更幸福。' });
 
     orig.ORIG_META.title = c.title || (F.name + ' · ' + F.subName);
     orig.ORIG_META.subtitle = c.subtitle || (F.icon + ' ' + c.greet + ' · 点礼盒拆惊喜');
@@ -3808,7 +3839,7 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
  * 05_scenes.js — 全年节日专属 3D 场景几何库（不改动 v7 引擎内核，外挂拼装）
  * 非圣诞节日拥有真正不同的立体场景：过年红灯笼梅树、端午江面龙舟、元宵彩灯树、
  * 中秋月桂明月、万圣南瓜怪树、桃花爱心树、各季阔叶许愿树等。
- * 圣诞树造型仅保留给 christmas / christmas_eve（含老氧气之树分享链接）。
+ * 所有节日（含冬季节日）统一使用专属场景几何拼装，不再使用早期圣诞树场景。
  * ===================================================================== */
 (function (global) {
   'use strict';
@@ -3837,11 +3868,10 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
     arbor: 'garden_tree', aprilfool: 'garden_tree', qingming: 'garden_tree', labor: 'garden_tree',
     youth: 'garden_tree', fathers: 'garden_tree', teachers: 'garden_tree', chongyang: 'garden_tree',
     singles: 'garden_tree', thanksgiving: 'garden_tree', wintersolstice: 'garden_tree',
-    christmas: 'xmas_pine', christmas_eve: 'xmas_pine'
+    christmas: 'garden_tree', christmas_eve: 'garden_tree'
   };
 
   var SCENE_LABEL = {
-    xmas_pine: '🎄 经典圣诞树',
     cny_tree: '🧧 新春红灯笼梅树场景',
     lantern_fair: '🏮 元宵七彩宫灯场景',
     dragon_boat: '🐉 端午江面龙舟场景',
@@ -3885,7 +3915,10 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
       if (festId === 'national') { cfg.gardenStyle = 'maple'; cfg.topper = { type: 'top_lantern', pos: [0, 5.95, 0], glow: [1, 0.45, 0.2], scale: 1.05 }; }
       else if (festId === 'chongyang') cfg.gardenStyle = 'ginkgo';
       else if (festId === 'aprilfool' || festId === 'children' || festId === 'singles') cfg.gardenStyle = 'balloon';
-      else if (festId === 'wintersolstice') cfg.gardenStyle = 'winter';
+      else if (festId === 'wintersolstice' || festId === 'christmas' || festId === 'christmas_eve') {
+        cfg.gardenStyle = 'winter';
+        if (festId !== 'wintersolstice') cfg.topper = { type: 'star_orb', pos: [0, 6.18, 0], glow: [1.0, 0.86, 0.42], scale: 1.2 };
+      }
       else cfg.gardenStyle = 'plaque';
     }
     return cfg;
@@ -4621,13 +4654,13 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
     else if (fId === 'chongyang' || fId === 'thanksgiving') { leafA = [0.95, 0.68, 0.16]; leafB = [0.88, 0.46, 0.10]; flowerCol = [1.0, 0.86, 0.34]; }
     else if (fId === 'fathers') { leafA = [0.18, 0.42, 0.56]; leafB = [0.14, 0.32, 0.48]; flowerCol = [0.65, 0.85, 1.0]; }
     else if (fId === 'singles') { leafA = [0.30, 0.30, 0.62]; leafB = [0.46, 0.28, 0.68]; flowerCol = [0.82, 0.66, 1.0]; }
-    else if (fId === 'wintersolstice') { leafA = [0.24, 0.42, 0.44]; leafB = [0.18, 0.34, 0.38]; flowerCol = [1.0, 0.22, 0.24]; }
+    else if (fId === 'wintersolstice' || fId === 'christmas' || fId === 'christmas_eve') { leafA = [0.20, 0.44, 0.42]; leafB = [0.14, 0.34, 0.34]; flowerCol = [1.0, 0.26, 0.30]; }
 
     // 地面：草地 / 枫红毯 / 银杏金毯 / 冬至雪毯
     var groundCol = [0.12, 0.28, 0.15];
     if (fId === 'national') groundCol = [0.40, 0.08, 0.10];
     else if (fId === 'chongyang' || fId === 'thanksgiving') groundCol = [0.42, 0.28, 0.10];
-    else if (fId === 'wintersolstice') groundCol = [0.56, 0.66, 0.80];
+    else if (fId === 'wintersolstice' || fId === 'christmas' || fId === 'christmas_eve') groundCol = [0.56, 0.66, 0.80];
     else if (fId === 'singles') groundCol = [0.16, 0.14, 0.28];
     groundDisc(arr, G, 0, 0, 0, 26.0, 0.12, groundCol, 29);
     G.appendTransformed(arr, G.buildTorusGeo(0, 0.012, 0, 4.15, 0.03, GOLD, 64, 8, 0.08), G.m4Identity());
@@ -4897,7 +4930,7 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
   var hash = location.hash || '';
   var isShare = hash.indexOf('#s=') === 0;
   var isFest = hash.indexOf('#f=') === 0;
-  var FEST_ID = 'christmas', sharePayload = null, shareParsed = false;
+  var FEST_ID = window.FestData.featured(new Date()).id, sharePayload = null, shareParsed = false;
   var isRoom = hash.indexOf('#room=') === 0;
   if (isRoom) {
     window.__BOOT_TREE_ENGINE = true;
@@ -4911,17 +4944,23 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
     }
     if (!fR || !window.FestData || !window.FestData.byId || !window.FestData.byId(fR) || window.FestData.byId(fR).id !== fR) fR = 'newyear';
     FEST_ID = fR;
-    try { sessionStorage.setItem('fest_preview_ok', fR); } catch (e0) {}
     window.__ROOM_BOOT = { id: roomId, f: FEST_ID };
   } else if (isShare) {
     try {
       sharePayload = decB64(hash.slice(3).split('&')[0]);
-      if (sharePayload && sharePayload.v === 1) {
+      if (sharePayload && sharePayload.v === 1 && typeof sharePayload.f === 'string' &&
+          window.FestData.FESTIVALS.some(function (x) { return x.id === sharePayload.f; })) {
         shareParsed = true;
-        if (typeof sharePayload.f === 'string' && window.FestData.FESTIVALS.some(function (x) { return x.id === sharePayload.f; })) FEST_ID = sharePayload.f;
+        FEST_ID = sharePayload.f;
       }
     } catch (e) {}
-    window.__BOOT_TREE_ENGINE = true;
+    if (shareParsed) {
+      window.__BOOT_TREE_ENGINE = true;
+    } else {
+      // 无节日标识的旧版分享链接不再启动引擎，交回门厅处理
+      window.__BOOT_TREE_ENGINE = false;
+      window.__legacyShareRetired = true;
+    }
   } else if (isFest) {
     var fid = hash.slice(3).split('&')[0].replace(/[^a-zA-Z0-9_]/g, '');
     if (window.FestData.FESTIVALS.some(function (x) { return x.id === fid; })) FEST_ID = fid;
@@ -4951,12 +4990,7 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
   if (isFest) {
     var wi = window.FestData.windowInfo(F, new Date());
     window.__FEST_WINDOW_INFO = wi;
-    var __pvOk = false;
-    try { __pvOk = sessionStorage.getItem('fest_preview_ok') === FEST_ID; } catch (e) {}
-    if (__pvOk) {
-      window.__FEST_PREVIEW_MODE = true;
-      window.__FEST_WINDOW_INFO = wi;
-    } else if (!wi.canOpen) {
+    if (!wi.canOpen) {
       window.__BOOT_TREE_ENGINE = false;
       window.__closedInfo = { kind: 'tree', endMs: wi.endMs, nextStartMs: wi.nextStartMs, fest: F, wi: wi };
     }
@@ -4966,25 +5000,25 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
   window.__FEST_ID = FEST_ID;
   window.__FEST = F;
   window.__THEME = TH;
-  window.__THEME_DOC_SUFFIX = (FEST_ID === 'christmas') ? 'Merry Christmas' : (TH.docSuffix || F.name);
+  window.__THEME_DOC_SUFFIX = TH.docSuffix || F.name;
   window.__THEME_PARTICLE = TH.particle;
-  window.__FEST_KW = (FEST_ID === 'christmas') ? '圣诞' : ((F.c && F.c.kw) || F.name);
+  window.__FEST_KW = (F.c && F.c.kw) || F.name;
   window.__THEME_KW = window.__FEST_KW;
-  window.__THEME_SNOW_LABEL = TH.snowLabel || '下雪';
+  window.__THEME_SNOW_LABEL = TH.snowLabel || '飘雪';
   window.__THEME_MUSIC_LABEL = TH.musicLabel || '节日旋律';
-  window.__THEME_SONG_TITLE = (FEST_ID === 'christmas') ? 'Jingle Bells · 铃儿响叮当' : ((TH.musicLabel || F.name + '旋律') + ' · 八音盒纯享版');
-  window.__THEME_MAGIC_WORD = (FEST_ID === 'christmas') ? '“Merry Christmas！”' : ('“' + ((F.c && F.c.greet) || '节日快乐') + '！”');
-  window.__THEME_COUPON_LABEL = (FEST_ID === 'christmas') ? '🎫 CHRISTMAS COUPON · 圣诞限定兑换券' : ('🎫 FESTIVAL COUPON · ' + F.name + '限定兑换券');
-  window.__THEME_STAMP_SUB = (FEST_ID === 'christmas') ? '圣诞认证' : (F.name + '认证');
-  window.__FEST_LS_SUFFIX = (FEST_ID === 'christmas') ? '' : ('_' + FEST_ID);
+  window.__THEME_SONG_TITLE = (TH.musicLabel || F.name + '旋律') + ' · 八音盒纯享版';
+  window.__THEME_MAGIC_WORD = '“' + ((F.c && F.c.greet) || '节日快乐') + '！”';
+  window.__THEME_COUPON_LABEL = '🎫 FESTIVAL COUPON · ' + F.name + '限定兑换券';
+  window.__THEME_STAMP_SUB = F.name + '认证';
+  window.__FEST_LS_SUFFIX = '_' + FEST_ID;
   if (FEST_ID === 'lantern') {
     TH = Object.assign({}, TH, { sky: [[0.016,0.012,0.045],[0.05,0.028,0.11],[0.11,0.06,0.20],[0.22,0.10,0.26],[0.18,0.08,0.14]], snowLabel: '灯火流萤', particle: { color: [1.0, 0.72, 0.25], color2: [1.0, 0.45, 0.35], size: 1.05, speed: 0.85, sway: 0.38, dir: -1, alpha: 0.80 } });
     window.__THEME = TH; window.__THEME_PARTICLE = TH.particle; window.__THEME_SNOW_LABEL = TH.snowLabel;
   }
   var __SC = (window.FestScenes && window.FestScenes.buildSceneConfig) ? window.FestScenes.buildSceneConfig(FEST_ID, F) : null;
-  window.__SCENE_KIND = (__SC && __SC.kind) || 'xmas_pine';
-  window.__SCENE_CFG = __SC || { kind: 'xmas_pine', cam: { az: 0.34, el: 0.20, r: 14.8, ty: 3.15 }, lightY: 3.0, topper: null };
-  window.__CAM_PRESET = (window.__SCENE_KIND !== 'xmas_pine' && window.__SCENE_CFG.cam) ? window.__SCENE_CFG.cam : { az: 0.34, el: 0.20, r: 14.8, ty: 3.15 };
+  window.__SCENE_KIND = (__SC && __SC.kind) || 'garden_tree';
+  window.__SCENE_CFG = __SC || { kind: 'garden_tree', cam: { az: 0.30, el: 0.19, r: 14.6, ty: 2.85 }, lightY: 2.8, topper: null };
+  window.__CAM_PRESET = (window.__SCENE_CFG && window.__SCENE_CFG.cam) ? window.__SCENE_CFG.cam : { az: 0.30, el: 0.19, r: 14.6, ty: 2.85 };
   window.__SCENE_LIGHT_Y = (window.__SCENE_CFG.lightY != null) ? window.__SCENE_CFG.lightY : 3.0;
   if (!window.__BOOT_TREE_ENGINE) document.body.classList.add('home-body');
   else { var __tv = document.getElementById('treeView'); if (__tv) __tv.style.display = 'contents'; }
@@ -5259,7 +5293,7 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
     ['有一头头朝北的牛，它向右转原地转三圈，然后向后转原地转三圈，接着再往右转，这时候它的尾巴朝哪？', '朝下（牛尾巴本来就朝下呀）'],
     ['把 8 分成两半，是多少？', '0 和 0（横着切）或者 3 和 3（竖着切）'],
     ['什么门永远关不上？', '球门（或者脑门）'],
-    ['什么人一年只上一天班？', '圣诞老人'],
+    ['什么布剪不断？', '瀑布（布料剪得断，瀑布剪不断）'],
     ['小华在家里，和谁长得最像？', '镜中的小华'],
     ['一头牛，向北走10米，再向西走10米，再向南走10米倒退右转，问牛的尾巴朝哪儿？', '朝下（经典老题永不过时）'],
     ['冬天到了，企鹅为什么会和北极熊一起玩？', '因为它们都怕热（都想逃离夏天）——不对，因为它们都在南极北极没见过面，答案是：北极熊不去南极，企鹅去串门了！'],
@@ -6907,7 +6941,7 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
 
   function sceneLabelOf(id) {
     if (global.FestScenes && global.FestScenes.sceneLabelForFest) return global.FestScenes.sceneLabelForFest(id);
-    return (id === 'christmas' || id === 'christmas_eve') ? '🎄 经典圣诞树' : '🌳 阔叶许愿树场景';
+    return '🌳 阔叶许愿树场景';
   }
   function sceneIconOf(id) {
     var map = { duanwu: '🐉', midautumn: '🌕', lantern: '🏮', halloween: '🎃', valentine: '🌸', love520: '🌸', qixi: '🌸', women: '🌸', mothers: '🌸', children: '🌸', christmas: '🎄', christmas_eve: '🎄' };
@@ -7115,45 +7149,21 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
 
     var now = new Date();
     var feat = FD.featured(now);
-    var xmasFest = FD.byId('christmas');
-    var xmasWi = FD.windowInfo(xmasFest, now);
     var y1 = now.getFullYear(), y2 = y1 + 1;
-    var nyFest = FD.byId('newyear');
     var nyTarget = new Date(y1 + (now.getMonth() === 0 ? 0 : 1), 0, 1);
 
-    var heroBadge, heroTitle, heroSub, cdTarget, cdPrefix, ctaButtons, pillSource;
-    if (xmasWi.state === 'live') {
-      heroBadge = '🎄 圣诞窗口开放中 · 过线自动收官';
-      heroTitle = '🎄 圣诞星愿树 × 🎆 元旦跨年季';
-      heroSub = '圣诞星愿树今天照常开放，<b style="color:#ffe3a3">不会提前关闭</b>！过了今晚窗口结束时间会自动关闭；元旦跨年树与专属活动也已同步开启。全年 <b>29 个重要节日</b>都按各自时间窗口自动开放、过线自动关闭。';
-      cdTarget = xmasWi.endMs;
-      cdPrefix = '⏳ 圣诞窗口距自动关闭还有 ';
-      ctaButtons = '<button class="action-btn primary hero-cta-big" data-go-fest="christmas">🎄 进入圣诞星愿树（开放中）</button>' +
-        '<button class="action-btn hero-cta-big" data-go-fest="newyear" style="background:rgba(70,150,255,0.24);border-color:rgba(120,190,255,0.55)">🎆 进入元旦跨年树</button>' +
-        '<button class="action-btn" id="heroCustomShare">✎ 定制并分享一棵</button>' +
-        '<button class="action-btn" id="heroMakeCard">💌 免费做贺卡</button>';
-      pillSource = [].concat(
-        (xmasFest.acts || []).slice(0, 3).map(function (a) { return { fest: xmasFest, act: a, tag: '🎄' }; }),
-        (nyFest.acts || []).map(function (a) { return { fest: nyFest, act: a, tag: '🎆' }; })
-      );
-    } else {
-      var wiFeat = FD.windowInfo(feat, now);
-      heroBadge = '🔥 当前主打节日 · ' + feat.subName + (wiFeat.state === 'live' ? ' · 开放中' : ' · 预热开放');
-      heroTitle = feat.icon + ' ' + feat.name + ' · ' + feat.subName;
-      heroSub = esc(feat.c && feat.c.greet ? feat.c.greet : '每个重要节日都有专属庆典') + '。圣诞时间窗口结束后已自动收官，现在主打<b style="color:#ffe3a3">' + esc(feat.name) + ' · ' + esc(feat.subName) + '</b>！每个节日都有专属 3D 场景与玩法，分享仅限当前有效期内开放、过线自动关闭。';
-      cdTarget = nyTarget.getTime();
-      cdPrefix = '⏳ 距离下次元旦还有 ';
-      ctaButtons = '<button class="action-btn primary hero-cta-big" data-go-fest="' + esc(feat.id) + '">' + sceneIconOf(feat.id) + ' 进入「' + esc(feat.name) + '」' + (feat.id === 'duanwu' ? '3D 龙舟场景' : (feat.id === 'newyear' ? '过年灯树场景' : '专属场景')) + '</button>' +
-        '<button class="action-btn hero-cta-big" id="heroCustomShare">✎ 定制并分享一份</button>' +
-        '<button class="action-btn hero-cta-big" id="heroMakeCard">💌 免费做贺卡</button>';
-      pillSource = (feat.acts || []).map(function (a) { return { fest: feat, act: a, tag: '🎪' }; });
-    }
+    var wiFeat = FD.windowInfo(feat, now);
+    var heroBadge = '🔥 当前主打节日 · ' + feat.subName + (wiFeat.state === 'live' ? ' · 开放中' : (wiFeat.state === 'preview' ? ' · 预热开放' : ''));
+    var heroTitle = feat.icon + ' ' + feat.name + ' · ' + feat.subName;
+    var nyFest = FD.byId('newyear');
+    var heroSub = esc(feat.c && feat.c.greet ? feat.c.greet : '每个重要节日都有专属庆典');
+    var cdTarget = (feat.id === 'newyear') ? nyTarget.getTime() : (wiFeat.endMs || nyTarget.getTime());
+    var cdPrefix = feat.id === 'newyear' ? '⏳ 距离下次元旦还有 ' : '⏳ 倒计时 ';
+    var pillSource = (feat.acts || []).map(function (a) { return { fest: feat, act: a, tag: '🎪' }; });
     global.__homePillSource = pillSource;
     var msLeft = Math.max(0, cdTarget - now.getTime());
 
-    var heroSubBrief = (xmasWi.state === 'live')
-      ? '圣诞星愿树窗口开放中，过线自动收官。'
-      : esc(feat.c && feat.c.greet ? feat.c.greet : '每个重要节日都有专属庆典');
+    var heroSubBrief = esc(feat.c && feat.c.greet ? feat.c.greet : '每个重要节日都有专属庆典');
     var cleanCtas = '<button class="action-btn primary hero-cta-big" data-go-fest="' + esc(feat.id) + '">' + sceneIconOf(feat.id) + ' 进入' + esc(feat.name) + '场景</button>' +
       '<button class="action-btn hero-cta-big" id="heroCustomShare">✎ 定制分享</button>' +
       '<button class="action-btn hero-cta-big" id="heroMakeCard">💌 免费贺卡</button>';
@@ -7176,7 +7186,7 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
         '</div>' +
         '<div class="side-card">' +
           '<h3>⏰ 自动开放与过线自动关闭规则</h3>' +
-          '<p>每个节日树与它的分享链接只在所属节日有效期内开放（临近 14 天预热可试玩），正式窗口结束后自动关闭。「氧气之树」与历史分享链接保持原样兼容。</p>' +
+          '<p>每个节日树与它的分享链接只在所属节日有效期内开放（临近 14 天预热可试玩），正式窗口结束后自动关闭。</p>' +
         '</div>' +
       '</div>';
 
@@ -7234,7 +7244,7 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
     }).join('');
 
     var heroActsFoldBody = '<div class="hero-acts-label" style="margin:12px 0 8px;font-size:12.5px;color:rgba(255,255,255,0.7)">' +
-        (xmasWi.state === 'live' ? '点选直接玩（🎄 圣诞 · 🎆 元旦）：' : ('点选直接玩「' + esc(feat.name) + '」专属玩法：')) + '</div>' +
+        ('点选直接玩「' + esc(feat.name) + '」专属玩法：') + '</div>' +
         '<div class="hero-act-pills">' + pillSource.map(function (it, idx) {
           return '<button data-hero-act="' + idx + '">' + it.tag + ' ' + esc(it.act.title) + '</button>';
         }).join('') + '</div>';
@@ -7889,10 +7899,10 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
     $('homeView').style.display = 'none';
     $('standaloneView').style.display = 'flex';
     $('navNickName').textContent = AD.visitor.name;
-    var F = info.fest || FD.byId('christmas');
+    var F = info.fest || FD.byId('newyear');
     var now = new Date();
     var openTarget = null;
-    var preferIds = ['newyear', 'christmas', 'springfest', 'chuxi'].concat(FD.FESTIVALS.map(function (x) { return x.id; }));
+    var preferIds = ['newyear', 'springfest', 'chuxi', 'lantern'].concat(FD.FESTIVALS.map(function (x) { return x.id; }));
     for (var i = 0; i < preferIds.length; i++) {
       var cand = FD.byId(preferIds[i]);
       if (cand.id !== F.id && FD.windowInfo(cand, now).canOpen) { openTarget = cand; break; }
@@ -7920,23 +7930,17 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
         (openTarget ? '<button class="action-btn primary" id="closedGoOpen">' + openTarget.icon + ' 去当前开放的「' + esc(openTarget.name) + '」星愿树</button>' : '') +
         '<button class="action-btn" id="closedGoHome">🏠 回全年节日首页</button>' +
       '</div>' +
-              (info.kind === 'tree' ? '<div style="margin-top:12px;text-align:center"><button class="mini-link-btn" id="closedPreviewBtn" style="color:rgba(255,226,160,.85)">👀 仅本机预览「' + esc(F.name) + '」3D 主题（预览态不开放对外分享）</button></div>' : '') +
 '<p style="font-size:11.5px;color:rgba(255,255,255,0.5);margin-top:18px">每个节日与分享链接仅在各自有效期内开放 · 过线自动关闭</p>' +
     '</div>';
     AD.log(isShare ? '打开已过期分享链接' : '进入已收官节日页', isShare ? ('打开「' + (info.title || F.name) + '」分享链接时已过有效期，显示自动关闭页') : ('进入「' + F.name + '」树时窗口已过线，显示自动收官页'));
     $('closedGoHome').onclick = function () { location.hash = ''; location.reload(); };
     if (openTarget) $('closedGoOpen').onclick = function () { goHash('#f=' + openTarget.id); };
-    var pvB = $('closedPreviewBtn');
-    if (pvB) pvB.onclick = function () {
-      try { sessionStorage.setItem('fest_preview_ok', F.id); } catch (e) {}
-      if ((location.hash || '') === '#f=' + F.id) window.location.reload();
-      else goHash('#f=' + F.id);
-    };
   }
 
   // ==================== 路由与树后挂载 ====================
   function bootNonTree() {
     injectShell();
+    if (global.__legacyShareRetired) { global.__legacyShareRetired = false; try { history.replaceState(null, '', location.pathname + location.search); } catch (eLeg) {} }
     if (global.__closedInfo) { renderClosedInfoView(global.__closedInfo); return; }
     var hash = global.location.hash || '';
     if (hash.indexOf('#c=') === 0) {
@@ -8088,7 +8092,7 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
     }
     injectShell();
     var isVisitor = document.body.classList.contains('visitor-mode') || (location.hash || '').indexOf('#s=') === 0;
-    var F = global.__FEST || FD.byId('christmas');
+    var F = global.__FEST || FD.byId('newyear');
 
     // 树上浮动小工具条（仅自由模式显示；访客分享模式保持纯拆礼物/退出规则）
     if (!isVisitor && !$('treeExtraBar')) {
@@ -8128,17 +8132,16 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
       });
     }
 
-    // 文案微调：非圣诞主题定制弹窗标题与按钮
-    if (F.id !== 'christmas') {
-      var cTitle = document.querySelector('#customModal .card-title');
-      if (cTitle) cTitle.textContent = F.id === 'duanwu' ? '定制我的端午龙舟礼物' : ('定制我的' + F.name + '星愿礼');
-      var o2Btn = $('custDefaultO2'); if (o2Btn) o2Btn.style.display = 'none';
-      var snowSpan = document.querySelector('#btnSnow span');
-      var theme = FD.THEMES[F.palette];
-      if (snowSpan) snowSpan.textContent = (window.__SCENE_KIND === 'lantern_fair') ? '灯火流萤' : ((theme && theme.snowLabel) ? theme.snowLabel : snowSpan.textContent);
-      var drawTitle = document.querySelector('#drawer h2');
-      if (drawTitle && !isVisitor) drawTitle.textContent = F.icon + ' ' + F.name + '礼物清单';
-    }
+    // 文案微调：全部主题统一使用当前节日名称（不再保留圣诞树专属模板）
+    var cTitle = document.querySelector('#customModal .card-title');
+    if (cTitle) cTitle.textContent = F.id === 'duanwu' ? '定制我的端午龙舟礼物' : ('定制我的' + F.name + '星愿礼');
+    var sTitle = document.querySelector('#shareModal .card-title');
+    if (sTitle) sTitle.textContent = '把这份' + F.name + '星愿礼分享给朋友';
+    var snowSpan = document.querySelector('#btnSnow span');
+    var theme = FD.THEMES[F.palette];
+          if (snowSpan) snowSpan.textContent = (window.__SCENE_KIND === 'lantern_fair') ? '灯火流萤' : ((theme && theme.snowLabel) ? theme.snowLabel : snowSpan.textContent);
+    var drawTitle = document.querySelector('#drawer h2');
+    if (drawTitle && !isVisitor) drawTitle.textContent = F.icon + ' ' + F.name + '礼物清单';
 
     // 拆礼物额外行为钩子（盖章、抽卡、换歌等 UI 变化以 openGift 主钩为准；记录礼物清单打开/分享生成）
     var genBtn = $('btnGenShare');
@@ -11050,7 +11053,7 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
 </script>
 <script>
 /* =====================================================================
- * 圣诞星愿树 —— 纯原生 WebGL 3D（零外部依赖、单文件自包含）
+ * 星愿树 3D 引擎 —— 纯原生 WebGL（零外部依赖、单文件自包含）
  * 部署到 GitHub Pages：将本文件重命名/保持为 index.html 放到仓库根目录即可。
  * ===================================================================== */
 
@@ -11067,63 +11070,39 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
  *  model: 拆开后从盒子里升起的 3D 小摆件（apple/star/heart/bear/candy/snowman/bell/crown/gem）
  */
 const GIFTS = [
-  { tag: '平安果', icon: '🍎', title: '一颗平平安安', desc: '挂在最低处的第一份心意，先祝你平安。', type: 'coupon', model: 'apple',
-    couponValue: '平安果一颗 / 平安拥抱一个', couponNote: '凭此电子券可在平安夜或圣诞当天兑换。愿新的一年，所行皆坦途，岁岁皆平安。',
-    boxColor: [0.86, 0.14, 0.20], ribbonColor: [1.0, 0.80, 0.32], pattern: 1 },
-
-  { tag: '圣诞幸运签', icon: '🎋', title: '圣诞幸运签', desc: '摇一摇圣诞老人的签筒，看看今天的运气。', type: 'fortune',
-    boxColor: [0.12, 0.56, 0.34], ribbonColor: [1.0, 0.84, 0.36], pattern: 2 },
-
-  { tag: '热可可兑换券', icon: '☕', title: '冬日热可可券', desc: '冷空气到账，热可可也必须安排上。', type: 'coupon', model: 'candy',
-    couponValue: '热可可 / 奶茶 一杯', couponNote: '可加棉花糖、加奶盖、加双倍温暖。天气再冷，也要喝得暖暖的。',
-    boxColor: [0.16, 0.38, 0.78], ribbonColor: [0.95, 0.95, 1.0], pattern: 3 },
-
-  { tag: '圣诞手写信', icon: '💌', title: '一封圣诞信', desc: '有些话，想认真写下来给你。', type: 'letter', model: 'heart',
-    letter: '见字如面。\n\n圣诞树上的灯一盏一盏亮起来的时候，总会让人想起这一年里那些温柔的小事。\n\n谢谢你这一年的认真、努力，也谢谢你偶尔孩子气的可爱。希望新的一岁，你不必一直坚强，累了就歇一歇，想要的东西都慢慢来到身边。\n\n圣诞快乐，平安喜乐。',
-    boxColor: [0.78, 0.16, 0.30], ribbonColor: [1.0, 0.86, 0.42], pattern: 2 },
-
-  { tag: '软萌小熊', icon: '🧸', title: '抱抱圣诞小熊', desc: '收到一只软乎乎的小熊，专治不开心。', type: 'toy', model: 'bear',
+  { tag: '星愿心意券', icon: '🎟️', title: '一份心意', desc: '挂在枝头的一份温暖心意。', type: 'coupon', model: 'apple',
+    couponValue: '一份温暖心意', couponNote: '凭此券领取这份专属心意，愿你开心顺遂。', boxColor: [0.24, 0.46, 0.82], ribbonColor: [1.0, 0.80, 0.32], pattern: 1 },
+  { tag: '星愿幸运签', icon: '🎋', title: '今日幸运签', desc: '摇一摇签筒，看看今天的专属好运。', type: 'fortune',
+    boxColor: [0.16, 0.50, 0.40], ribbonColor: [1.0, 0.84, 0.36], pattern: 2 },
+  { tag: '温暖兑换券', icon: '☕', title: '温暖兑换券', desc: '一份随时可以兑现的小温暖。', type: 'coupon', model: 'candy',
+    couponValue: '一杯热饮的心意', couponNote: '天气再冷，也要暖暖地照顾自己。', boxColor: [0.16, 0.38, 0.78], ribbonColor: [0.95, 0.95, 1.0], pattern: 3 },
+  { tag: '星愿手写信', icon: '💌', title: '一封心愿信', desc: '有些话，想认真写下来给你。', type: 'letter', model: 'heart',
+    letter: '见字如面。\n\n愿你认真走过的每一步都算数，心里挂念的事都有好消息。愿你平安顺遂，天天开心。', boxColor: [0.78, 0.16, 0.30], ribbonColor: [1.0, 0.86, 0.42], pattern: 2 },
+  { tag: '软萌伙伴', icon: '🧸', title: '抱抱小伙伴', desc: '送你一份软乎乎的治愈陪伴。', type: 'toy', model: 'bear',
     boxColor: [0.95, 0.58, 0.68], ribbonColor: [1.0, 0.92, 0.72], pattern: 2 },
-
-  { tag: '圣诞点唱机', icon: '🎵', title: '圣诞八音盒', desc: '点一下，送你一段《铃儿响叮当》。', type: 'music', model: 'bell',
+  { tag: '星愿八音盒', icon: '🎵', title: '星愿八音盒', desc: '点一下，听一段属于今天的旋律。', type: 'music', model: 'bell',
     boxColor: [0.55, 0.22, 0.78], ribbonColor: [1.0, 0.80, 0.30], pattern: 1 },
-
-  { tag: '主角加冕礼', icon: '👑', title: '今日主角加冕', desc: '圣诞节不只需要树，还需要主角。', type: 'crown', model: 'crown',
+  { tag: '主角加冕礼', icon: '👑', title: '今日主角加冕', desc: '今天过节的你，就是当之无愧的主角。', type: 'crown', model: 'crown',
     boxColor: [0.95, 0.74, 0.18], ribbonColor: [0.75, 0.12, 0.20], pattern: 3 },
-
-  { tag: '心愿胶囊', icon: '✨', title: '圣诞心愿瓶', desc: '写下一句心愿，让圣诞树替你保管。', type: 'wish', model: 'gem',
+  { tag: '心愿胶囊', icon: '✨', title: '星愿瓶', desc: '写下一句心愿，替你好好保管。', type: 'wish', model: 'gem',
     boxColor: [0.12, 0.66, 0.72], ribbonColor: [0.95, 0.97, 1.0], pattern: 2 },
-
-  { tag: '赛博红包', icon: '🧧', title: '圣诞赛博红包', desc: '你自己说几块钱罢。。🤤', rpMain: '你自己说', rpSub: '我财大气粗((并非', type: 'redpacket', model: 'star',
+  { tag: '星愿红包', icon: '🧧', title: '节日赛博红包', desc: '一份图个好彩头的心意红包。', rpMain: '节日快乐', rpSub: '好运常伴', type: 'redpacket', model: 'star',
     boxColor: [0.88, 0.12, 0.14], ribbonColor: [1.0, 0.78, 0.20], pattern: 3 },
-
-  { tag: '圣诞冷知识', icon: '🌨️', title: '雪人的冷知识', desc: '关于圣诞节，你可能不知道的趣味小事。', type: 'trivia', model: 'snowman',
+  { tag: '趣味冷知识', icon: '💡', title: '趣味冷知识', desc: '关于这个节日，你可能不知道的趣味小事。', type: 'trivia', model: 'gem',
     boxColor: [0.90, 0.94, 1.0], ribbonColor: [0.82, 0.14, 0.22], pattern: 1 },
-
-  { tag: '冬日拥抱券', icon: '🤗', title: '冬日拥抱兑换券', desc: '天冷了，给你一个不限时的温暖抱抱。', type: 'coupon', model: 'bear',
-    couponValue: '温暖大拥抱一次', couponNote: '此券长期有效，永不过期，不接受退换，随时可兑现。抱完之后烦恼减一半。',
-    boxColor: [0.95, 0.44, 0.24], ribbonColor: [1.0, 0.88, 0.46], pattern: 2 },
-
+  { tag: '拥抱心意券', icon: '🤗', title: '温暖拥抱券', desc: '给你一个不限时的温暖抱抱。', type: 'coupon', model: 'bear',
+    couponValue: '温暖大拥抱一次', couponNote: '此券长期有效，随时可兑现一份好心情。', boxColor: [0.95, 0.44, 0.24], ribbonColor: [1.0, 0.88, 0.46], pattern: 2 },
   { tag: '晚安好梦签', icon: '🌙', title: '晚安，好梦', desc: '适合在睡前拆开的一份温柔。', type: 'letter', model: 'heart',
-    letter: '今天的你也辛苦啦。\n\n把没做完的事先交给明天，把没答案的问题先交给时间。圣诞夜里会有小精灵替你巡逻梦境，赶走所有的焦虑和坏情绪。\n\n愿你今晚枕着星光入睡，梦里有大雪、炉火，还有拆不完的礼物。晚安，好梦。',
-    boxColor: [0.18, 0.24, 0.62], ribbonColor: [0.86, 0.90, 1.0], pattern: 3 },
-
-  { tag: '星光魔法棒', icon: '🪄', title: '星光魔法时刻', desc: '念动咒语，为整棵圣诞树放一场烟花！', type: 'magic', model: 'star',
+    letter: '今天的你也辛苦啦。\n\n把没做完的事先交给明天，把没答案的问题先交给时间。愿你枕着星光入睡，好梦常伴。', boxColor: [0.18, 0.24, 0.62], ribbonColor: [0.86, 0.90, 1.0], pattern: 3 },
+  { tag: '星光魔法棒', icon: '🪄', title: '星光魔法时刻', desc: '念动咒语，为这片夜空放一场烟花！', type: 'magic', model: 'star',
     boxColor: [0.34, 0.20, 0.72], ribbonColor: [1.0, 0.82, 0.32], pattern: 1 },
-
-  { tag: '奶茶续命券', icon: '🧋', title: '奶茶自由券', desc: '生活有点苦？那就加点糖。', type: 'coupon', model: 'candy',
-    couponValue: '大杯奶茶自由一杯', couponNote: '口味任选、甜度任选、小料加倍！凭此券可理直气壮地奖励自己一次。',
-    boxColor: [0.72, 0.46, 0.26], ribbonColor: [1.0, 0.86, 0.44], pattern: 3 },
-
-  { tag: '圣诞老人的悄悄话', icon: '🎅', title: '圣诞老人语录', desc: '来自北极圈的一封信，语气有点可爱。', type: 'fortune', flavor: 'santa',
+  { tag: '甜心兑换券', icon: '🧋', title: '甜心兑换券', desc: '给生活加一点甜甜的好心情。', type: 'coupon', model: 'candy',
+    couponValue: '一份甜甜的心意', couponNote: '凭此券理直气壮地奖励自己一次。', boxColor: [0.72, 0.46, 0.26], ribbonColor: [1.0, 0.86, 0.44], pattern: 3 },
+  { tag: '星愿悄悄话', icon: '💫', title: '暖心悄悄话', desc: '一句只想悄悄说给你的暖心话。', type: 'fortune', flavor: 'santa',
     boxColor: [0.16, 0.48, 0.38], ribbonColor: [0.98, 0.30, 0.30], pattern: 2 },
-
   { tag: '终极星愿礼盒', icon: '🌟', title: '岁岁常欢愉', desc: '藏在高处的最后一份大礼，送给最特别的你。', type: 'finale', model: 'crown',
-    letter: '恭喜你拆到了这棵圣诞树的终极礼盒！🎉\n\n愿你新年：\n有钱有闲，有爱有梦；\n眼里有光，心里有暖；\n所求皆如愿，所行化坦途。\n\n Merry Christmas，愿你一直被这个世界温柔以待。',
-    boxColor: [0.96, 0.76, 0.22], ribbonColor: [0.86, 0.12, 0.20], pattern: 1 }
+    letter: '恭喜你拆到了压轴星愿礼盒！\n\n愿你：有钱有闲，有爱有梦；眼里有光，心里有暖；所求皆如愿，所行化坦途。', boxColor: [0.96, 0.76, 0.22], ribbonColor: [0.86, 0.12, 0.20], pattern: 1 }
 ];
-// 「氧气之树」默认废除要花钱的券（平安果、热可可/奶茶、奶茶自由券），红包和其余免费礼物保留
-const DEFAULT_O2_DISABLED = { 0: 1, 2: 1, 13: 1 };
 
 const FORTUNES = [
   { rank: '大吉', text: '心想事成 · 好运爆棚', sub: '接下来的一周，你会收到一个期待已久的好消息。' },
@@ -11137,29 +11116,25 @@ const FORTUNES = [
 ];
 
 const SANTA_QUOTES = [
-  { rank: '悄悄话', text: '“我盯了你一年，发现你比想象中更棒。”', sub: '—— 来自北极圈圣诞老人的小本本' },
-  { rank: '悄悄话', text: '“礼物可以晚点拆，但你要早点睡。”', sub: '—— 一位操心你睡眠的白胡子爷爷' },
-  { rank: '悄悄话', text: '“今年烟囱太忙，我把祝福直接挂树上了。”', sub: '—— 圣诞老人 · 防堵车专线' },
-  { rank: '悄悄话', text: '“驯鹿说，你笑起来比圣诞彩灯还亮。”', sub: '—— 鲁道夫的证词' },
-  { rank: '悄悄话', text: '“许愿不用很大声，用心我听得见。”', sub: '—— 圣诞老人亲笔' }
+  { rank: '悄悄话', text: '“认真生活的你，比想象中更棒。”', sub: '—— 来自星愿树的小纸条' },
+  { rank: '悄悄话', text: '“礼物可以晚点拆，但你要早点睡。”', sub: '—— 一位惦记你睡眠的朋友' },
+  { rank: '悄悄话', text: '“你笑起来的时候，连星光都亮了。”', sub: '—— 星愿心愿站' }
 ];
 
 const TRIVIA = [
-  { icon: '🎄', title: '圣诞树冷知识', text: '圣诞树的传统起源于 16 世纪的德国。人们最初会在树上挂苹果、坚果和姜饼，而不是彩灯——电灯直到 1882 年才被挂上圣诞树。' },
-  { icon: '🦌', title: '驯鹿鲁道夫', text: '红鼻子驯鹿鲁道夫其实是 1939 年美国芝加哥百货公司的营销文案角色，因为实在太受欢迎，后来才变成了圣诞传说的一部分。' },
-  { icon: '🔔', title: '铃儿响叮当', text: '《Jingle Bells》最初并不是一首圣诞歌！它写于 1857 年，原本是为了感恩节写的冬日雪橇歌，后来因为太欢快才成了圣诞经典。' },
-  { icon: '🍪', title: '给圣诞老人的饼干', text: '在圣诞夜给圣诞老人留牛奶和饼干的习惯，源于古代北欧神话——人们会在冬至留下食物，感谢神灵在寒冬中的庇佑。' },
-  { icon: '❄️', title: '没有两片相同的雪花', text: '雪花大多是六边形对称结构，因为水分子结晶时遵循六角晶格。不过严格来说，在特定实验室条件下也能培育出几乎一样的孪生雪花哦。' },
-  { icon: '🎁', title: '最早的圣诞贺卡', text: '世界上第一张商业圣诞贺卡诞生于 1843 年的英国，由约翰·霍斯利设计，上面画着一家人举杯庆祝的场景。' }
+  { icon: '✨', title: '星光的旅行', text: '我们抬头看到的星光，有的已经在宇宙里旅行了许多年才抵达地球。' },
+  { icon: '❄️', title: '六边形的雪花', text: '雪花大多是六边形对称结构，因为水分子结晶时遵循六角晶格。' },
+  { icon: '🌙', title: '月亮不发光', text: '我们看到的月光，其实是月球表面反射的太阳光。' }
 ];
 
 /* ==================== 基础工具与存储 ==================== */
-window.__TREE_ORIG_META = { title: '圣诞星愿树', subtitle: 'Merry Christmas · 拆开树上的惊喜' };
-window.__THEME_DOC_SUFFIX = window.__THEME_DOC_SUFFIX || 'Merry Christmas';
+window.__TREE_ORIG_META = { title: (window.__FEST ? window.__FEST.name : '节日') + '星愿树', subtitle: (window.__FEST && window.__FEST.c && window.__FEST.c.greet) || '节日快乐' };
+window.__THEME_DOC_SUFFIX = window.__THEME_DOC_SUFFIX || '星愿树';
+try { ['xmas_tree_owner_custom_v1', 'xmas_star_tree_opened_v1', 'xmas_star_tree_stamps_v1', 'xmas_star_tree_wishes_v1'].forEach(function (k) { localStorage.removeItem(k); }); sessionStorage.removeItem('fest_preview_ok'); } catch (eClean) {}
 if (window.FestData && window.__FEST) {
   var __origCtx = { GIFTS: GIFTS, FORTUNES: FORTUNES, SANTA_QUOTES: SANTA_QUOTES, TRIVIA: TRIVIA, ORIG_META: window.__TREE_ORIG_META, CHRISTMAS_RP_DESC: GIFTS[8].desc, THEME_DOC_SUFFIX: window.__THEME_DOC_SUFFIX };
   window.FestData.applyGifts(window.__FEST, __origCtx);
-  window.__THEME_DOC_SUFFIX = __origCtx.THEME_DOC_SUFFIX || window.__THEME_DOC_SUFFIX;
+  window.__THEME_DOC_SUFFIX = (window.__FEST && window.__FEST.name) || __origCtx.THEME_DOC_SUFFIX || window.__THEME_DOC_SUFFIX;
 }
 const LS_KEYS = { opened: 'xmas_star_tree_opened_v1' + (window.__FEST_LS_SUFFIX || ''), stamps: 'xmas_star_tree_stamps_v1' + (window.__FEST_LS_SUFFIX || ''), wishes: 'xmas_star_tree_wishes_v1' + (window.__FEST_LS_SUFFIX || '') };
 function lsGet(key, fallback) {
@@ -11392,7 +11367,7 @@ const Sound = {
     o.connect(g); g.connect(this.master); o.start(now); o.stop(now + 0.16);
     this.bell(91, now + 0.04, 0.6, 0.1);
   },
-  // 铃儿响叮当片段 [midi, 节拍单位]
+  // 八音盒默认旋律片段 [midi, 节拍单位]
   melody: (window.__THEME && window.__THEME.melody) || [
     [76,1],[76,1],[76,2], [76,1],[76,1],[76,2], [76,1],[79,1],[72,1.5],[74,0.5],[76,3],[0,1],
     [77,1],[77,1],[77,1.5],[77,0.5], [77,1],[76,1],[76,1],[76,0.5],[76,0.5], [79,1],[79,1],[77,1],[74,1],[72,3],[0,1]
@@ -12127,7 +12102,7 @@ function collidesFoliage(x, yBottom, yTop, z, rad) {
 }
 
 const staticGeo = makeGeo();
-if (window.__SCENE_KIND === 'xmas_pine' || !window.FestScenes) {
+if (!window.FestScenes) {
 
 // 树干
 appendTransformed(staticGeo, buildCylinderGeo(0, 0, 0, 0.34, 0.24, 1.45, [0.32, 0.20, 0.12], 0, 20, 0), m4Identity());
@@ -12396,7 +12371,7 @@ const stringVBO = createVBO(buildCylinderGeo(0, -1, 0, 0.008, 0.008, 1.0, [0.92,
 
 /* ==================== 圣诞树彩灯点位 ==================== */
 const fairyBulbs = [];
-if (window.__SCENE_KIND !== 'xmas_pine' && window.FestScenes) {
+if (window.FestScenes) {
   window.FestScenes.buildBulbs(window.__SCENE_KIND, window.__SCENE_CFG).forEach(function (b) { fairyBulbs.push(b); });
 } else {
   // 先按等参数密采样整条灯带曲线，再按 3D 弧长等距取灯珠，保证从上到下间距均匀
@@ -12446,7 +12421,7 @@ for (let slot = 0; slot < 16; slot++) {
   const cfgIdx = giftOrder[slot];
   const cfg = GIFTS[cfgIdx];
   let spec;
-  if (window.__SCENE_KIND !== 'xmas_pine' && window.FestScenes) {
+  if (window.FestScenes) {
     spec = window.FestScenes.placeGift(slot, cfgIdx, { kind: window.__SCENE_KIND, size: cfg.size });
   } else if (slot < 9) {
     const hs = hangSpecs[slot];
@@ -12500,7 +12475,7 @@ gifts.forEach((g, i) => {
 
 // 树顶金色立体星星 VBO
 const topperStarVBO = createVBO(buildStar3D(0, 0, 0, 0.46, 0.19, 0.12, [1.0, 0.80, 0.28], 0.5));
-const sceneTopperVBO = (window.__SCENE_KIND !== 'xmas_pine' && window.FestScenes && window.__SCENE_CFG) ? (function () { var g = window.FestScenes.buildTopperGeo(window.__SCENE_CFG, {
+const sceneTopperVBO = (window.FestScenes && window.__SCENE_CFG) ? (function () { var g = window.FestScenes.buildTopperGeo(window.__SCENE_CFG, {
     appendTransformed: appendTransformed, buildBoxGeo: buildBoxGeo, buildSphereGeo: buildSphereGeo,
     buildCylinderGeo: buildCylinderGeo, buildTorusGeo: buildTorusGeo,
     buildStar3D: buildStar3D, buildHeartGeo: buildHeartGeo, pushTri: pushTri,
@@ -13056,7 +13031,7 @@ function renderFrame() {
 
   // 顶部专属旋转饰物（圣诞为原金星，其他节日为主题顶饰，端午为龙首悬浮龙珠）
   let __topX = 0, __topY = 6.96, __topZ = 0;
-  if (window.__SCENE_KIND !== 'xmas_pine' && sceneTopperVBO && window.__SCENE_CFG && window.__SCENE_CFG.topper) {
+  if (sceneTopperVBO && window.__SCENE_CFG && window.__SCENE_CFG.topper) {
     const tp = window.__SCENE_CFG.topper.pos;
     __topX = tp[0]; __topY = tp[1] + Math.sin(now * 1.9) * 0.07; __topZ = tp[2];
     const sc = window.__SCENE_CFG.topper.scale || 1;
@@ -13103,7 +13078,7 @@ function renderFrame() {
 
   // 树顶大光晕
   const starPulse = 0.88 + 0.12 * Math.sin(now * 2.4);
-  if (window.__SCENE_KIND !== 'xmas_pine' && window.__SCENE_CFG && window.__SCENE_CFG.topper) {
+  if (window.__SCENE_CFG && window.__SCENE_CFG.topper) {
     const tg = window.__SCENE_CFG.topper.glow || [1.0, 0.78, 0.30];
     pushSprite(glowBatch, __topX, __topY, __topZ, 1.45 * starPulse, tg[0], tg[1], tg[2], 0.30);
     pushSprite(glowBatch, __topX, __topY, __topZ, 0.68 * starPulse, 1.0, 0.94, 0.70, 0.46);
@@ -13329,11 +13304,11 @@ function renderModalContent(g) {
   if (cfg.type === 'coupon') {
     const stamped = stamps[g.cfgIndex];
     bodyHTML = '<div class="coupon-box">' +
-      '<div class="coupon-label">' + (window.__THEME_COUPON_LABEL || '🎫 CHRISTMAS COUPON · 圣诞限定兑换券') + '</div>' +
+      '<div class="coupon-label">' + (window.__THEME_COUPON_LABEL || '🎫 FESTIVAL COUPON · 限定兑换券') + '</div>' +
       '<div class="coupon-val">' + cfg.couponValue + '</div>' +
       '<div class="coupon-note">' + cfg.couponNote + '</div>' +
       '<div class="coupon-serial"><span>NO.' + new Date().getFullYear() + '-' + String(g.cfgIndex + 1).padStart(3, '0') + '</span><span>' + (stamped ? '兑换日期 ' + stamped : '长期有效 · 永不作废') + '</span></div>' +
-      '<div class="stamp' + (stamped ? ' stamped' : '') + '" id="couponStamp"><span>已兑换</span><small>' + (window.__THEME_STAMP_SUB || '圣诞认证') + '</small></div>' +
+      '<div class="stamp' + (stamped ? ' stamped' : '') + '" id="couponStamp"><span>已兑换</span><small>' + (window.__THEME_STAMP_SUB || '星愿认证') + '</small></div>' +
       '</div>' +
       '<div style="text-align:center;margin-top:14px">' +
       '<button class="action-btn primary" data-act="stamp" id="stampBtn">' + (stamped ? '已盖章收藏 ✓' : '🔴 盖章兑换') + '</button></div>';
@@ -13360,18 +13335,18 @@ function renderModalContent(g) {
   } else if (cfg.type === 'music') {
     bodyHTML = '<div class="interact-panel" id="musicPanel">' +
       '<div class="eq-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>' +
-      '<p>《' + (window.__THEME_SONG_TITLE || 'Jingle Bells · 铃儿响叮当') + '》<br><small style="color:rgba(244,241,234,0.6)">纯代码实时合成的八音盒音色，不用任何音频文件</small></p>' +
-      '<button class="action-btn primary" data-act="jingle" id="jingleBtn">' + (window.__THEME_MUSIC_LABEL ? ("🔔 播放" + window.__THEME_MUSIC_LABEL) : "🔔 播放圣诞旋律") + '</button></div>';
+      '<p>《' + (window.__THEME_SONG_TITLE || '节日旋律 · 八音盒纯享版') + '》<br><small style="color:rgba(244,241,234,0.6)">纯代码实时合成的八音盒音色，不用任何音频文件</small></p>' +
+      '<button class="action-btn primary" data-act="jingle" id="jingleBtn">' + (window.__THEME_MUSIC_LABEL ? ("🔔 播放" + window.__THEME_MUSIC_LABEL) : "🔔 播放节日旋律") + '</button></div>';
   } else if (cfg.type === 'wish') {
     bodyHTML = '<div class="interact-panel" style="text-align:left">' +
-      '<input class="wish-input" id="wishInput" maxlength="80" placeholder="写下一句' + (window.__FEST_KW || '圣诞') + '心愿，比如：心想事成、天天开心…">' +
+      '<input class="wish-input" id="wishInput" maxlength="80" placeholder="写下一句' + (window.__FEST_KW || '星愿') + '心愿，比如：心想事成、天天开心…">' +
       '<div style="text-align:center"><button class="action-btn primary" data-act="addwish">✨ 封存进心愿瓶</button></div>' +
       '<div class="wish-list" id="wishList">' + wishListHTML() + '</div></div>';
   } else if (cfg.type === 'magic') {
     bodyHTML = '<div class="interact-panel">' +
       '<div style="font-size:40px;color:#f6d186;margin-bottom:6px">✨</div>' +
-      '<p>握紧星光魔法棒，对着圣诞树念一句：<br><b style="color:#ffe3a3">' + (window.__THEME_MAGIC_WORD || '“Merry Christmas！”') + '</b><br>整片夜空就会为你绽放烟花。</p>' +
-      (document.body.classList.contains('visitor-mode') && window.__visitorFxOn === false ? '<button class="action-btn" disabled style="opacity:0.55">🎆 烟花由分享人固定关闭</button>' : '<button class="action-btn primary" data-act="fireworks">🎆 去圣诞树上看烟花</button>') + '</div>';
+      '<p>握紧星光魔法棒，对着星空念一句：<br><b style="color:#ffe3a3">' + (window.__THEME_MAGIC_WORD || '“节日快乐！”') + '</b><br>整片夜空就会为你绽放烟花。</p>' +
+      (document.body.classList.contains('visitor-mode') && window.__visitorFxOn === false ? '<button class="action-btn" disabled style="opacity:0.55">🎆 烟花由分享人固定关闭</button>' : '<button class="action-btn primary" data-act="fireworks">🎆 去看夜空烟花</button>') + '</div>';
   } else if (cfg.type === 'trivia') {
     const t = TRIVIA[sessionState.triviaIdx % TRIVIA.length];
     bodyHTML = '<div class="interact-panel" style="text-align:left" id="triviaBox">' +
@@ -13387,7 +13362,7 @@ function renderModalContent(g) {
     const nameVal = sessionState.crownedName || '';
     bodyHTML = '<div class="interact-panel" id="crownPanel">' +
       (sessionState.crownedName
-        ? '<p id="crownText" style="text-align:left;line-height:1.9">👑 兹正式加冕 <b style="color:#ffe7b3">' + escapeHTML(sessionState.crownedName) + '</b> 为本届「' + (window.__THEME_KW || '圣诞') + '快乐大使」！<br>自今日起永久享有：心想事成特权、烦恼一键清空权、奶茶优先续杯权，以及被爱与被温柔以待的权利。</p>'
+        ? '<p id="crownText" style="text-align:left;line-height:1.9">👑 兹正式加冕 <b style="color:#ffe7b3">' + escapeHTML(sessionState.crownedName) + '</b> 为本届「' + (window.__THEME_KW || '星愿') + '快乐大使」！<br>自今日起永久享有：心想事成特权、烦恼一键清空权、奶茶优先续杯权，以及被爱与被温柔以待的权利。</p>'
         : '<p>戴上这顶金色小皇冠，今晚你就是主角。<br>输入你的名字（或昵称），举行加冕仪式：</p>') +
       '<input class="wish-input" id="crownName" maxlength="16" placeholder="输入名字 / 昵称" value="' + escapeHTML(nameVal) + '" style="text-align:center">' +
       '<button class="action-btn primary" data-act="crown">👑 为自己加冕</button></div>';
@@ -13402,7 +13377,7 @@ function renderModalContent(g) {
   document.getElementById('giftCard').classList.toggle('no-top-illus', cfg.type === 'toy');
   document.getElementById('giftCard').innerHTML =
     '<button class="close-x card-close" data-act="close" aria-label="关闭">×</button>' +
-    '<div style="text-align:center"><span class="card-tag">' + cfg.icon + ' ' + cfg.tag + ' · ' + (window.__FEST_KW || '圣诞') + '限定</span></div>' +
+    '<div style="text-align:center"><span class="card-tag">' + cfg.icon + ' ' + cfg.tag + ' · ' + (window.__FEST_KW || '星愿') + '限定</span></div>' +
     '<div class="card-illus">' + giftIllustrationSVG(cfg.type, cfg.model) + '</div>' +
     '<h3 class="card-title">' + cfg.title + '</h3>' +
     '<p class="card-desc">' + cfg.desc + '</p>' +
@@ -13434,7 +13409,7 @@ function startTypewriter(text, instant) {
   const el = document.getElementById('letterPaper');
   if (!el) return;
   if (instant) {
-    el.innerHTML = escapeHTML(text) + '<div class="letter-sign">' + ((window.__FEST_ID === 'christmas') ? '—— 你的圣诞树 & 圣诞老人 🎄' : ('—— 你的' + ((window.__FEST && window.__FEST.name) || '节日') + '星愿树 ' + ((window.__FEST && window.__FEST.icon) || '✨'))) + '</div>';
+    el.innerHTML = escapeHTML(text) + '<div class="letter-sign">' + '—— 你的' + ((window.__FEST && window.__FEST.name) || '节日') + '星愿树 ' + ((window.__FEST && window.__FEST.icon) || '✨') + '</div>';
     return;
   }
   const startMs = performance.now();
@@ -13445,7 +13420,7 @@ function startTypewriter(text, instant) {
     const i = Math.floor(prog * text.length);
     if (prog >= 1) {
       clearInterval(twTimer); twTimer = null;
-      el.innerHTML = escapeHTML(text) + '<div class="letter-sign">' + ((window.__FEST_ID === 'christmas') ? '—— 你的圣诞树 & 圣诞老人 🎄' : ('—— 你的' + ((window.__FEST && window.__FEST.name) || '节日') + '星愿树 ' + ((window.__FEST && window.__FEST.icon) || '✨'))) + '</div>';
+      el.innerHTML = escapeHTML(text) + '<div class="letter-sign">' + '—— 你的' + ((window.__FEST && window.__FEST.name) || '节日') + '星愿树 ' + ((window.__FEST && window.__FEST.icon) || '✨') + '</div>';
     } else {
       el.textContent = text.slice(0, i) + '▌';
     }
@@ -13676,7 +13651,7 @@ setTimeout(() => { document.getElementById('hintBar').style.opacity = '0.45'; },
 
 /* ==================== 🔗 分享系统（主人定制 / 只读访客链接 / 可选密码 / 退出页） ==================== */
 const ORIG_GIFTS = JSON.parse(JSON.stringify(GIFTS));
-const ORIG_META = window.__TREE_ORIG_META || { title: '圣诞星愿树', subtitle: 'Merry Christmas · 拆开树上的惊喜' };
+const ORIG_META = window.__TREE_ORIG_META || { title: '星愿树', subtitle: '打开星光惊喜' };
 const LS_CUSTOM_KEY = 'xmas_tree_owner_custom_v1' + (window.__FEST_LS_SUFFIX || '');
 const treeMeta = { title: ORIG_META.title, subtitle: ORIG_META.subtitle };
 const SHORT_FIELD_MAP = { tag: 'tag', title: 'title', desc: 'desc', letter: 'letter', cv: 'couponValue', cn: 'couponNote', rm: 'rpMain', rs: 'rpSub' };
@@ -13815,7 +13790,7 @@ function applyTreeCustom(meta, overridesFull, disabledMap) {
 
   document.querySelector('.brand h1').textContent = treeMeta.title;
   document.querySelector('.brand p').textContent = treeMeta.subtitle;
-  document.title = treeMeta.title + ' · ' + (window.__THEME_DOC_SUFFIX || 'Merry Christmas');
+  document.title = treeMeta.title + ' · ' + (window.__THEME_DOC_SUFFIX || '星愿树');
   applyDisabledVisuals();
 }
 
@@ -13843,7 +13818,7 @@ function compactCustomFromState() {
 function buildShareUrl(usePwd, rawPwd, baseUrl, shareOpts) {
   const { m, g, d } = compactCustomFromState();
   const payload = { v: 1, d };
-  if (window.__FEST_ID && window.__FEST_ID !== 'christmas') payload.f = window.__FEST_ID;
+  if (window.__FEST_ID) payload.f = window.__FEST_ID;
   try { var __wiExp = (window.FestData && window.__FEST) ? window.FestData.windowInfo(window.__FEST, new Date()) : null; if (__wiExp && __wiExp.endMs) payload.exp = __wiExp.endMs; } catch (e) {}
   if (Object.keys(m).length) payload.m = m;
   if (Object.keys(g).length) payload.g = g;
@@ -13940,7 +13915,7 @@ function enterVisitorUnlocked() {
   document.getElementById('visitorBar').classList.add('show');
   tryAutoStartMusic();
   if (!Sound.musicOn && window.__musicWanted) {
-    showToast('轻点屏幕任意处即可开启圣诞音乐 ♪');
+    showToast('轻点屏幕任意处即可开启节日音乐 ♪');
   }
 }
 
@@ -13950,6 +13925,7 @@ function showPasswordGate() {
   document.getElementById('exitOverlay').classList.remove('show');
   document.getElementById('visitorBar').classList.remove('show');
   document.getElementById('gateTreeTitle').textContent = treeMeta.title;
+  var __glb = document.getElementById('gateLockBadge'); if (__glb) __glb.textContent = ((window.__FEST && window.__FEST.icon) || '✨') + ' ' + ((window.__FEST && window.__FEST.name) || '星愿') + '密语保护';
   document.getElementById('gatePwdInput').value = '';
   document.getElementById('gateErr').style.display = 'none';
   document.getElementById('gateOverlay').classList.add('show');
@@ -14010,18 +13986,8 @@ function initShareOrOwnerMode() {
       document.body.classList.add('visitor-mode');
 
       // 应用链接中携带的定制文案与废除设置（不读访客本地 ownerCustom，保证每个链接打开内容一致）
-      const hasD = !!(payload.d && typeof payload.d === 'object');
       const mFull = payload.m ? { title: payload.m.t, subtitle: payload.m.s } : null;
-      let visitorG = payload.g || null;
-      if (!hasD) {
-        // 兼容旧分享链接：按新「氧气之树」默认只保留红包，并同步红包新介绍
-        visitorG = JSON.parse(JSON.stringify(payload.g || {}));
-        if (!visitorG['8']) visitorG['8'] = {};
-        visitorG['8'].desc = ORIG_GIFTS[8].desc;
-        visitorG['8'].rm = ORIG_GIFTS[8].rpMain;
-        visitorG['8'].rs = ORIG_GIFTS[8].rpSub;
-      }
-      applyTreeCustom(mFull, visitorG, hasD ? payload.d : DEFAULT_O2_DISABLED);
+      applyTreeCustom(mFull, payload.g || null, payload.d || {});
 
       document.getElementById('drawerSub').textContent = '访客模式下只能观赏和拆礼物哦。点击任意礼物镜头会转过去，点「拆开」直接拆礼物～';
 
@@ -14035,7 +14001,7 @@ function initShareOrOwnerMode() {
       // 链接被截断或不完整：退回干净的默认地址并提示
       try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (e) {}
       applyTreeCustom(ownerCustom.meta, ownerCustom.overrides, ownerCustom.disabled);
-      setTimeout(() => showToast('分享链接似乎不完整，已为你打开默认圣诞树'), 600);
+      setTimeout(() => showToast('分享链接似乎不完整，已为你打开星愿礼'), 600);
       return;
     }
   }
@@ -14050,7 +14016,7 @@ window.addEventListener('hashchange', () => { window.location.reload(); });
 
 /* ---- 主人：定制弹窗 ---- */
 function openCustomizeModalRaw() {
-  if (shareState.active) { showToast('访客模式下不能修改圣诞树内容哦'); return; }
+  if (shareState.active) { showToast('访客模式下不能修改星愿礼内容哦'); return; }
   closeModal(); setDrawer(false);
   renderCustomizeForm();
   document.getElementById('customModal').classList.add('show');
@@ -14065,7 +14031,7 @@ function closeCustomizeModal() {
 function renderCustomizeForm() {
   let enabledCount = 0;
   GIFTS.forEach((_, i) => { if (!(ownerCustom.disabled && ownerCustom.disabled[i])) enabledCount++; });
-  let html = '<div class="cust-section-title">🌟 圣诞树名字与落款</div>' +
+  let html = '<div class="cust-section-title">🌟 星愿礼名字与落款</div>' +
     '<div class="cust-gift-item">' +
     '<span class="cust-label">树的名字（显示在左上角标题）</span>' +
     '<input class="wish-input" id="custTreeTitle" maxlength="24" value="' + escapeHTML(treeMeta.title) + '">' +
@@ -14073,7 +14039,6 @@ function renderCustomizeForm() {
     '<input class="wish-input" id="custTreeSub" maxlength="40" value="' + escapeHTML(treeMeta.subtitle) + '">' +
     '</div><div class="cust-section-title">🎁 礼物设置（勾选「废除」即从树上和清单移除，当前启用 <span id="custEnabledCount">' + enabledCount + '</span> / 16 份）</div>' +
     '<div class="cust-quick-row">' +
-    '<button type="button" class="cust-quick-btn" id="custDefaultO2">🌲 氧气之树默认（去要钱券）</button>' +
     '<button type="button" class="cust-quick-btn" id="custOnlyRedpacket">🧧 只留赛博红包</button>' +
     '<button type="button" class="cust-quick-btn" id="custEnableAll">✨ 全部启用</button>' +
     '<span style="font-size:11.5px;color:var(--muted);align-self:center">选好后点下方「保存定制」生效</span>' +
@@ -14118,14 +14083,7 @@ document.getElementById('customFormWrap').addEventListener('change', e => {
 });
 document.getElementById('customFormWrap').addEventListener('click', e => {
   if (!e.target) return;
-  if (e.target.id === 'custDefaultO2') {
-    document.querySelectorAll('#customFormWrap [data-disable-idx]').forEach(chk => {
-      const idx = parseInt(chk.getAttribute('data-disable-idx'), 10);
-      chk.checked = !!DEFAULT_O2_DISABLED[idx];
-    });
-    refreshCustDisableUI();
-    showToast('已勾选氧气之树默认（废除 3 张要钱券），点「保存定制」生效');
-  } else if (e.target.id === 'custOnlyRedpacket') {
+  if (e.target.id === 'custOnlyRedpacket') {
     document.querySelectorAll('#customFormWrap [data-disable-idx]').forEach(chk => {
       const idx = parseInt(chk.getAttribute('data-disable-idx'), 10);
       chk.checked = GIFTS[idx].type !== 'redpacket';
@@ -14273,7 +14231,7 @@ document.getElementById('btnCopyLink').addEventListener('click', () => {
 document.getElementById('btnCopyInvite').addEventListener('click', () => {
   if (!lastGeneratedShare) return;
   const lines = [
-    '🎄 送你一棵「' + treeMeta.title + '」，点击链接拆开我挂在树上的礼物：',
+    '✨ 送你一份「' + treeMeta.title + '」的节日星愿，点击链接拆开我挂在树上的礼物：',
     lastGeneratedShare.url
   ];
   if (lastGeneratedShare.hasPwd) lines.push('🔑 打开密码：' + lastGeneratedShare.pwd);
