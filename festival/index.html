@@ -1012,7 +1012,7 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
 .mmo-hud-leave { z-index: 7700 !important; }
 
 
-/* ===== Merryyy 极简门厅（只保留 Merryyy / 进入 / 改名字 / 多人在线联机） ===== */
+/* ===== MerryGuan 极简门厅（只保留 MerryGuan / 进入 / 改名字 / 多人在线联机） ===== */
 #landingView .landing-center {
   flex-direction: column;
   align-items: center;
@@ -1262,6 +1262,39 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
 #treeExtraBar { flex-wrap: nowrap !important; gap: 8px !important; }
 #treeExtraBar button { white-space: nowrap; flex-shrink: 0; }
 #treeExtraBar #txNick { max-width: 120px !important; overflow: hidden; text-overflow: ellipsis; }
+
+
+/* ===== 后台日志：按人收纳折叠卡片 ===== */
+.log-person-list { display: flex; flex-direction: column; gap: 8px; }
+.log-person-group {
+  border: 1px solid rgba(255, 214, 128, 0.16);
+  background: rgba(255, 255, 255, 0.035);
+  border-radius: 12px; overflow: hidden;
+}
+.log-person-group.open { border-color: rgba(255, 214, 128, 0.38); background: rgba(255, 255, 255, 0.05); }
+.log-person-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 11px 11px; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+}
+.log-person-head:active { background: rgba(255, 255, 255, 0.04); }
+.lp-left { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; }
+.lp-arrow { font-size: 12px; color: #ffd97d; flex-shrink: 0; width: 12px; }
+.lp-name { font-size: 13px; color: #ffe9b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 118px; }
+.lp-count { font-size: 11px; color: rgba(255, 255, 255, 0.62); background: rgba(255, 255, 255, 0.07); padding: 2px 7px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
+.lp-right { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+.lp-time { font-size: 10.5px; color: rgba(255, 255, 255, 0.48); white-space: nowrap; }
+.lp-rename {
+  border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.06); color: rgba(255, 255, 255, 0.82);
+  border-radius: 8px; font-size: 10.5px; padding: 3px 7px; cursor: pointer; line-height: 1.4;
+}
+.log-person-body { padding: 2px 10px 8px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.log-person-body .log-row { grid-template-columns: 76px 1fr; font-size: 12px; padding: 9px 2px; }
+.log-person-body .log-row:last-child { border-bottom: none; }
+@media (max-width: 380px) {
+  .lp-name { max-width: 88px; font-size: 12.5px; }
+  .lp-time { display: none; }
+  .log-person-body .log-row { grid-template-columns: 66px 1fr; font-size: 11.5px; }
+}
 
 /* 补丁附加覆盖 */
 #inviteModal, #adminGateModal, #uiPromptModal { z-index: 9800 !important; }
@@ -6502,7 +6535,7 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
       '<button id="landingAdminBtn" class="land-corner-gear" title="管理后台" aria-label="管理后台">⚙</button>' +
       '<div class="landing-center">' +
         '<div class="land-float-ring" id="landFloatRing" aria-hidden="true" style="display:none"></div>' +
-        '<div class="land-merry-name" id="landMerryName">Merryyy</div>' +
+        '<div class="land-merry-name" id="landMerryName">MerryGuan</div>' +
         '<button id="landingEnterBtn" class="landing-enter-btn" title="进入全年节日星愿树">' +
           '<span class="le-outer-ring"></span><span class="le-shine"></span>' +
           '<span class="le-text">进 入</span>' +
@@ -6728,7 +6761,7 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
     $('homeView').style.display = 'none';
     $('standaloneView').style.display = 'none';
     $('landingView').style.display = 'block';
-    document.title = '全年节日星愿树';
+    document.title = 'MerryGuan · 全年节日星愿树';
     window.scrollTo(0, 0);
 
     // 背景氛围色跟随当前主打节日
@@ -7068,7 +7101,7 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
       '</div>' +
       '<div style="text-align:center;margin:24px 0 16px;color:rgba(255,255,255,0.42);font-size:11.5px">' +
         '<button class="h-nav-btn" id="footerAdminBtn" style="display:none">🛠 管理后台入口</button>' +
-        '✨ Merryyy · 全年节日星愿树 · 历史链接永久兼容' +
+        '✨ MerryGuan · 全年节日星愿树 · 历史链接永久兼容' +
       '</div>';
 
     $('homeContent').innerHTML = content;
@@ -7078,7 +7111,7 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
       fdEl.open = !!homeOpenFolds[fid];
       fdEl.addEventListener('toggle', function () { homeOpenFolds[fid] = fdEl.open; });
     });
-    document.title = '全年节日星愿树 · ' + feat.name + '季';
+    document.title = 'MerryGuan · ' + feat.name + '星愿季';
 
     // 绑定首页事件
     $('heroCustomShare').addEventListener('click', function () {
@@ -7363,42 +7396,35 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
   }
 
   function renderLogsTab(body) {
-    var distinct = {}, actions = {};
+    var actions = {};
     getAdminAllLogs().forEach(function (l) {
-      if (l.uid) { if (!distinct[l.uid]) distinct[l.uid] = { count: 0, name: l.name }; distinct[l.uid].count++; distinct[l.uid].name = l.name; }
-      var group = l.action ? l.action.slice(0, 4) : '其他';
-      actions[l.action] = (actions[l.action] || 0) + 1;
+      if (l.action) actions[l.action] = (actions[l.action] || 0) + 1;
     });
-    var peopleKeys = Object.keys(distinct).sort(function (a, b) { return distinct[b].count - distinct[a].count; });
     var actionOpts = Object.keys(actions).sort().map(function (a) {
       return '<option value="' + esc(a) + '"' + (logFilterAction === a ? ' selected' : '') + '>' + esc(a) + ' (' + actions[a] + ')</option>';
     }).join('');
-    var peopleHTML = peopleKeys.slice(0, 40).map(function (uid) {
-      var d = distinct[uid], name = ((AD.aliases && AD.aliases[uid]) ? AD.aliases[uid] : (d && d.name)) || '访客';
-      return '<span class="people-chip"><span>' + esc(name) + '</span><small style="color:rgba(255,255,255,0.55)">' + d.count + '次</small><button data-who-log="' + uid + '" title="只看此人">查看</button><button data-who-alias="' + uid + '" title="设置你认识的备注名（如：老王）">改名</button></span>';
-    }).join('');
 
-    var filtered = filterLogs();
-    var shown = filtered.slice(-400).reverse();
     body.innerHTML =
-      '<div class="admin-box" style="padding:12px">' +
+      '<div class="admin-box" style="padding:12px;margin-bottom:10px">' +
         '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:9px;font-size:11.5px;color:#9ad0ff"><span>' + esc(global.FestTelemetry ? global.FestTelemetry.statusText() : '自动回传加载中') + '</span><button class="mini-op" data-admin-act="tlm-sync-now" style="font-size:11px;padding:4px 10px">🔄 立即同步</button></div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">' +
-          '<input class="wish-input" id="logQInput" placeholder="搜索详情、昵称、关键词…" value="' + esc(logFilterQ) + '" style="flex:1;min-width:150px;margin-bottom:0;padding:8px 11px;font-size:12.5px">' +
-          '<select class="wish-input" id="logActionSel" style="width:auto;min-width:130px;margin-bottom:0;padding:8px;font-size:12.5px"><option value="">全部操作类型</option>' + actionOpts + '</select>' +
+          '<input class="wish-input" id="logQInput" placeholder="搜索详情、昵称、关键词…" value="' + esc(logFilterQ) + '" style="flex:1;min-width:140px;margin-bottom:0;padding:8px 11px;font-size:12.5px">' +
+          '<select class="wish-input" id="logActionSel" style="width:auto;min-width:120px;margin-bottom:0;padding:8px;font-size:12.5px"><option value="">全部操作类型</option>' + actionOpts + '</select>' +
         '</div>' +
-        '<div style="font-size:12px;color:rgba(255,255,255,0.65);margin-bottom:4px">按人查看 / 给 TA 起备注名（如「朋友小李」，仅你自己可见）：</div>' +
-        '<div style="max-height:130px;overflow-y:auto">' + (peopleHTML || '<span style="font-size:12px;color:rgba(255,255,255,0.45)">暂无访客记录，去拆几个礼物或玩个活动再来刷新吧～</span>') + '</div>' +
-        (logFilterUid ? '<div style="margin-top:8px;font-size:12px;color:#ffe3a3">正在只看：' + esc(AD.displayNameOf(logFilterUid)) + ' <button class="mini-op" data-admin-act="clear-person-filter" style="margin-left:6px">取消筛选</button></div>' : '') +
-        '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">' +
+        (logFilterUid ? '<div style="margin-bottom:8px;font-size:12px;color:#ffe3a3">正在只看：<button class="mini-op" data-admin-act="clear-person-filter" style="margin-left:6px">取消筛选</button></div>' : '') +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
           '<button class="mini-op gold" data-admin-act="refresh-logs">🔄 刷新</button>' +
-          '<button class="mini-op" data-admin-act="export-csv">📊 导出筛选结果 CSV</button>' +
-          '<button class="mini-op" data-admin-act="export-json">⬇️ 导出完整 JSON</button>' +
-          '<button class="mini-op danger" data-admin-act="clear-logs">🗑 清空全部日志</button>' +
+          '<button class="mini-op" data-admin-act="expand-all-logs">展开全部</button>' +
+          '<button class="mini-op" data-admin-act="collapse-all-logs">全部收起</button>' +
+          '<button class="mini-op" data-admin-act="export-csv">📊 导出 CSV</button>' +
+          '<button class="mini-op" data-admin-act="export-json">⬇️ 完整 JSON</button>' +
+          '<button class="mini-op danger" data-admin-act="clear-logs">🗑 清空日志</button>' +
         '</div>' +
       '</div>' +
-      '<div style="font-size:12.5px;color:rgba(255,255,255,0.72);margin-bottom:6px">共匹配 <b style="color:#ffe3a3">' + filtered.length + '</b> 条操作记录（最新在上，最多展示最近 400 条）：</div>' +
-      '<div id="adminLogRows" class="admin-box" style="padding:4px 12px">' + logRowsHtml(shown) + '</div>';
+      '<div style="font-size:12px;color:rgba(255,255,255,0.72);margin:2px 2px 8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span id="adminLogSummaryCount"></span><span style="color:rgba(255,255,255,0.55)">点名字展开看 TA 的全部记录</span></div>' +
+      '<div id="adminLogGroups">' + groupedLogsHtml() + '</div>';
+
+    updateLogRowsOnly();
 
     $('logQInput').addEventListener('input', function (e) {
       logFilterQ = e.target.value;
@@ -7445,9 +7471,53 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
       '</div>';
     }).join('');
   }
+  var openLogPersons = {};
+  var adminLastGroupUids = [];
+
+  function groupedLogsHtml() {
+    var filtered = filterLogs();
+    var groups = {}, order = [];
+    filtered.forEach(function (l) {
+      var u = l.uid || 'anon_unknown';
+      if (!groups[u]) { groups[u] = { uid: u, name: l.name || '访客', items: [], lastT: 0, lastAction: '' }; order.push(u); }
+      var g = groups[u];
+      g.items.push(l);
+      if ((l.t || 0) >= g.lastT) { g.lastT = l.t || 0; g.name = l.name || g.name; g.lastAction = l.action || ''; }
+    });
+    order.sort(function (a, b) { return groups[b].lastT - groups[a].lastT; });
+    adminLastGroupUids = order.slice();
+
+    if (!order.length) return '<div class="admin-box" style="padding:22px 12px;text-align:center;color:rgba(255,255,255,0.5);font-size:12.5px">暂无匹配的操作记录</div>';
+
+    var searching = !!(logFilterQ || logFilterAction || logFilterUid);
+    var html = '<div class="log-person-list">';
+    order.forEach(function (u) {
+      var g = groups[u];
+      var dispName = ((AD.aliases && AD.aliases[u]) ? AD.aliases[u] : g.name) || '访客';
+      var isOpen = searching ? true : !!openLogPersons[u];
+      var su = esc(u);
+      html += '<div class="log-person-group' + (isOpen ? ' open' : '') + '" data-person-group="' + su + '">' +
+        '<div class="log-person-head" role="button" tabindex="0" data-toggle-person="' + su + '" title="' + (isOpen ? '点击收起' : '点击展开看全部记录') + '">' +
+          '<div class="lp-left"><span class="lp-arrow">' + (isOpen ? '▾' : '▸') + '</span><b class="lp-name">' + esc(dispName) + '</b><span class="lp-count">' + g.items.length + ' 条</span></div>' +
+          '<div class="lp-right"><span class="lp-time">' + (g.lastT ? fmtTime(g.lastT).slice(6) : '') + '</span><button type="button" class="lp-rename" data-who-alias="' + su + '" title="给 TA 设置备注名">改名</button></div>' +
+        '</div>' +
+        '<div class="log-person-body"' + (isOpen ? '' : ' style="display:none"') + '>' +
+          logRowsHtml(g.items.slice().reverse()) +
+        '</div>' +
+      '</div>';
+    });
+    return html + '</div>';
+  }
+
   function updateLogRowsOnly() {
-    var el = $('adminLogRows');
-    if (el) el.innerHTML = logRowsHtml(filterLogs().slice(-400).reverse());
+    var el = $('adminLogGroups');
+    if (el) el.innerHTML = groupedLogsHtml();
+    var cntEl = $('adminLogSummaryCount');
+    if (cntEl) {
+      var fl = filterLogs(), us = {};
+      fl.forEach(function (l) { if (l.uid) us[l.uid] = 1; });
+      cntEl.innerHTML = '<b style="color:#ffe3a3">' + Object.keys(us).length + '</b> 位访客 · <b style="color:#ffe3a3">' + fl.length + '</b> 条记录';
+    }
   }
 
   function findCodeById(cid) {
@@ -7456,6 +7526,13 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
   }
 
   function onAdminBodyClick(e) {
+    var toggleEl = e.target && e.target.closest ? e.target.closest('[data-toggle-person]') : null;
+    if (toggleEl && !(e.target.closest && e.target.closest('[data-who-alias]'))) {
+      var tu = toggleEl.getAttribute('data-toggle-person');
+      openLogPersons[tu] = !openLogPersons[tu];
+      updateLogRowsOnly();
+      return;
+    }
     var t = e.target.closest ? e.target.closest('button, span.code-val') : e.target;
     if (!t) return;
 
@@ -7581,6 +7658,12 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
     } else if (act === 'refresh-logs') {
       renderAdmin();
       toast('已刷新最新操作记录');
+    } else if (act === 'expand-all-logs') {
+      adminLastGroupUids.forEach(function (u) { openLogPersons[u] = true; });
+      updateLogRowsOnly();
+    } else if (act === 'collapse-all-logs') {
+      openLogPersons = {};
+      updateLogRowsOnly();
     } else if (act === 'clear-person-filter') {
       logFilterUid = ''; renderAdmin();
     } else if (act === 'export-csv') {
