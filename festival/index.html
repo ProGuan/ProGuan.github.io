@@ -8785,9 +8785,14 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
     fillFestSelects();
     $('mmoNickInput').value = myNick;
     $('mmoCurNickLabel').textContent = myNick;
-    if (global.__FEST_ID && global.FestData && global.FestData.byId(global.__FEST_ID)) {
-      $('mmoRoomFestSel').value = global.__FEST_ID;
+    var defF = '';
+    if (global.__BOOT_TREE_ENGINE && global.__FEST_ID && global.FestData && global.FestData.byId(global.__FEST_ID)) defF = global.__FEST_ID;
+    else {
+      try { if (global.FestData && global.FestData.featured) defF = global.FestData.featured(new Date()).id; } catch (eF) {}
     }
+    if (!defF || !global.FestData || !global.FestData.byId(defF)) defF = 'newyear';
+    $('mmoRoomFestSel').value = defF;
+    if ($('mmoJoinFestSel')) $('mmoJoinFestSel').value = defF;
     if (st.inRoom) {
       // 已在房间则直接打开房间面板
       openRoomPanel();
