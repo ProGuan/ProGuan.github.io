@@ -1424,6 +1424,39 @@ body.tree-overlay-open .mmo-banner,
 body.tree-overlay-open #mmoMiniFeed,
 body.tree-overlay-open .mmo-rp-float { display: none !important; }
 
+
+/* ===== 首页与独立页在锁屏 body 下独立滚动（修复微信/豆包 WebView 首页滑不动） ===== */
+#homeView {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+  z-index: 10;
+  box-sizing: border-box;
+}
+#homeView .home-nav { position: sticky !important; top: 0 !important; z-index: 20 !important; }
+#standaloneView {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+  z-index: 10;
+  box-sizing: border-box;
+}
+
 /* 补丁附加覆盖 */
 #inviteModal, #adminGateModal, #uiPromptModal { z-index: 9800 !important; }
 #myReportModal { z-index: 9700 !important; }
@@ -6823,7 +6856,7 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
     $('navMMOBtn').addEventListener('click', function () { if (global.FestMMO && global.FestMMO.openLobby) global.FestMMO.openLobby(); });
     $('navReportBtn').addEventListener('click', openMyReport);
     $('navAdminBtn').addEventListener('click', openAdminGate);
-    $('homeLogo').addEventListener('click', function () { $('homeContent').scrollIntoView({ behavior: 'smooth' }); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    $('homeLogo').addEventListener('click', function () { var hv = $('homeView'); if (hv) hv.scrollTo({ top: 0, behavior: 'smooth' }); else window.scrollTo({ top: 0, behavior: 'smooth' }); });
 
     $('adminBody').addEventListener('click', onAdminBodyClick);
     $('adminBody').addEventListener('input', onAdminBodyInput);
@@ -7075,6 +7108,7 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
     $('treeView').style.display = 'none';
     $('landingView').style.display = 'none';
     $('homeView').style.display = 'block';
+    var hvTopReset = $('homeView'); if (hvTopReset) hvTopReset.scrollTop = 0;
     $('standaloneView').style.display = 'none';
     $('navNickName').textContent = AD.visitor.name;
     if ($('navNickBtn')) $('navNickBtn').title = AD.visitor.tempTest ? '当前为临时测试账号（不记录历史数据），点击改名转正' : '设置你的昵称';
@@ -7315,10 +7349,13 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
   }
 
   function renderHomeKeepScroll() {
-    var y = window.scrollY;
+    var hvBefore = $('homeView');
+    var y = hvBefore ? hvBefore.scrollTop : window.scrollY;
     var wasSearch = document.activeElement && document.activeElement.id === 'homeSearchInput';
     var pos = wasSearch ? document.activeElement.selectionStart : 0;
     renderHome();
+    var hvAfter = $('homeView');
+    if (hvAfter) hvAfter.scrollTop = y;
     window.scrollTo(0, y);
     if (wasSearch) {
       var si = $('homeSearchInput');
