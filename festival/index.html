@@ -1175,6 +1175,74 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
 .home-fold .hero-side-folds { display: grid; gap: 10px; margin-top: 12px; }
 .home-fold .hero-side-folds .side-card { margin: 0; }
 
+
+/* ===== 重叠专项修复（覆盖原生与内联样式） ===== */
+/* 1. Toast 贴屏幕最底部、高不透明、缩小停留、绝不压中部按钮 */
+#toast {
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+  left: 50% !important; right: auto !important; top: auto !important;
+  transform: translateX(-50%) translateY(10px) !important;
+  max-width: calc(100vw - 28px) !important; width: max-content !important;
+  padding: 8px 14px !important; font-size: 12px !important; line-height: 1.4 !important;
+  border-radius: 999px !important; background: rgba(16, 20, 38, 0.97) !important;
+  border: 1px solid rgba(255, 214, 128, 0.5) !important; color: #ffe7b3 !important;
+  text-align: center; z-index: 30000 !important; pointer-events: none !important;
+}
+#toast.show { transform: translateX(-50%) translateY(0) !important; }
+
+/* 2. 首页吸顶栏不透明实色，滚动时下方按钮绝不透出重叠 */
+#homeView .home-nav {
+  background: #111024 !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+  z-index: 900 !important; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+}
+@media (max-width: 600px) {
+  #homeView .home-nav { flex-direction: column; align-items: stretch; gap: 8px; padding: 10px 12px !important; }
+  #homeView .home-logo { font-size: 13.5px !important; line-height: 1.2; }
+  #homeView .home-nav-btns { display: flex; flex-wrap: nowrap !important; width: 100%; gap: 5px; justify-content: space-between; align-items: center; }
+  #homeView .home-nav-btns .h-nav-btn { padding: 5px 7px; font-size: 11px; gap: 2px; white-space: nowrap; min-width: 0; flex-shrink: 0; }
+  #homeView #navNickBtn { flex: 0 1 auto; overflow: hidden; min-width: 50px; max-width: 120px; }
+  #homeView #navNickName { display: inline-block; max-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+}
+@media (max-width: 380px) {
+  #homeView .home-nav-btns { gap: 4px; }
+  #homeView .home-nav-btns .h-nav-btn { padding: 5px 6px; font-size: 10.5px; }
+  #homeView #navNickBtn { max-width: 66px; min-width: 46px; }
+  #homeView #navNickName { max-width: 38px; }
+}
+
+/* 3. 抽屉标题单行省略，右侧只留箭头，绝不挤压换行 */
+.home-fold > summary { gap: 8px !important; }
+.home-fold > summary > span:first-child { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home-fold > summary > span:last-child { flex: 0 0 auto; display: inline-flex; align-items: center; }
+@media (max-width: 600px) {
+  .home-fold .hf-meta { display: none !important; }
+}
+
+/* 4. 管理后台手机端：头部标题省略、4 个标签 4 等分网格全部可见 */
+.admin-sheet .fest-sheet-head { padding: 11px 12px !important; gap: 8px !important; }
+.admin-sheet .fest-sheet-title { font-size: 15px !important; flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.admin-sheet .fest-back-btn { flex: 0 0 auto; white-space: nowrap; font-size: 12px !important; padding: 6px 10px !important; }
+.admin-tabs {
+  display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 5px !important; padding: 8px 10px 0 !important; overflow: visible !important;
+}
+.admin-tab {
+  min-width: 0; padding: 8px 2px !important; font-size: 11px !important;
+  text-align: center; border-radius: 8px 8px 0 0 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+@media (min-width: 640px) {
+  .admin-tab { font-size: 12.5px !important; padding: 9px 6px !important; }
+  .admin-tabs { gap: 8px !important; padding: 10px 14px 0 !important; }
+}
+@media (max-width: 560px) {
+  .nc-grid { grid-template-columns: 1fr !important; }
+}
+
+@media (max-width: 520px) {
+  .admin-tabs { gap: 4px !important; padding: 8px 8px 0 !important; }
+  .admin-tab { font-size: 10.5px !important; padding: 8px 0 !important; letter-spacing: -0.1px; }
+}
+
 /* 补丁附加覆盖 */
 #inviteModal, #adminGateModal, #uiPromptModal { z-index: 9800 !important; }
 #myReportModal { z-index: 9700 !important; }
@@ -6337,7 +6405,7 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(global.__liteToastTimer);
-      global.__liteToastTimer = setTimeout(function () { el.classList.remove('show'); }, 2800);
+      global.__liteToastTimer = setTimeout(function () { el.classList.remove('show'); }, 1600);
     }
   }
   global.showToastLite = toast;
@@ -6488,13 +6556,13 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
     ad.innerHTML = '<div class="fest-sheet admin-sheet">' +
       '<div class="fest-sheet-head">' +
         '<button class="fest-back-btn" id="adminCloseBtn">← 返回</button>' +
-        '<div class="fest-sheet-title">🛠 节日星愿树 · 管理后台</div>' +
+        '<div class="fest-sheet-title">🛠 管理后台</div>' +
         '<button class="fest-back-btn" id="adminLockBtn" title="退出后台登录">🔒 锁定</button>' +
       '</div>' +
       '<div class="admin-tabs">' +
         '<button class="admin-tab active" data-tab="dash">📊 总览与开关</button>' +
         '<button class="admin-tab" data-tab="codes">🎫 邀请码管理</button>' +
-        '<button class="admin-tab" data-tab="logs">👥 每个人的操作</button>' +
+        '<button class="admin-tab" data-tab="logs">👥 操作记录</button>' +
         '<button class="admin-tab" data-tab="settings">⚙️ 高级与工具</button>' +
       '</div>' +
       '<div class="fest-sheet-body" id="adminBody"></div>' +
@@ -6774,7 +6842,7 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
     try { localStorage.setItem('fest_mmo_nick_v1', AD.visitor.name); } catch (eM) {}
     var lcn = $('landCurNick'); if (lcn) lcn.textContent = '当前昵称：' + AD.visitor.name + '（临时测试·不记录历史）';
     finishForceNickModal();
-    toast('已进入临时测试模式：不记录任何操作历史（改名可转正）');
+    toast('已进入临时模式（不记录历史）');
   }
 
   function goBackToLandingGate() {
@@ -6973,10 +7041,10 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
         '</div>' +
       '</div>' +
       '<div class="home-folds">' +
-        foldWrap('foldHeroActs', '🎪 当前节日专属活动直达', pillSource.length + ' 个玩法', heroActsFoldBody) +
-        foldWrap('foldFestivals', '🎊 全年 29 个节日与专属活动', '共 29 个 · 筛选 / 搜索', '<div class="filter-bar" style="margin-top:12px"><div class="filter-chips">' + chipsHTML + '</div><input class="search-input" id="homeSearchInput" placeholder="搜索节日，如：中秋、七夕…" value="' + esc(homeSearch) + '"><button class="chip-filter' + (homeSort === 'next' ? ' active' : '') + '" id="homeSortBtn">排序：' + (homeSort === 'next' ? '按最近发生' : homeSort === 'month' ? '按月日期' : '按传统顺序') + '</button></div><div class="fest-grid">' + cardsHTML + '</div>') +
+        foldWrap('foldHeroActs', '🎪 当前节日专属活动', pillSource.length + ' 个玩法', heroActsFoldBody) +
+        foldWrap('foldFestivals', '🎊 全年 29 个节日与活动', '共 29 个 · 筛选 / 搜索', '<div class="filter-bar" style="margin-top:12px"><div class="filter-chips">' + chipsHTML + '</div><input class="search-input" id="homeSearchInput" placeholder="搜索节日，如：中秋、七夕…" value="' + esc(homeSearch) + '"><button class="chip-filter' + (homeSort === 'next' ? ' active' : '') + '" id="homeSortBtn">排序：' + (homeSort === 'next' ? '按最近发生' : homeSort === 'month' ? '按月日期' : '按传统顺序') + '</button></div><div class="fest-grid">' + cardsHTML + '</div>') +
         foldWrap('foldSchedule', '📜 全年节日日期速查表', y1 + '–' + y2 + ' 年 · 点行直达', '<div class="sched-table-wrap" style="margin-top:12px"><table class="sched-table"><thead><tr><th>节日</th><th>固定规律</th><th>' + y1 + ' 年</th><th>' + y2 + ' 年</th><th>农历 / 备注</th></tr></thead><tbody>' + tableRows + '</tbody></table></div>') +
-        foldWrap('foldGuide', '📖 邀请码与开放规则说明', '有效期与验证机制', guideBoxesHTML) +
+        foldWrap('foldGuide', '📖 邀请码与开放规则', '有效期与验证机制', guideBoxesHTML) +
       '</div>' +
       '<div style="text-align:center;margin:24px 0 16px;color:rgba(255,255,255,0.42);font-size:11.5px">' +
         '<button class="h-nav-btn" id="footerAdminBtn" style="display:none">🛠 管理后台入口</button>' +
@@ -7211,7 +7279,7 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
       body.innerHTML =
         '<div class="admin-box">' +
           '<h4>➕ 新建邀请码</h4>' +
-          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+          '<div class="nc-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
             '<input class="wish-input" id="ncCode" placeholder="自定义邀请码（留空则随机）" style="margin-bottom:0">' +
             '<input class="wish-input" id="ncNote" placeholder="备注（给谁用/什么活动）" style="margin-bottom:0">' +
             '<input class="wish-input" id="ncMax" type="number" min="0" placeholder="次数上限（0=不限次数）" value="5" style="margin-bottom:0">' +
