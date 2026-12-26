@@ -1296,6 +1296,108 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
   .log-person-body .log-row { grid-template-columns: 66px 1fr; font-size: 11.5px; }
 }
 
+
+/* ===== 拼手气红包：发红包表单 / 開红包 / 公示 / 去真发 ===== */
+.mmo-rp-float { position: fixed; top: 206px; left: 50%; transform: translateX(-50%); z-index: 7650; pointer-events: none; width: max-content; max-width: 92vw; }
+.mmo-rp-float-pill {
+  pointer-events: auto; cursor: pointer; font-family: inherit; max-width: 90vw;
+  border: 1.5px solid rgba(255, 214, 110, 0.85); border-radius: 999px;
+  background: linear-gradient(120deg, rgba(196, 28, 30, 0.96), rgba(232, 86, 26, 0.96));
+  color: #fff6dc; font-size: 12.5px; font-weight: 600; padding: 8px 14px;
+  box-shadow: 0 8px 22px rgba(160, 20, 20, 0.45); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  animation: rpPillPulse 1.8s ease-in-out infinite;
+}
+.mmo-rp-float-pill b { color: #ffe38a; margin: 0 2px; }
+@keyframes rpPillPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.035); } }
+
+#mmoRpSendModal { z-index: 9640 !important; }
+#mmoRpOpenModal { z-index: 9650 !important; }
+.rp-card { max-width: 410px; width: 100%; max-height: 90vh; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 16px 15px 14px; }
+.rp-field-grid { display: grid; grid-template-columns: 82px minmax(0, 1fr); align-items: center; gap: 9px 10px; margin: 4px 0 10px; }
+.rp-label { font-size: 13px; color: #ffe3a1; white-space: nowrap; }
+.rp-num-input { width: 100%; min-width: 0; margin: 0 !important; padding: 9px 10px !important; font-size: 15px !important; font-weight: 700; color: #fff6dc !important; }
+.rp-quick-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 7px; }
+.rp-quick-label { font-size: 11.5px; color: rgba(255,255,255,0.62); }
+.rp-chip {
+  border: 1px solid rgba(255, 205, 110, 0.32); background: rgba(255, 190, 80, 0.08); color: #ffe3a1;
+  border-radius: 999px; font-size: 11.5px; padding: 4px 10px; cursor: pointer; font-family: inherit;
+}
+.rp-chip:active { background: rgba(255, 190, 80, 0.25); }
+.rp-send-hint { font-size: 12px; color: #bfe6ff; background: rgba(80, 150, 230, 0.12); border-radius: 9px; padding: 8px 10px; margin: 8px 0 6px; line-height: 1.5; }
+.rp-send-hint b { color: #ffe08a; }
+.rp-disclaimer { font-size: 11px; color: rgba(255, 255, 255, 0.52); line-height: 1.55; margin: 8px 0 12px; }
+.rp-submit-btn { background: linear-gradient(135deg, #e0302e, #c91f24) !important; border-color: #ffce6e !important; font-size: 15px; padding: 12px; font-weight: 700; }
+
+.rp-env-head { text-align: center; padding: 6px 24px 12px; background: radial-gradient(circle at 50% 0%, rgba(220, 50, 45, 0.32), transparent 70%); border-radius: 14px; position: relative; }
+.rp-float-close { position: absolute !important; right: 0; top: 2px; }
+.rp-env-sender { font-size: 16px; font-weight: 700; color: #ffe8b8; margin-bottom: 6px; word-break: break-all; }
+.rp-env-meta { font-size: 12px; color: rgba(255,255,255,0.78); display: flex; align-items: center; justify-content: center; gap: 5px; flex-wrap: wrap; }
+.rp-state-tag { font-size: 11px; padding: 2px 8px; border-radius: 999px; }
+.rp-state-tag.live { background: rgba(70, 210, 120, 0.16); color: #8ff5b5; }
+.rp-state-tag.end { background: rgba(255, 205, 100, 0.18); color: #ffd66b; }
+.rp-mid-zone { text-align: center; padding: 14px 0 10px; }
+.rp-kai-btn {
+  width: 96px; height: 96px; border-radius: 50%; border: 3px solid #ffe39b; cursor: pointer;
+  background: radial-gradient(circle at 35% 30%, #ff6a55, #c8161c 75%);
+  box-shadow: 0 10px 28px rgba(220, 30, 30, 0.45), 0 0 0 6px rgba(255, 210, 110, 0.14);
+  color: #ffe9a8; font-size: 40px; font-family: "STKaiti", "KaiTi", serif; font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center; transition: transform 0.12s ease;
+}
+.rp-kai-btn:active { transform: scale(0.92); }
+.rp-kai-hint { margin-top: 10px; font-size: 12px; color: rgba(255, 227, 161, 0.85); }
+.rp-won-cap { font-size: 13px; color: rgba(255,255,255,0.8); }
+.rp-won-amt { font-size: 42px; font-weight: 800; color: #ffd76a; margin: 6px 0; text-shadow: 0 4px 18px rgba(255, 180, 40, 0.4); }
+.rp-won-sub { font-size: 12px; color: rgba(255,255,255,0.65); line-height: 1.5; }
+.rp-wait-icon { font-size: 38px; margin-bottom: 6px; }
+.rp-progress-line { text-align: center; font-size: 12.5px; color: rgba(255,255,255,0.78); margin: 6px 0 10px; }
+.rp-progress-line b { color: #ffd76a; }
+.rp-gold-txt { color: #ffd76a !important; }
+.rp-board-list { background: rgba(0, 0, 0, 0.2); border-radius: 11px; padding: 4px 10px; max-height: 230px; overflow-y: auto; margin-bottom: 10px; }
+.rp-win-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 2px; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 13px; }
+.rp-win-row:last-child { border-bottom: none; }
+.rp-win-row.best { background: rgba(255, 200, 70, 0.08); margin: 0 -8px; padding: 9px 8px; border-radius: 8px; }
+.rp-w-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: rgba(255,255,255,0.92); }
+.rp-w-name em { font-style: normal; font-size: 11px; color: #9ad0ff; }
+.rp-best-tag { font-style: normal; font-size: 10px; background: linear-gradient(90deg, #ffcf5c, #ff9f2e); color: #5a1a00; border-radius: 5px; padding: 1px 5px; margin-left: 6px; font-weight: 700; }
+.rp-w-amt { color: #ffd76a; font-size: 14px; flex-shrink: 0; }
+.rp-board-banner { text-align: center; font-size: 15px; font-weight: 800; color: #ffd76a; padding: 10px 0 12px; }
+.rp-sum-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; background: rgba(255, 190, 70, 0.07); border: 1px solid rgba(255, 205, 100, 0.18); border-radius: 11px; padding: 9px 6px; text-align: center; margin-bottom: 10px; }
+.rp-sum-grid small { display: block; font-size: 10.5px; color: rgba(255,255,255,0.58); margin-bottom: 4px; }
+.rp-sum-grid b { font-size: 14px; color: #fff1cc; }
+.rp-sum-grid em { display: block; font-style: normal; font-size: 10px; color: #8ff5b5; margin-top: 2px; }
+.rp-my-res { text-align: center; font-size: 13px; color: #ffe8b0; margin-bottom: 10px; background: rgba(255, 200, 90, 0.1); padding: 7px; border-radius: 9px; }
+.rp-my-res b { color: #ffd76a; font-size: 17px; }
+.rp-my-res.plain { color: rgba(255,255,255,0.78); background: rgba(255,255,255,0.05); }
+.rp-sec-title { font-size: 12.5px; font-weight: 700; color: #ffe3a1; margin: 6px 2px 6px; }
+.rp-unlucky-line { font-size: 11.5px; color: rgba(255,255,255,0.58); line-height: 1.5; margin: 4px 2px 10px; word-break: break-word; }
+.rp-empty-line { text-align: center; font-size: 12px; color: rgba(255,255,255,0.5); padding: 14px 0; }
+.rp-board-btns { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.rp-board-btns .action-btn { font-size: 13.5px; padding: 10px 12px; text-align: center; }
+.rp-pay-cta { background: linear-gradient(135deg, #e0302e, #c91f24) !important; border-color: #ffce6e !important; color: #fff5d6 !important; font-weight: 700; font-size: 14px !important; }
+.rp-viewer-tip { text-align: center; font-size: 11.5px; color: rgba(255,255,255,0.56); line-height: 1.5; }
+
+.rp-pay-intro { font-size: 12.5px; line-height: 1.65; color: rgba(255,255,255,0.85); background: rgba(255, 195, 80, 0.08); border-radius: 10px; padding: 10px 11px; margin-bottom: 10px; }
+.rp-pay-list { display: flex; flex-direction: column; gap: 7px; max-height: 260px; overflow-y: auto; }
+.rp-pay-row { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255, 210, 110, 0.14); border-radius: 10px; padding: 8px 9px; }
+.rp-pay-name { flex: 1; min-width: 0; font-size: 13px; color: #fff2d6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rp-pay-amt { font-size: 14px; color: #ffd76a; flex-shrink: 0; }
+.rp-mini-btn { flex: 0 0 auto !important; width: auto !important; border: 1px solid rgba(255, 210, 110, 0.45); background: rgba(255, 190, 70, 0.15); color: #ffe39b; border-radius: 8px; font-size: 11px; padding: 5px 9px; cursor: pointer; font-family: inherit; margin: 0 !important; }
+.rp-open-app-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.rp-wx-btn { background: rgba(30, 175, 90, 0.28) !important; border-color: rgba(95, 225, 140, 0.5) !important; }
+.rp-zfb-btn { background: rgba(35, 120, 225, 0.28) !important; border-color: rgba(110, 180, 255, 0.5) !important; }
+
+.mmo-rp-list { display: flex; flex-direction: column; gap: 5px; max-height: 120px; overflow-y: auto; }
+.mmo-rp-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; background: rgba(210, 45, 45, 0.16); border: 1px solid rgba(255, 160, 110, 0.28); border-radius: 9px; padding: 6px 8px; cursor: pointer; }
+.mmo-rp-row-txt { font-size: 12px; color: #ffe8b0; min-width: 0; }
+.mmo-rp-row-txt small { display: block; font-size: 10px; color: rgba(255,255,255,0.62); margin-top: 2px; }
+.mmo-rp-row-btn { flex-shrink: 0; font-size: 11px; background: linear-gradient(135deg, #ef3a34, #c51c20); color: #ffeab5; border-radius: 7px; padding: 4px 10px; }
+
+@media (max-width: 380px) {
+  .rp-field-grid { grid-template-columns: 74px minmax(0, 1fr); }
+  .rp-card { padding: 13px 11px 12px; }
+  .rp-w-amt { font-size: 13px; }
+}
+
 /* 补丁附加覆盖 */
 #inviteModal, #adminGateModal, #uiPromptModal { z-index: 9800 !important; }
 #myReportModal { z-index: 9700 !important; }
@@ -7087,7 +7189,7 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
     var content = heroHTML +
       '<div class="home-mmo-banner" id="homeMMOSection">' +
         '<div class="hmb-info"><div class="hmb-title">🌐 多人在线联机大厅</div>' +
-        '<div class="hmb-sub">同场景走动聊天、放烟花、放天灯、抢福气红包</div></div>' +
+        '<div class="hmb-sub">同场景走动聊天、放烟花、放天灯、拼手气抢红包</div></div>' +
         '<div class="hmb-btns">' +
           '<button type="button" class="action-btn primary" id="homeMMOPublicBtn">🏮 公共大厅</button>' +
           '<button type="button" class="action-btn" id="homeMMOLobbyBtn">🔒 私人 / 分支</button>' +
@@ -8104,6 +8206,11 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
     drops: {},  // dropId -> {amt, maxAmt, rid, wonBy: null|{u,nick}, expiresAt}
     myPendingDrops: {}, // dropId -> cid
     rainCooldown: 0,
+    rpPools: {},        // rid -> 拼手气红包池 {rid, senderU, senderNick, count, totalFen, durMs, startAt, endAt, claims, stub, ...}
+    visualRains: {},    // rid -> 飘落视觉红包批次状态
+    rpEndedSent: {},    // rid -> 本端已广播过结束标记
+    curRpModalRid: '',  // 当前打开的开红包/公示弹窗 rid
+    curRpView: 'main',  // main | realpay
     feed: [], eventLog: [], // 动态流 & 测试日志
     skyLanterns: [], bursts: [],
     tagEls: {}, audioCtx: null,
@@ -8407,6 +8514,16 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
         if (d.lastAppliedNick) out[d.lastAppliedU].nick = d.lastAppliedNick;
       }
     });
+    Object.keys(st.rpPools || {}).forEach(function (rid) {
+      var p = st.rpPools[rid];
+      if (p.stub || !p.poolFen) return;
+      var oc = computeRpOutcome(p);
+      oc.winners.forEach(function (w) {
+        if (!out[w.u]) out[w.u] = { nick: w.nick || '旅人', score: 0 };
+        out[w.u].score = Math.round((out[w.u].score + w.fen / 100) * 100) / 100;
+        out[w.u].nick = w.nick || out[w.u].nick;
+      });
+    });
     st.scores = out;
   }
 
@@ -8525,7 +8642,9 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
           upsertPeer(u, m);
           if (isNew) pushFeed('👋 ' + nick + ' 进入了房间', 'join');
           setTimeout(function () {
-            if (st.inRoom) sendObj({ type: 'here', nick: myNick, x: round2(st.x), z: round2(st.z), ry: round2(st.ry), c: myColorIdx });
+            if (!st.inRoom) return;
+            var rpsyncH = compactRpForSync();
+            sendObj({ type: 'here', nick: myNick, x: round2(st.x), z: round2(st.z), ry: round2(st.ry), c: myColorIdx, rp: rpsyncH.p, rc: rpsyncH.c });
           }, Math.floor(Math.random() * 320));
         }
         break;
@@ -8534,12 +8653,17 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
         if (m.rn || m.cl) {
           if (mergeSyncPayload(m, { spawnDom: false })) settleAllDrops({ silentUI: true });
         }
+        if ((m.rp || m.rc) && mergeRpSync(m)) refreshAfterRpChange(false);
         break;
       case 'sync': {
+        var legCh = false;
         if (mergeSyncPayload(m, { spawnDom: false })) {
           settleAllDrops({ silentUI: true });
-          updateScoreList();
-          updateOnlineHUD();
+          legCh = true;
+        }
+        var rpCh = (m.rp || m.rc) ? mergeRpSync(m) : false;
+        if (legCh || rpCh) {
+          refreshAfterRpChange(false);
         }
         break;
       }
@@ -8609,6 +8733,10 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
         break;
       }
       case 'rain': {
+        if (Number(m.cnt) > 0 && Number(m.totalFen) > 0 && m.rid) {
+          handleNewRpPool(m, tnow, nick);
+          break;
+        }
         if (!m.rid || !Array.isArray(m.amts)) break;
         var rid = String(m.rid).slice(0, 32);
         var amts = m.amts.slice(0, 8).map(function (a) { return Math.max(0.88, Math.min(99.99, Number(a) || 1)); });
@@ -8627,6 +8755,23 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
         showBanner('🧧 ' + nick + ' 撒了一波福气红包，快抢！');
         pushFeed('🧧 ' + nick + ' 撒了 ' + amts.length + ' 个福气红包（点飘落红包开抢）', 'rain');
         playDing(false);
+        break;
+      }
+      case 'rpGrab': {
+        var ridG = String(m.rid || '').slice(0, 32);
+        if (!ridG || !m.cid) break;
+        var pG = ensureRpStub(ridG, m.rts ? Number(m.rts) : (tnow - 1000));
+        mergeRpClaim(pG, String(m.cid), m.u, nick, Number(m.gt) || tnow);
+        afterRpDataArrived(pG, tnow);
+        break;
+      }
+      case 'rpEnd': {
+        var ridE = String(m.rid || '').slice(0, 32);
+        if (!ridE) break;
+        var pE = ensureRpStub(ridE, tnow);
+        pE.remoteEnd = true;
+        pE.remoteEndReason = m.reason === 'full' ? 'full' : 'timeout';
+        refreshAfterRpChange(false);
         break;
       }
       case 'claim': {
@@ -8709,6 +8854,702 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
     }, 3000);
   }
 
+  /* ================= 拼手气红包（填个数+总额 / 每人限领1次 / 满员或超时公示 / 去真发） ================= */
+  function fmtYuan(fen) { return (Math.max(0, Math.round(Number(fen) || 0)) / 100).toFixed(2); }
+
+  // 纯函数二倍均值切分（单位：分）：同一种子任意客户端算出的 N 份金额完全相同，总和严格等于 totalFen
+  function makePoolFen(totalFen, count, seedStr) {
+    var n = Math.max(1, Math.min(50, Math.floor(Number(count) || 1)));
+    var total = Math.max(n, Math.round(Number(totalFen) || n));
+    var seed = 2166136261;
+    for (var s = 0; s < seedStr.length; s++) { seed ^= seedStr.charCodeAt(s); seed = Math.imul(seed, 16777619) >>> 0; }
+    function rnd() { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; }
+    var rest = total, out = [];
+    for (var i = 0; i < n - 1; i++) {
+      var slotsLeft = n - i;
+      var maxFen = Math.min(Math.floor(2 * rest / slotsLeft), rest - (slotsLeft - 1));
+      maxFen = Math.max(1, maxFen);
+      var fen = maxFen <= 1 ? 1 : (1 + Math.floor(rnd() * maxFen));
+      out.push(fen);
+      rest -= fen;
+    }
+    out.push(rest);
+    for (var k = out.length - 1; k > 0; k--) {
+      var j = Math.floor(rnd() * (k + 1));
+      var t = out[k]; out[k] = out[j]; out[j] = t;
+    }
+    return out;
+  }
+
+  function normalizeRpMeta(raw) {
+    if (!raw) return null;
+    var rid = String(raw.rid || '').slice(0, 32);
+    var count = Math.round(Number(raw.count));
+    var totalFen = Math.round(Number(raw.totalFen));
+    var durMs = Math.round(Number(raw.durMs));
+    if (!rid || !(count >= 1 && count <= 50) || !(totalFen >= count && totalFen <= 20000000)) return null;
+    if (!(durMs >= 15000 && durMs <= 600000)) durMs = 60000;
+    var startAt = Number(raw.startAt) || nowMs();
+    return {
+      rid: rid, count: count, totalFen: totalFen, durMs: durMs,
+      startAt: startAt, endAt: startAt + durMs,
+      senderU: String(raw.senderU || ''), senderNick: String(raw.senderNick || '旅人').slice(0, 24),
+      poolFen: makePoolFen(totalFen, count, 'fest-pool-v1:' + rid)
+    };
+  }
+
+  function ensureRpStub(rid, startAtGuess) {
+    var p = st.rpPools[rid];
+    if (!p) {
+      p = st.rpPools[rid] = { rid: rid, stub: true, startAt: startAtGuess || nowMs(), endAt: (startAtGuess || nowMs()) + 60000, claims: {} };
+    }
+    if (!p.claims) p.claims = {};
+    return p;
+  }
+
+  function mergeRpClaim(p, cid, u, nick, gt) {
+    if (!cid || !u || !p || !p.claims) return false;
+    if (p.claims[cid]) return false;
+    p.claims[cid] = { cid: String(cid), u: String(u), nick: String(nick || '旅人').slice(0, 24), gt: Number(gt) || nowMs() };
+    return true;
+  }
+
+  // 核心纯函数结算：每 uid 只取最早一条（防一人多抢）；按 (gt, 哈希平局) 排前 count 名获得资格，分到的金额 poolFen[i] 已随机打乱，与手速无关
+  function computeRpOutcome(p) {
+    var tnow = nowMs();
+    var byU = {};
+    if (!p.stub && p.claims) {
+      Object.keys(p.claims).forEach(function (k) {
+        var c = p.claims[k];
+        if (!c || !c.u) return;
+        var prev = byU[c.u];
+        if (!prev || c.gt < prev.gt || (c.gt === prev.gt && c.cid < prev.cid)) byU[c.u] = c;
+      });
+    }
+    var list = Object.keys(byU).map(function (u) { return byU[u]; });
+    list.sort(function (a, b) {
+      if (a.gt !== b.gt) return a.gt - b.gt;
+      var ha = hashInt(p.rid + ':' + a.cid), hb = hashInt(p.rid + ':' + b.cid);
+      if (ha !== hb) return ha - hb;
+      return a.cid < b.cid ? -1 : (a.cid > b.cid ? 1 : 0);
+    });
+    var cnt = p.count || 1, poolFen = p.poolFen || makePoolFen(p.totalFen || cnt, cnt, 'fest-pool-v1:' + p.rid);
+    var winners = [], unlucky = [];
+    list.forEach(function (c, idx) {
+      if (idx < cnt) winners.push({ u: c.u, nick: c.nick, fen: poolFen[idx], gt: c.gt });
+      else unlucky.push({ u: c.u, nick: c.nick });
+    });
+    var isFull = winners.length >= cnt;
+    var isTimeout = tnow >= (p.endAt || 0) || !!p.remoteEnd;
+    var isEnded = isFull || isTimeout;
+    var endReason = isFull ? 'full' : (isTimeout ? 'timeout' : '');
+    var distributedFen = winners.reduce(function (a, b) { return a + b.fen; }, 0);
+    var sortedByFen = winners.slice().sort(function (a, b) { return b.fen - a.fen || (a.gt - b.gt); });
+    var topFen = sortedByFen.length ? sortedByFen[0].fen : 0;
+    var myClaim = byU[myUid] || null;
+    var myWon = null;
+    if (myClaim) {
+      for (var i = 0; i < winners.length; i++) {
+        if (winners[i].u === myUid) { myWon = winners[i]; break; }
+      }
+    }
+    return {
+      winners: winners, byFen: sortedByFen, unlucky: unlucky,
+      grabbedCount: winners.length, joinedCount: list.length, count: cnt,
+      isFull: isFull, isTimeout: isTimeout, isEnded: isEnded, endReason: endReason,
+      distributedFen: distributedFen, remainFen: Math.max(0, (p.totalFen || 0) - distributedFen),
+      topFen: topFen, myWon: myWon, iJoined: !!myClaim,
+      remainMs: Math.max(0, (p.endAt || tnow) - tnow)
+    };
+  }
+
+  function recentRpPools() {
+    var t = nowMs();
+    return Object.keys(st.rpPools).map(function (k) { return st.rpPools[k]; })
+      .filter(function (p) { return !p.stub && (t - p.startAt < 15 * 60 * 1000); })
+      .sort(function (a, b) { return b.startAt - a.startAt; });
+  }
+
+  function compactRpForSync() {
+    var ps = recentRpPools().slice(0, 8);
+    var pRows = ps.map(function (p) { return [p.rid, p.count, p.totalFen, p.durMs, p.startAt, p.senderU, p.senderNick]; });
+    var cRows = [];
+    ps.forEach(function (p) {
+      Object.keys(p.claims || {}).forEach(function (cid) {
+        var c = p.claims[cid];
+        if (c && c.u === myUid && cRows.length < 60) cRows.push([p.rid, c.cid, c.u, c.nick, c.gt]);
+      });
+    });
+    return { p: pRows, c: cRows };
+  }
+
+  function upsertPoolMeta(meta) {
+    if (!meta) return { p: null, isNew: false };
+    var old = st.rpPools[meta.rid];
+    if (old && !old.stub) {
+      // 更新昵称等元信息，保留已收到的 claims
+      old.senderNick = meta.senderNick || old.senderNick;
+      old.senderU = meta.senderU || old.senderU;
+      return { p: old, isNew: false };
+    }
+    if (old && old.stub) {
+      var claims = old.claims || {};
+      meta.claims = claims;
+      if (old.remoteEnd) { meta.remoteEnd = true; meta.remoteEndReason = old.remoteEndReason; }
+      st.rpPools[meta.rid] = meta;
+      return { p: meta, isNew: true };
+    }
+    meta.claims = {};
+    st.rpPools[meta.rid] = meta;
+    return { p: meta, isNew: true };
+  }
+
+  function mergeRpSync(m) {
+    var changed = false, tnow = nowMs();
+    if (Array.isArray(m.rp)) {
+      m.rp.slice(0, 10).forEach(function (row) {
+        if (!Array.isArray(row) || row.length < 5) return;
+        var meta = normalizeRpMeta({ rid: row[0], count: row[1], totalFen: row[2], durMs: row[3], startAt: row[4], senderU: row[5], senderNick: row[6] });
+        if (!meta || tnow - meta.startAt > 15 * 60 * 1000) return;
+        var r = upsertPoolMeta(meta);
+        if (r.isNew) changed = true;
+      });
+    }
+    if (Array.isArray(m.rc)) {
+      m.rc.slice(0, 80).forEach(function (row) {
+        if (!Array.isArray(row) || row.length < 5) return;
+        var rid = String(row[0] || '').slice(0, 32);
+        if (!rid) return;
+        var p = st.rpPools[rid] || ensureRpStub(rid, tnow);
+        if (mergeRpClaim(p, String(row[1]), String(row[2]), String(row[3] || '旅人'), Number(row[4]))) changed = true;
+      });
+    }
+    return changed;
+  }
+
+  function handleNewRpPool(m, tnow, fromNick) {
+    var meta = normalizeRpMeta({
+      rid: m.rid, count: m.cnt, totalFen: m.totalFen, durMs: m.durMs,
+      startAt: Number(m.rts) || tnow,
+      senderU: m.senderU || m.u || '',
+      senderNick: m.senderNick || fromNick || '旅人'
+    });
+    if (!meta) return;
+    var res = upsertPoolMeta(meta), p = res.p;
+    var isFresh = (tnow - p.startAt) < 6000;
+    if (res.isNew || isFresh) {
+      if (!st.visualRains[p.rid]) {
+        st.visualRains[p.rid] = { rid: p.rid, spawnedAt: tnow };
+        burstVisualRpDrops(p.rid, p.count);
+      }
+      showBanner('🧧 ' + p.senderNick + ' 发了 ¥' + fmtYuan(p.totalFen) + ' 拼手气红包（' + p.count + ' 个）');
+      pushFeed('🧧 ' + p.senderNick + ' 发拼手气红包：' + p.count + ' 个共 ¥' + fmtYuan(p.totalFen) + '（限时 ' + Math.round(p.durMs / 1000) + 's）', 'rain');
+      playDing(false);
+      if (!p.senderU || p.senderU !== myUid) {
+        if (isFresh && !p.autoOpened && !hasBlockingRpModal()) {
+          p.autoOpened = true;
+          openRpModal(p.rid);
+        }
+      }
+    }
+    refreshAfterRpChange(true);
+  }
+
+  function afterRpDataArrived(p, tnow) {
+    recomputeScores();
+    checkRpTransitions(false);
+    refreshRpWidgets();
+    if (st.inRoom) {
+      pushFeed('🧧 有人领走了 1 份拼手气（' + computeRpOutcome(p).grabbedCount + '/' + p.count + '）', 'grab');
+    }
+  }
+
+  function checkRpTransitions(silentPopup) {
+    var ps = recentRpPools();
+    ps.forEach(function (p) {
+      var oc = computeRpOutcome(p);
+      if (oc.isEnded && !p.endedNotified) {
+        p.endedNotified = true;
+        p.endReasonFinal = oc.endReason;
+        var bestTxt = oc.byFen.length ? ('手气王：' + oc.byFen[0].nick + ' ¥' + fmtYuan(oc.byFen[0].fen)) : '无人领取';
+        pushFeed('📜 ' + p.senderNick + ' 的红包' + (oc.endReason === 'full' ? '已抢完' : '已到期') + '公示（' + bestTxt + '）', 'rain');
+        showBanner('📜 ' + p.senderNick + ' 的红包已公示！');
+        playDing(true);
+        if (!st.rpEndedSent[p.rid]) {
+          st.rpEndedSent[p.rid] = true;
+          if (st.inRoom && st.connected) sendObj({ type: 'rpEnd', rid: p.rid, reason: oc.endReason });
+        }
+        if (!silentPopup && !p.autoShown && (oc.iJoined || p.senderU === myUid)) {
+          p.autoShown = true;
+          if (!hasBlockingRpModal() || st.curRpModalRid === p.rid) {
+            openRpModal(p.rid);
+          }
+        }
+      }
+    });
+  }
+
+  function refreshAfterRpChange(silentPopup) {
+    checkRpTransitions(silentPopup);
+    recomputeScores();
+    refreshRpWidgets();
+  }
+
+  function refreshRpWidgets() {
+    renderRpFloatPill();
+    renderRoomRpList();
+    if ($('mmoRoomPanel') && $('mmoRoomPanel').classList.contains('show')) {
+      updateScoreList();
+      updateMemberList();
+    }
+    var m = $('mmoRpOpenModal');
+    if (m && m.classList.contains('show') && st.curRpModalRid && st.curRpView === 'main') {
+      renderRpModalBody();
+    }
+  }
+
+  function hasBlockingRpModal() {
+    var ids = ['inviteModal', 'adminGateModal', 'uiPromptModal', 'forceNickModal', 'adminOverlay', 'mmoLobbyModal', 'mmoRpSendModal', 'mmoRoomPanel'];
+    for (var i = 0; i < ids.length; i++) {
+      var el = $(ids[i]);
+      if (el && el.classList.contains('show')) return true;
+    }
+    return false;
+  }
+
+  /* ---------------- 发红包弹窗 ---------------- */
+  function ensureRpModals() {
+    if ($('mmoRpSendModal')) return;
+
+    var sm = doc.createElement('div');
+    sm.id = 'mmoRpSendModal';
+    sm.className = 'fest-overlay mmo-overlay rp-modal';
+    sm.innerHTML =
+      '<div class="mmo-card rp-card">' +
+        '<div class="mmo-card-head"><h3>🧧 发拼手气红包</h3><button type="button" class="mmo-close-x" id="mmoRpSendClose">×</button></div>' +
+        '<div class="rp-field-grid">' +
+          '<label class="rp-label" for="rpSendCount">红包个数</label>' +
+          '<input type="number" inputmode="numeric" id="rpSendCount" class="mmo-input rp-num-input" min="1" max="50" step="1" value="5">' +
+          '<label class="rp-label" for="rpSendTotal">总金额(元)</label>' +
+          '<input type="number" inputmode="decimal" id="rpSendTotal" class="mmo-input rp-num-input" min="0.01" max="200000" step="0.01" value="20">' +
+          '<label class="rp-label" for="rpSendDur">领取时限</label>' +
+          '<select id="rpSendDur" class="mmo-input rp-num-input"><option value="30">30 秒</option><option value="60" selected>60 秒（推荐）</option><option value="120">2 分钟</option><option value="300">5 分钟</option></select>' +
+        '</div>' +
+        '<div class="rp-quick-row" id="rpCntChips">' +
+          '<span class="rp-quick-label">个数：</span>' +
+          [3, 5, 10, 20].map(function (n) { return '<button type="button" class="rp-chip" data-rp-cnt="' + n + '">' + n + ' 个</button>'; }).join('') +
+        '</div>' +
+        '<div class="rp-quick-row" id="rpTotalChips">' +
+          '<span class="rp-quick-label">金额：</span>' +
+          [10, 20, 50, 88.88, 100].map(function (v) { return '<button type="button" class="rp-chip" data-rp-total="' + v + '">¥' + v + '</button>'; }).join('') +
+        '</div>' +
+        '<div class="rp-send-hint" id="rpSendHint"></div>' +
+        '<p class="rp-disclaimer">规则：每人限抢 1 次、金额随机与手速无关；领满设定个数立即公示，或到时限自动公示。线上为游戏记账，真钱由你按公示榜手动发给好友。</p>' +
+        '<button type="button" class="action-btn primary gate-btn-full rp-submit-btn" id="rpSendSubmit">🧧 塞钱发红包</button>' +
+      '</div>';
+    doc.body.appendChild(sm);
+
+    var om = doc.createElement('div');
+    om.id = 'mmoRpOpenModal';
+    om.className = 'fest-overlay mmo-overlay rp-modal';
+    om.innerHTML = '<div class="mmo-card rp-card" id="mmoRpOpenCard"><div id="mmoRpOpenBody"></div></div>';
+    doc.body.appendChild(om);
+
+    $('mmoRpSendClose').addEventListener('click', function () { sm.classList.remove('show'); });
+    sm.addEventListener('click', function (e) { if (e.target === sm) sm.classList.remove('show'); });
+    om.addEventListener('click', function (e) { if (e.target === om) { om.classList.remove('show'); st.curRpModalRid = ''; } });
+
+    ['rpSendCount', 'rpSendTotal', 'rpSendDur'].forEach(function (id) {
+      $(id).addEventListener('input', updateRpSendHint);
+      $(id).addEventListener('change', updateRpSendHint);
+    });
+
+    doc.addEventListener('click', onRpDelegatedClick);
+  }
+
+  function updateRpSendHint() {
+    var h = $('rpSendHint');
+    if (!h) return;
+    var cnt = Math.round(Number($('rpSendCount').value) || 0);
+    var tot = Math.round((Number($('rpSendTotal').value) || 0) * 100) / 100;
+    var dur = Number($('rpSendDur').value) || 60;
+    if (cnt < 1 || cnt > 50) { h.textContent = '红包个数请填 1–50 之间的整数'; return; }
+    if (tot < cnt * 0.01) { h.textContent = '总金额太少啦：' + cnt + ' 个红包至少要 ¥' + (cnt * 0.01).toFixed(2) + '（每个至少 0.01 元）'; return; }
+    h.innerHTML = '预计发出 <b>' + cnt + '</b> 个拼手气红包，共 <b>¥' + tot.toFixed(2) + '</b>；满 ' + cnt + ' 人抢到即公示，未领满则 <b>' + dur + ' 秒</b>后按已抢到的结算公示。';
+  }
+
+  function openRpSendModal() {
+    if (!st.inRoom) { openLobby(); return; }
+    ensureRpModals();
+    try {
+      var last = JSON.parse(lsGet('fest_rp_last_cfg', '') || 'null');
+      if (last) {
+        if (last.count) $('rpSendCount').value = last.count;
+        if (last.total) $('rpSendTotal').value = last.total;
+        if (last.durSec && $('rpSendDur').querySelector('option[value="' + last.durSec + '"]')) $('rpSendDur').value = String(last.durSec);
+      }
+    } catch (e) {}
+    updateRpSendHint();
+    $('mmoRpSendModal').classList.add('show');
+  }
+
+  function doSendRedPacket(opts) {
+    if (!st.inRoom || !st.connected) { toast('还在连接联机服务器，连上就能发红包～'); return false; }
+    var count = Math.round(Number(opts && opts.count));
+    var totalFen = Math.round(Number(opts && (opts.total != null ? opts.total : opts.totalYuan)) * 100);
+    var durSec = Math.round(Number((opts && (opts.durSec || opts.dur)) || 60));
+    if (!(count >= 1 && count <= 50)) { toast('红包个数请填 1–50 的整数'); return false; }
+    if (!(totalFen >= count)) { toast('总金额至少要是 ¥' + (count * 0.01).toFixed(2) + '（每个最少 0.01 元）'); return false; }
+    if (totalFen > 20000000) { toast('单个红包总额最多 ¥200000'); return false; }
+    if (!(durSec >= 15 && durSec <= 600)) durSec = 60;
+    var now = nowMs();
+    if (now - st.rainCooldown < 3000) { toast('刚发过红包，歇 3 秒再发～'); return false; }
+    st.rainCooldown = now;
+    lsSet('fest_rp_last_cfg', JSON.stringify({ count: count, total: totalFen / 100, durSec: durSec }));
+    var rid = 'rp' + now.toString(36).slice(-7) + randStr(4).toLowerCase();
+    sendObj({ type: 'rain', rpMode: 1, rid: rid, cnt: count, totalFen: totalFen, durMs: durSec * 1000, rts: now, senderU: myUid, senderNick: myNick, nick: myNick });
+    var sm = $('mmoRpSendModal'); if (sm) sm.classList.remove('show');
+    closeRoomPanel();
+    if (global.AppData) AppData.log('发拼手气红包', count + ' 个共 ¥' + (totalFen / 100).toFixed(2) + '，时限 ' + durSec + 's（房间 #' + st.roomId + '）');
+    openRpModal(rid);
+    return true;
+  }
+
+  /* ---------------- 开红包 / 公示 / 去真发弹窗渲染 ---------------- */
+  function openRpModal(rid) {
+    ensureRpModals();
+    if (!st.rpPools[rid]) { toast('这个红包信息还没同步过来，稍等一秒再点～'); return; }
+    st.curRpModalRid = rid;
+    st.curRpView = 'main';
+    renderRpModalBody(true);
+    $('mmoRpOpenModal').classList.add('show');
+  }
+
+  function renderRpModalBody(force) {
+    var box = $('mmoRpOpenBody');
+    if (box && force) box.__sig = null;
+    var p = st.rpPools[st.curRpModalRid];
+    if (!box || !p) return;
+    if (st.curRpView === 'realpay') {
+      var rpSig = 'realpay|' + p.rid + '|' + computeRpOutcome(p).byFen.map(function (w) { return w.u + ':' + w.fen; }).join(',');
+      if (box.__sig !== rpSig) { box.__sig = rpSig; box.innerHTML = renderRpRealpayHtml(p); }
+      return;
+    }
+    var oc = computeRpOutcome(p);
+    var contentSig = p.rid + '|main|' + oc.isEnded + '|' + oc.endReason + '|' + (oc.myWon ? oc.myWon.fen : '') + '|' + oc.iJoined + '|' +
+      oc.byFen.map(function (w) { return w.u + ':' + w.fen; }).join(',') + '|' + oc.unlucky.length + '|' + oc.distributedFen;
+    if (box.__sig === contentSig) {
+      var liveCd = $('rpLiveCd');
+      if (liveCd) liveCd.textContent = '剩 ' + Math.ceil(oc.remainMs / 1000) + 's';
+      return;
+    }
+    box.__sig = contentSig;
+    var headRight = oc.isEnded
+      ? '<span class="rp-state-tag end">' + (oc.endReason === 'full' ? '已抢完公示' : '到期公示') + '</span>'
+      : '<span class="rp-state-tag live">进行中 · <span id="rpLiveCd">剩 ' + Math.ceil(oc.remainMs / 1000) + 's</span></span>';
+
+    var html = '<div class="rp-env-head">' +
+      '<button type="button" class="mmo-close-x rp-float-close" data-rp-act="close-open">×</button>' +
+      '<div class="rp-env-sender">🧧 ' + esc(p.senderNick) + ' 的拼手气红包</div>' +
+      '<div class="rp-env-meta">总额 ¥' + fmtYuan(p.totalFen) + ' · 共 ' + p.count + ' 个 · ' + headRight + '</div>' +
+      '</div>';
+
+    if (!oc.isEnded) {
+      if (oc.myWon) {
+        html += '<div class="rp-mid-zone"><div class="rp-won-cap">恭喜，你抢到了</div><div class="rp-won-amt">¥' + fmtYuan(oc.myWon.fen) + '</div><div class="rp-won-sub">手气已锁定！继续看看谁的手气最佳～</div></div>';
+      } else if (oc.iJoined && !oc.myWon) {
+        html += '<div class="rp-mid-zone"><div class="rp-wait-icon">😅</div><div class="rp-won-sub">本轮你已参与过，等开奖看看排名是否进前 ' + p.count + ' 名（每人限 1 次）</div></div>';
+      } else {
+        html += '<div class="rp-mid-zone">' +
+          '<button type="button" class="rp-kai-btn" data-rp-act="grab" data-rid="' + esc(p.rid) + '"><span>開</span></button>' +
+          '<div class="rp-kai-hint">点「開」拼手气 · 每人限领 1 次</div></div>';
+      }
+      html += '<div class="rp-progress-line">已抢 <b>' + oc.grabbedCount + '/' + p.count + '</b> 份' + (p.senderU === myUid ? ' · <span class="rp-gold-txt">这是你发的包，结束可去真发</span>' : '') + '</div>';
+      // 进行中实时榜（金额随领随看，结束盖棺定论手气王）
+      if (oc.byFen.length) {
+        html += '<div class="rp-board-list">' + renderRpWinRowsHtml(oc, false) + '</div>';
+      }
+      html += '<div class="rp-board-btns"><button type="button" class="action-btn gate-btn-full" data-rp-act="close-open">关闭去场景玩（顶部胶囊可随时再开）</button></div>';
+    } else {
+      // 公示视图
+      html += '<div class="rp-board-banner">' + (oc.endReason === 'full' ? '🎉 红包已抢完 · 结果公示' : '⏰ 已到领取时限 · 结果公示') + '</div>' +
+        '<div class="rp-sum-grid">' +
+          '<div><small>应发总额</small><b>¥' + fmtYuan(p.totalFen) + '</b></div>' +
+          '<div><small>实际已领出</small><b class="rp-gold-txt">¥' + fmtYuan(oc.distributedFen) + '</b></div>' +
+          '<div><small>剩余未领出</small><b>' + (oc.remainFen > 0 ? ('¥' + fmtYuan(oc.remainFen) + '<em>不用发</em>') : '¥0.00') + '</b></div>' +
+        '</div>';
+      if (oc.myWon) {
+        html += '<div class="rp-my-res">你拼到了 <b>¥' + fmtYuan(oc.myWon.fen) + '</b></div>';
+      } else if (oc.iJoined) {
+        html += '<div class="rp-my-res plain">😅 本轮手慢一步没抢到，下次再来～</div>';
+      }
+      html += '<div class="rp-sec-title">🏆 领取名单（共 ' + oc.winners.length + ' 人领到）</div>' +
+        '<div class="rp-board-list">' + (oc.byFen.length ? renderRpWinRowsHtml(oc, true) : '<div class="rp-empty-line">本次时限内无人领取</div>') + '</div>';
+      if (oc.unlucky.length) {
+        html += '<div class="rp-unlucky-line">未抢到（共 ' + oc.unlucky.length + ' 人）：' + esc(oc.unlucky.slice(0, 12).map(function (x) { return x.nick; }).join('、')) + (oc.unlucky.length > 12 ? ' 等' : '') + '</div>';
+      }
+      var isSender = p.senderU && p.senderU === myUid;
+      html += '<div class="rp-board-btns">' +
+        '<button type="button" class="action-btn gate-btn-full" data-rp-act="copy-board" data-rid="' + esc(p.rid) + '">📋 复制公示榜单（发群/私聊）</button>' +
+        (isSender
+          ? '<button type="button" class="action-btn primary gate-btn-full rp-pay-cta" data-rp-act="realpay-view" data-rid="' + esc(p.rid) + '">💸 去真发这笔钱（给中奖好友发红包）</button>'
+          : '<div class="rp-viewer-tip">以上为拼手气游戏结果，实际真红包由发送者「' + esc(p.senderNick) + '」发放</div>') +
+        '<button type="button" class="action-btn gate-btn-full" data-rp-act="close-open">关闭</button>' +
+        '</div>';
+    }
+    box.innerHTML = html;
+  }
+
+  function renderRpWinRowsHtml(oc, showBestCrown) {
+    return oc.byFen.map(function (w, i) {
+      var isBest = showBestCrown && w.fen === oc.topFen && oc.topFen > 0;
+      return '<div class="rp-win-row' + (isBest ? ' best' : '') + '">' +
+        '<span class="rp-w-name">' + (isBest ? '👑 ' : ('#' + (i + 1) + ' ')) + esc(w.nick) + (w.u === myUid ? ' <em>(我)</em>' : '') + (isBest ? '<i class="rp-best-tag">手气王</i>' : '') + '</span>' +
+        '<b class="rp-w-amt">¥' + fmtYuan(w.fen) + '</b></div>';
+    }).join('');
+  }
+
+  function renderRpRealpayHtml(p) {
+    var oc = computeRpOutcome(p);
+    if (!oc.isEnded) oc = null;
+    var srcOc = oc || computeRpOutcome(p);
+    var list = srcOc.byFen;
+    var rows = list.length ? list.map(function (w, i) {
+      var amtStr = fmtYuan(w.fen);
+      return '<div class="rp-pay-row">' +
+        '<span class="rp-pay-name">' + (w.fen === srcOc.topFen && srcOc.topFen > 0 ? '👑 ' : '') + esc(w.nick) + '</span>' +
+        '<b class="rp-pay-amt">¥' + amtStr + '</b>' +
+        '<button type="button" class="rp-mini-btn" data-rp-act="copy-one" data-amt="' + amtStr + '" data-nick="' + esc(w.nick) + '">复制金额</button>' +
+      '</div>';
+    }).join('') : '<div class="rp-empty-line">本轮无人领到，无需发放</div>';
+
+    return '<div class="mmo-card-head" style="margin-bottom:10px"><h3 style="font-size:16px">💸 去真发这笔钱</h3><button type="button" class="mmo-close-x" data-rp-act="back-main">×</button></div>' +
+      '<div class="rp-pay-intro">线上结果不会自动扣款。请按下面名单，去微信或支付宝给对应好友发等额红包（或按你约定的方式转账）：<br>已为你算好实际需发合计 <b class="rp-gold-txt">¥' + fmtYuan(srcOc.distributedFen) + '</b>' + (srcOc.remainFen > 0 ? ('（剩余 ¥' + fmtYuan(srcOc.remainFen) + ' 未领出，不用发）') : '') + '</div>' +
+      '<div class="rp-pay-list">' + rows + '</div>' +
+      '<div class="rp-board-btns">' +
+        '<button type="button" class="action-btn primary gate-btn-full" data-rp-act="copy-board" data-rid="' + esc(p.rid) + '">📋 一键复制全部发放名单</button>' +
+        '<div class="rp-open-app-row">' +
+          '<button type="button" class="action-btn gate-btn-full rp-wx-btn" data-rp-act="open-app" data-app="wechat" data-rid="' + esc(p.rid) + '">打开微信去发</button>' +
+          '<button type="button" class="action-btn gate-btn-full rp-zfb-btn" data-rp-act="open-app" data-app="alipay" data-rid="' + esc(p.rid) + '">打开支付宝去发</button>' +
+        '</div>' +
+        '<p class="rp-disclaimer">小提示：点上面单个「复制金额」只复制纯数字（如 12.50），到微信「发红包」金额框直接粘贴即可；若浏览器拦截跳转微信/支付宝，手动切过去粘贴就行。</p>' +
+        '<button type="button" class="action-btn gate-btn-full" data-rp-act="back-main">← 返回公示榜</button>' +
+      '</div>';
+  }
+
+  function buildBoardText(p) {
+    var oc = computeRpOutcome(p);
+    var lines = [
+      '🧧 【MerryGuan 拼手气红包公示】',
+      '发送人：' + p.senderNick,
+      '状态：' + (oc.isEnded ? (oc.endReason === 'full' ? '已抢完' : '已到期') : '进行中（实时榜）'),
+      '红包：' + p.count + ' 个 / 总额 ¥' + fmtYuan(p.totalFen),
+      '已领出：' + oc.grabbedCount + ' 份，实发合计 ¥' + fmtYuan(oc.distributedFen) + (oc.remainFen > 0 ? ('（剩余 ¥' + fmtYuan(oc.remainFen) + ' 未发出，不用发）') : ''),
+      ''
+    ];
+    if (oc.byFen.length) {
+      oc.byFen.forEach(function (w, i) {
+        lines.push((w.fen === oc.topFen && oc.topFen > 0 ? '👑手气王 ' : ((i + 1) + '. ')) + w.nick + '：¥' + fmtYuan(w.fen));
+      });
+    } else {
+      lines.push('暂无领取记录');
+    }
+    if (oc.unlucky.length) lines.push('未抢到：' + oc.unlucky.map(function (x) { return x.nick; }).join('、'));
+    return lines.join('\n');
+  }
+
+  function onRpDelegatedClick(e) {
+    var t = e.target && e.target.closest ? e.target.closest('[data-rp-act], [data-rp-cnt], [data-rp-total]') : null;
+    if (!t) return;
+    if (t.hasAttribute('data-rp-cnt')) {
+      if ($('rpSendCount')) { $('rpSendCount').value = t.getAttribute('data-rp-cnt'); updateRpSendHint(); }
+      return;
+    }
+    if (t.hasAttribute('data-rp-total')) {
+      if ($('rpSendTotal')) { $('rpSendTotal').value = t.getAttribute('data-rp-total'); updateRpSendHint(); }
+      return;
+    }
+    var act = t.getAttribute('data-rp-act');
+    var rid = t.getAttribute('data-rid') || st.curRpModalRid;
+    if (act === 'open-float') {
+      openRpModal(rid);
+      return;
+    }
+    if (act === 'close-open') {
+      var om = $('mmoRpOpenModal'); if (om) om.classList.remove('show');
+      st.curRpModalRid = '';
+    } else if (act === 'grab') {
+      grabFromRpPool(rid);
+    } else if (act === 'copy-board') {
+      var p = st.rpPools[rid];
+      if (!p) return;
+      copyText(buildBoardText(p)).then(function () {
+        toast('📋 公示榜单已复制！直接粘贴到微信或群聊即可');
+      }).catch(function () { global.prompt('长按复制以下公示榜单：', buildBoardText(p)); });
+    } else if (act === 'realpay-view') {
+      st.curRpView = 'realpay';
+      renderRpModalBody(true);
+    } else if (act === 'back-main') {
+      st.curRpView = 'main';
+      renderRpModalBody(true);
+    } else if (act === 'copy-one') {
+      var amt = t.getAttribute('data-amt') || '0.00', nk = t.getAttribute('data-nick') || '';
+      copyText(amt).then(function () {
+        toast('已复制 ' + nk + ' 的金额 ' + amt + ' 元，去微信红包金额框粘贴吧');
+      }).catch(function () {});
+    } else if (act === 'open-app') {
+      var p2 = st.rpPools[rid];
+      var scheme = t.getAttribute('data-app') === 'alipay' ? 'alipays://platformapi/startapp' : 'weixin://';
+      if (p2) copyText(buildBoardText(p2)).catch(function () {});
+      try {
+        var a = doc.createElement('a');
+        a.href = scheme;
+        a.style.display = 'none';
+        doc.body.appendChild(a);
+        a.click();
+        setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 800);
+      } catch (eS) {}
+      setTimeout(function () {
+        if (doc.visibilityState === 'visible') {
+          toast('若未自动跳转，请手动切到微信/支付宝，按名单或已复制的金额发送即可');
+        }
+      }, 1500);
+    }
+  }
+
+  function grabFromRpPool(rid) {
+    var p = st.rpPools[rid];
+    if (!p || p.stub) { toast('红包信息同步中，稍等一下再点～'); return; }
+    if (!st.inRoom || !st.connected) { toast('还在连接联机服务器，连上就能抢～'); return; }
+    var oc = computeRpOutcome(p);
+    if (oc.iJoined) { renderRpModalBody(); return; }
+    if (oc.isFull) { toast('手慢一步，红包已被抢光啦'); checkRpTransitions(false); renderRpModalBody(); return; }
+    if (oc.isEnded) { toast('红包领取时间已到，看看公示榜吧'); checkRpTransitions(false); renderRpModalBody(); return; }
+    var cid = myUid + '_' + nowMs().toString(36) + '_' + randStr(4);
+    sendObj({ type: 'rpGrab', rid: rid, cid: cid, gt: nowMs(), nick: myNick });
+    // sendObj 本地同步处理 handleMsg，金额立即算出
+    var pNow = st.rpPools[rid];
+    var ocNow = pNow ? computeRpOutcome(pNow) : null;
+    if (ocNow && ocNow.myWon) {
+      playDing(true);
+      if (global.AppData) AppData.log('拼手气抢红包', '抢到 ¥' + fmtYuan(ocNow.myWon.fen) + '（' + (pNow.senderNick || '') + ' 的红包）');
+    } else {
+      playDing(false);
+    }
+    renderRpModalBody(true);
+    refreshRpWidgets();
+  }
+
+  /* ---------------- 顶部悬浮红包入口与飘落视觉 ---------------- */
+  function renderRpFloatPill() {
+    var box = $('mmoRpFloat');
+    if (!box) return;
+    if (!st.inRoom) { box.innerHTML = ''; return; }
+    var ps = recentRpPools();
+    var pick = null;
+    for (var i = 0; i < ps.length; i++) {
+      var oc = computeRpOutcome(ps[i]);
+      if (!oc.isEnded || (oc.iJoined || ps[i].senderU === myUid)) { pick = { p: ps[i], oc: oc }; break; }
+    }
+    if (!pick) { if (box.innerHTML) box.innerHTML = ''; box.__sig = ''; return; }
+    var p = pick.p, o = pick.oc;
+    var sig = p.rid + '|' + o.isEnded + '|' + o.grabbedCount;
+    if (box.__sig !== sig) {
+      box.__sig = sig;
+      box.innerHTML = '<button type="button" class="mmo-rp-float-pill" data-rp-act="open-float" data-rid="' + esc(p.rid) + '">' +
+        '<span class="rp-fp-txt"></span> <b></b><span class="rp-fp-tail"></span></button>';
+      var txtEl = box.querySelector('.rp-fp-txt');
+      if (txtEl) txtEl.textContent = '🧧 ' + p.senderNick + ' 的拼手气';
+    }
+    var cdEl = box.querySelector('.rp-fp-cd');
+    var tail = (o.isEnded ? '已公示' : ('剩 ' + Math.ceil(o.remainMs / 1000) + 's')) + ' · ' + (o.isEnded ? '看结果' : ('点我开（' + o.grabbedCount + '/' + p.count + '）'));
+    // 只改尾部文字节点，绝不替换按钮本身
+    var btnEl = box.querySelector('.mmo-rp-float-pill');
+    if (btnEl) {
+      var bEl = btnEl.querySelector('b');
+      if (!bEl) { bEl = doc.createElement('b'); btnEl.appendChild(bEl); btnEl.appendChild(doc.createTextNode(' · ')); }
+      var spanTail = btnEl.querySelector('.rp-fp-tail');
+      if (!spanTail) { spanTail = doc.createElement('span'); spanTail.className = 'rp-fp-tail'; btnEl.appendChild(spanTail); }
+      bEl.textContent = o.isEnded ? '已公示' : ('剩 ' + Math.ceil(o.remainMs / 1000) + 's');
+      spanTail.textContent = ' · ' + (o.isEnded ? '看结果' : ('点我开（' + o.grabbedCount + '/' + p.count + '）'));
+    }
+  }
+
+  function renderRoomRpList() {
+    var box = $('mmoRpList');
+    if (!box || !st.inRoom) { if (box) box.innerHTML = ''; return; }
+    var ps = recentRpPools().slice(0, 5);
+    if (!ps.length) {
+      if (!box.querySelector('.mmo-empty')) box.innerHTML = '<div class="mmo-empty" style="font-size:11px;padding:6px 4px">还没有人发红包，点上方「🧧 发红包」填个数和总额发一个吧！</div>';
+      return;
+    }
+    var sig = ps.map(function (p) { var oc = computeRpOutcome(p); return p.rid + ':' + oc.grabbedCount + ':' + oc.isEnded + ':' + oc.endReason + ':' + oc.iJoined; }).join(',');
+    if (box.__sig !== sig) {
+      box.__sig = sig;
+      box.innerHTML = ps.map(function (p) {
+        var oc = computeRpOutcome(p);
+        var btnTxt = oc.isEnded ? '公示' : (oc.iJoined ? '已领' : '抢');
+        return '<div class="mmo-rp-row" data-rp-act="open-float" data-rid="' + esc(p.rid) + '" role="button">' +
+          '<span class="mmo-rp-row-txt">¥' + fmtYuan(p.totalFen) + ' / ' + p.count + '个 <small data-rp-cd="' + esc(p.rid) + '"></small></span>' +
+          '<b class="mmo-rp-row-btn">' + btnTxt + '</b></div>';
+      }).join('');
+    }
+    ps.forEach(function (p) {
+      var cdEl = box.querySelector('[data-rp-cd="' + p.rid + '"]');
+      if (!cdEl) return;
+      var oc = computeRpOutcome(p);
+      var t = oc.isEnded ? (oc.endReason === 'full' ? '已抢完' : '已到期') : (oc.grabbedCount + '/' + p.count + ' · ' + Math.ceil(oc.remainMs / 1000) + 's');
+      if (cdEl.textContent !== t) cdEl.textContent = t;
+    });
+  }
+
+  function spawnVisualRpDrop(rid, idx) {
+    var layer = $('mmoRainLayer');
+    if (!layer) return;
+    var existing = layer.querySelectorAll('.mmo-drop.rp-vis');
+    if (existing.length >= 24) { if (existing[0] && existing[0].parentNode) existing[0].parentNode.removeChild(existing[0]); }
+    var btn = doc.createElement('button');
+    btn.type = 'button';
+    btn.className = 'mmo-drop rp-vis';
+    btn.style.left = (5 + Math.random() * 84).toFixed(1) + '%';
+    btn.style.animationDuration = (9.5 + Math.random() * 2.5).toFixed(2) + 's';
+    btn.style.animationDelay = (idx ? (Math.random() * 0.8) : 0).toFixed(2) + 's';
+    btn.innerHTML = '<span class="mmo-drop-top"></span><b>拼</b><small>点我开</small>';
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      openRpModal(rid);
+    });
+    layer.appendChild(btn);
+    setTimeout(function () { if (btn.parentNode) btn.parentNode.removeChild(btn); }, 13000);
+  }
+
+  function burstVisualRpDrops(rid, count) {
+    var n = Math.max(6, Math.min(18, Number(count) || 10));
+    for (var i = 0; i < n; i++) spawnVisualRpDrop(rid, i);
+  }
+
+  function tickRpLoop() {
+    if (!st.inRoom) return;
+    checkRpTransitions(false);
+    var ps = recentRpPools();
+    ps.forEach(function (p) {
+      var oc = computeRpOutcome(p);
+      if (!oc.isEnded) {
+        st.visualRains[p.rid] = { rid: p.rid, lastSpawn: (st.visualRains[p.rid] && st.visualRains[p.rid].lastSpawn) || 0 };
+        var vr = st.visualRains[p.rid], now = nowMs();
+        if (now - vr.lastSpawn > 900) {
+          vr.lastSpawn = now;
+          spawnVisualRpDrop(p.rid, 1);
+          if (Math.random() < 0.5) spawnVisualRpDrop(p.rid, 1);
+        }
+      } else {
+        delete st.visualRains[p.rid];
+      }
+    });
+    refreshRpWidgets();
+  }
+  setInterval(tickRpLoop, 500);
+
   /* ---------------- 发送动作 ---------------- */
   function sendChat(text) {
     var t = String(text || '').trim().slice(0, 80);
@@ -8733,22 +9574,9 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
     sendObj({ type: 'lantern', nick: myNick });
   }
 
-  function sendRedRain() {
-    if (!st.inRoom) return;
-    if (!st.connected) { toast('还在连接联机服务器，连上就能发红包雨～'); return; }
-    var now = nowMs();
-    if (now - st.rainCooldown < 5000) { toast('红包雨间隔 5 秒一次，让红包先飞一会儿～'); return; }
-    st.rainCooldown = now;
-    var totalPool = [88.88, 128, 166.66, 200][Math.floor(Math.random() * 4)];
-    var weights = [], sum = 0, i;
-    for (i = 0; i < 6; i++) { var w = 0.4 + Math.random() * 1.6; weights.push(w); sum += w; }
-    var raw = weights.map(function (w) { return Math.floor(totalPool * w / sum * 100) / 100; });
-    var diff = Math.round((totalPool - raw.reduce(function (a, b) { return a + b; }, 0)) * 100) / 100;
-    raw[0] = Math.round((raw[0] + diff) * 100) / 100;
-    // 打乱顺序让大额位置随机
-    for (var k = raw.length - 1; k > 0; k--) { var j = Math.floor(Math.random() * (k + 1)), tmp = raw[k]; raw[k] = raw[j]; raw[j] = tmp; }
-    var rid = 'r' + now.toString(36).slice(-7) + randStr(3).toLowerCase();
-    sendObj({ type: 'rain', rid: rid, amts: raw, nick: myNick });
+  function sendRedRain(opts) {
+    if (!opts) { openRpSendModal(); return false; }
+    return doSendRedPacket(opts);
   }
 
   function onLocalOpenGift(cfgIndex, title, center) {
@@ -9059,6 +9887,7 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
       '<button type="button" id="mmoHudLeave" class="mmo-hud-leave" title="退出联机房间">退出</button>' +
       '<div id="mmoJoy" class="mmo-joy"><div id="mmoJoyKnob" class="mmo-joy-knob"></div></div>' +
       '<div id="mmoBanner" class="mmo-banner"></div>' +
+      '<div id="mmoRpFloat" class="mmo-rp-float"></div>' +
       '<div id="mmoRainLayer" class="mmo-rain-layer"></div>';
     doc.body.appendChild(hud);
 
@@ -9077,7 +9906,7 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
         '<div class="mmo-field mmo-nick-compact"><input type="text" id="mmoNickInput" maxlength="18" class="mmo-input" placeholder="你的联机昵称"></div>' +
         '<div class="mmo-branch-card public">' +
           '<div class="mmo-branch-head"><b>🏮 联机大厅</b><span class="mmo-branch-badge pub">公共广场</span></div>' +
-          '<p class="mmo-branch-desc">不用邀请，所有人进来都在<b>同一个公共大厅</b>碰面！直接看到彼此小人、聊天、放烟花、祈愿、抢福气红包。</p>' +
+          '<p class="mmo-branch-desc">不用邀请，所有人进来都在<b>同一个公共大厅</b>碰面！直接看到彼此小人、聊天、放烟花、祈愿、拼手气抢红包。</p>' +
           '<button type="button" class="action-btn primary gate-btn-full mmo-hall-enter" id="mmoPublicHallBtn">🌐 进入公共联机大厅</button>' +
         '</div>' +
         '<div class="mmo-branch-card">' +
@@ -9104,7 +9933,7 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
         '<div class="mmo-status-row"><span id="mmoConnStatus">🟡 连接中...</span><span id="mmoPanelOnline">1 人在线</span></div>' +
         '<div class="mmo-act-grid">' +
           '<button type="button" class="mmo-act-btn" id="mmoActFire">🎆 一起放烟花<small>全房间同步绽放</small></button>' +
-          '<button type="button" class="mmo-act-btn red" id="mmoActRain">🧧 撒福气红包<small>6 个拼手速抢</small></button>' +
+          '<button type="button" class="mmo-act-btn red" id="mmoActRain">🧧 发红包<small>填个数和总额 · 拼手气</small></button>' +
           '<button type="button" class="mmo-act-btn" id="mmoActLantern">🏮 放祈愿天灯<small>12 盏升空飘远</small></button>' +
           '<button type="button" class="mmo-act-btn blue" id="mmoActCopy">📋 邀请好友进房<small>复制房间链接</small></button>' +
         '</div>' +
@@ -9116,7 +9945,7 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
         '<div class="mmo-nick-row">当前昵称：<b id="mmoCurNickLabel"></b> <button type="button" class="mmo-mini-edit" id="mmoChangeNickBtn">修改昵称</button> <span class="mmo-hint-keys">电脑可按 WASD / 方向键走动小人</span></div>' +
         '<div class="mmo-cols">' +
           '<div class="mmo-col"><div class="mmo-col-title">💬 房间动态与聊天</div><div id="mmoFeedList" class="mmo-feed-list"></div></div>' +
-          '<div class="mmo-col"><div class="mmo-col-title">🏆 福气榜</div><div id="mmoScoreList" class="mmo-score-list"></div><div class="mmo-col-title" style="margin-top:10px">👥 成员</div><div id="mmoMemberList" class="mmo-member-list"></div></div>' +
+          '<div class="mmo-col"><div class="mmo-col-title">🧧 拼手气红包</div><div id="mmoRpList" class="mmo-rp-list"></div><div class="mmo-col-title" style="margin-top:10px">🏆 福气榜</div><div id="mmoScoreList" class="mmo-score-list"></div><div class="mmo-col-title" style="margin-top:10px">👥 成员</div><div id="mmoMemberList" class="mmo-member-list"></div></div>' +
         '</div>' +
         '<div class="mmo-panel-foot">' +
           '<button type="button" class="action-btn primary" id="mmoContinueBtn">继续玩 3D 场景</button>' +
@@ -9312,7 +10141,7 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
     injectOverlayDOM();
     $('mmoPanelRoomId').textContent = (st.roomId === PUBLIC_HALL_ID ? '公共大厅 #' : '#') + st.roomId;
     $('mmoCurNickLabel').textContent = myNick;
-    updateStatusUI(); renderFeedList(); updateScoreList(); updateMemberList();
+    updateStatusUI(); renderFeedList(); updateScoreList(); updateMemberList(); renderRoomRpList();
     $('mmoRoomPanel').classList.add('show');
   }
   function closeRoomPanel() { var m = $('mmoRoomPanel'); if (m) m.classList.remove('show'); }
@@ -9341,7 +10170,7 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
 
   function copyRoomLink() {
     var link = roomLink(st.roomId, st.festId || global.__FEST_ID);
-    var msg = '🌐 来我的「全年节日星愿树」联机房间 #' + st.roomId + ' 一起玩！点链接直接进（能同屏走动、放烟花、抢福气红包）：\n' + link;
+    var msg = '🌐 来我的「全年节日星愿树」联机房间 #' + st.roomId + ' 一起玩！点链接直接进（能同屏走动、放烟花、拼手气抢红包）：\n' + link;
     copyText(msg).then(function () {
       toast('🔗 房间链接已复制！直接发给朋友就能一起进房');
       pushFeed('📋 已复制房间邀请链接（' + link.slice(0, 48) + '…）', 'sys');
@@ -9404,7 +10233,7 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
     var arr = Object.keys(st.scores).map(function (k) { return { u: k, nick: st.scores[k].nick || '旅人', score: st.scores[k].score }; });
     arr.sort(function (a, b) { return b.score - a.score; });
     if (!arr.length) {
-      box.innerHTML = '<div class="mmo-empty">点击「🧧 撒福气红包」开抢，第一名就是你！</div>';
+      box.innerHTML = '<div class="mmo-empty">点「🧧 发红包」填个数和总额，大家一起拼手气！</div>';
       return;
     }
     box.innerHTML = arr.slice(0, 10).map(function (it, i) {
@@ -9433,6 +10262,7 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
     st.festId = festId || global.__FEST_ID || 'newyear';
     st.topic = roomTopic(st.roomId);
     st.peers = {}; st.scores = {}; st.drops = {}; st.knownRains = {}; st.feed = []; st.eventLog = []; st.skyLanterns = []; st.bursts = [];
+    st.rpPools = {}; st.visualRains = {}; st.rpEndedSent = {}; st.curRpModalRid = '';
     st.x = 0; st.z = 4.0; st.ry = 0.3;
     doc.body.classList.add('mmo-in-room');
     var hud = $('mmoHud');
@@ -9462,8 +10292,9 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
       });
       // 每 ~4 秒做一次轻量反熵同步（补齐迟到者/丢包的红包归属，scores 保持全网一致）
       st._syncTick = (st._syncTick || 0) + 1;
-      if (st._syncTick % 14 === 1 && st.connected) {
-        sendObj({ type: 'sync', nick: myNick, rn: compactRains(), cl: compactMyClaims() });
+      if (st._syncTick % 7 === 1 && st.connected) {
+        var rpsyncT = compactRpForSync();
+        sendObj({ type: 'sync', nick: myNick, rn: compactRains(), cl: compactMyClaims(), rp: rpsyncT.p, rc: rpsyncT.c });
       }
       updateOnlineHUD();
       if (removed || $('mmoRoomPanel').classList.contains('show')) {
@@ -9483,6 +10314,9 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
     clearInterval(st.moveTimer); st.moveTimer = null;
     cleanupClient();
     st.peers = {}; st.drops = {}; st.scores = {}; st.knownRains = {};
+    st.rpPools = {}; st.visualRains = {}; st.rpEndedSent = {}; st.curRpModalRid = '';
+    ['mmoRpSendModal', 'mmoRpOpenModal'].forEach(function (id) { var el = $(id); if (el) el.classList.remove('show'); });
+    var rpf = $('mmoRpFloat'); if (rpf) rpf.innerHTML = '';
     clearTagLayer();
     doc.body.classList.remove('mmo-in-room');
     var hud = $('mmoHud'); if (hud) hud.classList.remove('active');
@@ -9601,7 +10435,8 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
         myUid: myUid, nick: myNick, pos: { x: st.x, z: st.z, ry: st.ry },
         online: onlineCount(), peers: peersCopy, scores: st.scores, drops: dropsInfo,
         feed: st.feed.map(function (f) { return f.text; }), eventLog: st.eventLog.slice(), 
-        skyLanternCount: st.skyLanterns.length, mqttLoaded: !!global.mqtt, 
+        skyLanternCount: st.skyLanterns.length, mqttLoaded: !!global.mqtt,
+        rpPools: recentRpPools().map(function (p) { var oc = computeRpOutcome(p); return { rid: p.rid, count: p.count, totalFen: p.totalFen, endAt: p.endAt, isEnded: oc.isEnded, endReason: oc.endReason, winners: oc.byFen.map(function (w) { return { u: w.u, nick: w.nick, fen: w.fen }; }), remainFen: oc.remainFen }; }),
       };
     }
   };
