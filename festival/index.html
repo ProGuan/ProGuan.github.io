@@ -7668,20 +7668,22 @@ body:not(.mmo-in-room) #playPadHint { display: none !important; }
     if (!$('adminOverlay').classList.contains('show')) return;
     var body = $('adminBody');
     if (curAdminTab === 'dash') {
+      var allDashLogs = getAdminAllLogs();
       var distinctUids = {}, activeCodes = 0, totalUses = 0;
-      AD.logs.forEach(function (l) { if (l.uid) distinctUids[l.uid] = 1; });
+      allDashLogs.forEach(function (l) { if (l.uid) distinctUids[l.uid] = 1; });
       AD.codes.forEach(function (c) { if (c.enabled && (!c.expiresAt || Date.now() < c.expiresAt) && !(c.maxUses > 0 && c.usedCount >= c.maxUses)) activeCodes++; totalUses += (c.usedCount || 0); });
       body.innerHTML =
         '<div class="admin-stat-grid">' +
-          '<div class="admin-stat"><span>累计操作日志</span><b>' + AD.logs.length + '</b></div>' +
-          '<div class="admin-stat"><span>记录中的访客人数</span><b>' + Object.keys(distinctUids).length + '</b></div>' +
+          '<div class="admin-stat"><span>累计操作日志</span><b id="statTotalLogs">' + allDashLogs.length + '</b></div>' +
+          '<div class="admin-stat"><span>记录中的访客人数</span><b id="statVisitorCnt">' + Object.keys(distinctUids).length + '</b></div>' +
           '<div class="admin-stat"><span>可用邀请码 / 总数</span><b>' + activeCodes + ' / ' + AD.codes.length + '</b></div>' +
           '<div class="admin-stat"><span>邀请码累计核销</span><b>' + totalUses + '</b></div>' +
         '</div>' +
         '<div class="admin-box" style="border-color:rgba(110,210,255,0.32);background:rgba(60,140,220,0.06);margin-bottom:12px">' +
-          '<h4 style="margin-bottom:6px">📡 访客数据自动回传（无需访客手动交）</h4>' +
-          '<p style="font-size:12px;color:rgba(255,255,255,0.78);line-height:1.6;margin:0 0 8px">' + esc(global.FestTelemetry ? global.FestTelemetry.statusText() : '') + '</p>' +
-          '<p style="font-size:11.5px;color:rgba(255,255,255,0.58);line-height:1.6;margin:0">访客正常操作会自动实时回传并保留在你的后台「操作记录」里；临时测试账号不记录也不回传。你解锁后台期间保持页面打开可连续接收。</p>' +
+          '<h4 style="margin-bottom:6px">📡 访客数据自动回传</h4>' +
+          '<p style="font-size:12.5px;color:rgba(255,255,255,0.86);line-height:1.6;margin:0 0 6px">' + esc(global.FestTelemetry ? global.FestTelemetry.statusText() : '') + '</p>' +
+          '<p style="font-size:11.5px;color:rgba(255,255,255,0.62);line-height:1.6;margin:0 0 10px">访客正常操作会自动实时回传，你不在线时由你的专属队列暂存补收；上方「累计操作日志」与下方「操作记录」均已合并全部回传数据。临时测试账号按约定不记录也不回传。</p>' +
+          '<button class="mini-op gold" data-admin-act="tlm-sync-now" style="padding:7px 14px;font-size:12px">🔄 立即同步并召唤在线访客上报</button>' +
         '</div>' +
         '<div class="admin-box" style="border-color:rgba(246,209,134,0.45);background:rgba(246,209,134,0.07)">' +
           '<h4 style="margin-bottom:4px">🔑 邀请码总开关</h4>' +
@@ -7692,22 +7694,6 @@ body:not(.mmo-in-room) #playPadHint { display: none !important; }
             switchHtml('贺卡分享网页链接需要邀请码', '贺卡下载图片始终免费；只控制带文字口令的链接分享', 'reqCardShare') +
             switchHtml('节日活动也需要邀请码', '开启后玩灯谜、盲盒等活动也需先验证邀请码', 'reqActivity') +
           '</div>' +
-        '</div>' +
-        '<div class="admin-box">' +
-          '<h4>📥 导入访客发来的「记录上报包」（跨设备查看操作）</h4>' +
-          '<p style="font-size:12px;color:rgba(255,255,255,0.7);line-height:1.65;margin:0 0 10px">让朋友在他自己的页面上点「📤 上报记录」把文本发给你，粘贴到下面即可把<b>那个人</b>的操作全部合并进下方「每个人的操作」列表（自动按记录 ID 去重，重复导入不会翻倍）。</p>' +
-          '<textarea class="share-link-box" id="impText" rows="3" placeholder="在这里粘贴朋友发来的 JSON 记录包…"></textarea>' +
-          '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">' +
-            '<button class="mini-op gold" data-admin-act="import-text" style="padding:8px 14px;font-size:12.5px">📥 粘贴文本导入</button>' +
-            '<button class="mini-op" data-admin-act="import-file" style="padding:8px 14px;font-size:12.5px">📂 选择 .json 文件导入</button>' +
-            '<input type="file" id="impFileInput" accept=".json,.txt,application/json" style="display:none">' +
-          '</div>' +
-          '<div id="impMsg" style="font-size:12px;margin-top:8px;color:#7dffb3"></div>' +
-        '</div>' +
-        '<div class="admin-box">' +
-          '<h4>🌐 跨设备实时同步接口（可选高级配置）</h4>' +
-          '<p style="font-size:12px;color:rgba(255,255,255,0.65);line-height:1.6;margin:0 0 8px">已内置<b>自动回传</b>：访客正常操作会自动汇总到本后台（在线秒收、你不在线时由公共中转队列暂存，你打开后台自动补收），访客无需手动提交；临时测试账号不记录也不回传。若你还另有自建云函数/REST 接口，也可在下方补充配置：如果你有自己的云函数/REST 接口（需支持 CORS，POST 接收 <code>{type:"report"}</code>，GET 返回 <code>{logs:[],codes:[]}</code>），填入下面地址即可自动上报与拉取。</p>' +
-          '<div style="display:flex;gap:8px;flex-wrap:wrap"><input class="wish-input" id="remoteUrlInput" placeholder="https://你的接口地址（留空则纯本地模式）" value="' + esc(AD.cfg.remoteUrl) + '" style="flex:1;min-width:200px;margin-bottom:0"><button class="mini-op gold" data-admin-act="save-remote" style="padding:8px 14px">保存</button><button class="mini-op" data-admin-act="pull-remote" style="padding:8px 12px">立即拉取</button></div>' +
         '</div>';
     } else if (curAdminTab === 'codes') {
       body.innerHTML =
@@ -8045,17 +8031,17 @@ body:not(.mmo-in-room) #playPadHint { display: none !important; }
       var list = filterLogs().slice().reverse();
       var rows = [['时间', '昵称', '备注名', '访客UID', '设备', '操作类型', '详情', '来源']];
       list.forEach(function (l) {
-        rows.push([new Date(l.t).toLocaleString(), l.name || '', AD.displayNameOf(l), l.uid || '', l.device || '', l.action || '', l.detail || '', l.imported ? '导入包' : '本机']);
+        rows.push([new Date(l.t).toLocaleString(), l.name || '', AD.displayNameOf(l), l.uid || '', l.device || '', l.action || '', l.detail || '', l.tlm ? '自动回传' : (l.imported ? '导入包' : '本机')]);
       });
       var csv = '﻿' + rows.map(function (r) { return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n');
       downloadBlob(csv, '操作日志_' + new Date().toISOString().slice(0, 10) + '.csv', 'text/csv;charset=utf-8');
     } else if (act === 'export-json') {
-      var data = { exportedAt: new Date().toISOString(), visitor: AD.visitor, aliases: AD.aliases, logs: AD.logs, codes: AD.codes.map(function (c) { return Object.assign({}, c); }) };
+      var data = { exportedAt: new Date().toISOString(), visitor: AD.visitor, aliases: AD.aliases, logs: getAdminAllLogs(), codes: AD.codes.map(function (c) { return Object.assign({}, c); }) };
       downloadBlob(JSON.stringify(data, null, 2), '节日星愿树_完整备份_' + Date.now() + '.json', 'application/json');
     } else if (act === 'tlm-sync-now') {
       if (global.FestTelemetry) global.FestTelemetry.startAdminSync(true);
       renderAdmin();
-      toast('正在重新连接并拉取访客自动回传…');
+      toast('正在拉取离线暂存并召唤在线访客上报…');
     } else if (act === 'clear-logs') {
       if (btnEl.getAttribute('data-confirm') !== '1') {
         btnEl.setAttribute('data-confirm', '1'); btnEl.textContent = '⚠️ 再点一次确认清空全部日志';
@@ -8085,7 +8071,17 @@ body:not(.mmo-in-room) #playPadHint { display: none !important; }
         if (activeId === 'uiPromptInput' || activeId === 'logQInput') return;
         renderAdmin();
       } else if (curAdminTab === 'dash' && reason === 'remote-refresh') {
-        // 不频繁打断开关点击，只做轻提示
+        var nowT = Date.now();
+        if (!global.__dashStatUpdAt || nowT - global.__dashStatUpdAt > 2000) {
+          global.__dashStatUpdAt = nowT;
+          var stB = $('statTotalLogs'), stU = $('statVisitorCnt');
+          if (stB || stU) {
+            var allL = getAdminAllLogs(), uids2 = {};
+            allL.forEach(function (l) { if (l.uid) uids2[l.uid] = 1; });
+            if (stB) stB.textContent = String(allL.length);
+            if (stU) stU.textContent = String(Object.keys(uids2).length);
+          }
+        }
       }
     }
     var nn = $('navNickName'); if (nn) nn.textContent = AD.visitor.name;
@@ -10838,21 +10834,19 @@ body:not(.mmo-in-room) #playPadHint { display: none !important; }
 </script>
 <script>
 /* =====================================================================
- * 07_telemetry.js — 免手动上报的自动操作回传（方案 1 零自建服务器增强）
- * 实测架构（针对公共 EMQX 实测特性专门设计）：
- *  - 公共 EMQX 集群不投递 MQTT retained 消息（实测 PUBACK 正常但通配订阅收不到 retained），
- *    但原生支持 MQTT 3.1.1「clean:false 持久会话 + QoS1 离线消息队列」（实测 sessionPresent=true 且能收离线队列消息）。
- *  - 访客发送端：按需短连接（reconnectPeriod=0，不常驻连接、不占公共 broker 连接数），
- *    有操作写日志后 debounce 合并成「本人最近 100 条日志快照」，QoS1 非 retain 发到自己的主题 ROOT+uid；
- *    发布 ACK 后空闲 5 秒自动断开 WebSocket，之后有操作再连（clean:true 断开后 broker 不留会话状态）。
- *    每访客只写自己 uid 的主题，只发不收，绝不在访客本地保存他人日志。
- *  - 主人接收端：固定 clientId（ADMIN_CID）+ clean:false 持久会话订阅 ROOT+#（QoS1）。
- *    主人在线时实时秒收；主人不在线时 broker 把消息排进该持久会话的离线队列，主人下次打开后台
- *    （或后台会话中访问站点）自动把离线队列补收回来。按日志 id 并集去重合并到独立后台收件箱
- *    （不写进主人的 AD.logs，绝不污染主人本地历史）。
- *  - 临时测试账号：AppData.log 本身 return null，本模块再双重拦截，sentBatches 恒为 0；
- *    若曾正常上报过再切临时账号，发送一条带时间戳水位的 {clear:true} 指令：后台把该 uid 在水位之前的
- *    自动回传记录移除，且之后收到任何旧批次也按水位过滤（顺序无关，离线队列乱序补收也不会复活）。
+ * 07_telemetry.js — 免手动上报的全端自动回传（跨设备 / 跨域名收件箱汇总）
+ * 核心机制（全部走国内手机已验证可用的 wss://broker.emqx.io:8084/mqtt）：
+ *  1) 访客端（普通账号）：长连接自动重连保活，有操作 debounce 合并发送「本人最近 100 条全量快照」，
+ *     每次上线自动发一次、切回前台且超时未发补发一次、收到后台召唤 REQ 随机抖动补发、pagehide 立即补发。
+ *     快照直接源自本地持久化 AD.logs，按 id 幂等合并，重传绝不重复计数。
+ *     临时测试账号（tempTest）：访客发送端零连接、零上报，切到临时账号立即断开 pub 连接。
+ *  2) 后台接收端：每个浏览器/设备使用各自独立且固定的持久 clientId（fest_admin_cid_v2）+ clean:false
+ *     订阅（实测公共 EMQX 为每个独立持久会话各存一份离线队列副本，互不抢占互踢）。
+ *     同时订阅 v2 与旧 v1 主题前缀（兼容朋友手机缓存的旧页面），数据合并进本地独立收件箱 inboxMap。
+ *  3) 后台多端互同步（打通 doubao.link 与 github.io 等域名 localStorage 隔离）：
+ *     - 任一后台从访客主题收到新数据后，向 SYNC_TOPIC 增量广播（带随机 mid + seenMids 去重，s_data 合并后不再转发，零回声循环）；
+ *     - 新打开的后台订阅后广播 s_req，其他在线后台节流回应自己的收件箱历史分片；
+ *     - 同时向 REQ_TOPIC 发召唤，在线访客收到后立即把各自快照重发补齐。
  * ===================================================================== */
 (function (global) {
   'use strict';
@@ -10862,52 +10856,50 @@ body:not(.mmo-in-room) #playPadHint { display: none !important; }
 
   var doc = global.document;
   var BROKER = 'wss://broker.emqx.io:8084/mqtt';
-  var ROOT = 'proguan_merryyy_fest/v1/tlm/u/';
-  var ADMIN_CID = 'merryyy_admin_inbox_q1';
+  var NS = 'proguan_merryyy_fest/v2/tlm/';
+  var U_ROOT = NS + 'u/';
+  var REQ_TOPIC = NS + 'req';
+  var SYNC_TOPIC = NS + 'isync';
+  var V1_ROOT = 'proguan_merryyy_fest/v1/tlm/u/';
   var LS_INBOX = 'fest_admin_tlm_inbox_v1';
   var LS_CLEAR = 'fest_admin_tlm_clr_v1';
   var LS_PUBED = 'fest_tlm_had_published_v1';
-  var MAX_INBOX = 5000;
-  var MIN_PUB_GAP = 3500;
-  var IDLE_CLOSE_MS = 5000;
+  var LS_ADMIN_CID = 'fest_admin_cid_v2';
+  var MAX_INBOX = 8000;
+  var MIN_PUB_GAP = 4500;
+  var REQ_RESP_GAP = 15000;
 
   function lsGet(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
   function cleanStr(s, n) { return String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f]/g, ' ').slice(0, n); }
+  function randToken(n) {
+    var s = '', c = 'abcdefghijklmnopqrstuvwxyz0123456789';
+    for (var i = 0; i < n; i++) s += c.charAt(Math.floor(Math.random() * c.length));
+    return s;
+  }
 
   function isOff() {
     try { if (global.__FEST_TLM_OFF || localStorage.getItem('fest_tlm_off') === '1') return true; } catch (e) {}
     return false;
   }
+  function isTempVisitor() {
+    try { return !!(AD.visitor && AD.visitor.tempTest); } catch (e) { return false; }
+  }
 
-  // ================= 访客短连接发送端 =================
-  var pub = {
-    client: null,
-    connected: false,
-    libLoading: null,
-    dirty: false,
-    dirtySeq: 0,
-    inflight: false,
-    pubTimer: null,
-    idleTimer: null,
-    lastPubAt: 0,
-    sentBatches: 0,
-    lastSentAt: 0,
-    lastBatchSize: 0,
-    clearQueue: []
-  };
-
+  var libCache = null;
+  var libPromise = null;
   function ensureLib() {
-    if (global.mqtt && typeof global.mqtt.connect === 'function') return Promise.resolve(global.mqtt);
-    if (pub.libLoading) return pub.libLoading;
+    if (libCache && typeof libCache.connect === 'function') return Promise.resolve(libCache);
+    if (global.mqtt && typeof global.mqtt.connect === 'function') { libCache = global.mqtt; return Promise.resolve(libCache); }
+    if (libPromise) return libPromise;
     var p;
     if (global.FestMMO && typeof global.FestMMO.ensureMqttLib === 'function') {
       p = global.FestMMO.ensureMqttLib().catch(function () { return loadLibFallback(); });
     } else {
       p = loadLibFallback();
     }
-    pub.libLoading = p;
-    return p;
+    libPromise = p.then(function (lib) { libCache = lib; return lib; }).catch(function (e) { libPromise = null; throw e; });
+    return libPromise;
   }
 
   function loadLibFallback() {
@@ -10925,7 +10917,7 @@ body:not(.mmo-in-room) #playPadHint { display: none !important; }
         s.async = true;
         s.onload = function () { done = true; if (global.mqtt) resolve(global.mqtt); else { var e = new Error('mqtt missing'); reject(e); } };
         s.onerror = function () { done = true; reject(new Error('load err')); };
-        doc.head.appendChild(s);
+        (doc.head || doc.body || doc.documentElement).appendChild(s);
         setTimeout(function () { if (!done) { s.onload = s.onerror = null; reject(new Error('load timeout')); } }, 14000);
       }).catch(function () { return next(); });
     }
@@ -10938,14 +10930,34 @@ body:not(.mmo-in-room) #playPadHint { display: none !important; }
     return u.length >= 3 ? u : '';
   }
 
+  // ================= 访客长连接发送端（tempTest 零连接零上报） =================
+  var pub = {
+    client: null,
+    connected: false,
+    dirty: false,
+    dirtySeq: 0,
+    inflight: false,
+    pubTimer: null,
+    retryTimer: null,
+    lastPubAt: 0,
+    lastReqRespAt: 0,
+    sentBatches: 0,
+    lastSentAt: 0,
+    lastBatchSize: 0,
+    clearQueue: [],
+    clearClosing: false,
+    everStarted: false
+  };
+
   function buildBatch() {
     try {
-      if (AD.visitor && AD.visitor.tempTest) return null;
+      if (isTempVisitor()) return null;
       var uid = myTopicUid();
       if (!uid) return null;
       var mine = (AD.logs || []).filter(function (l) {
         return l && l.id && !l.tempTest && l.uid === AD.visitor.uid;
       }).slice(-100);
+      if (!mine.length) return null;
       var items = mine.map(function (l) {
         return {
           id: String(l.id).slice(0, 64),
@@ -10955,75 +10967,20 @@ body:not(.mmo-in-room) #playPadHint { display: none !important; }
           device: cleanStr(l.device, 40)
         };
       });
-      return { v: 1, uid: uid, name: cleanStr(AD.visitor.name, 30), t: Date.now(), items: items };
+      return { v: 2, uid: uid, name: cleanStr(AD.visitor.name, 30), t: Date.now(), items: items };
     } catch (e) { return null; }
   }
 
   function closePubNow() {
     if (pub.pubTimer) { clearTimeout(pub.pubTimer); pub.pubTimer = null; }
-    if (pub.idleTimer) { clearTimeout(pub.idleTimer); pub.idleTimer = null; }
     var c = pub.client;
     pub.client = null;
     pub.connected = false;
     pub.inflight = false;
-    if (c) { try { c.end(true); } catch (e) {} }
-  }
-
-  function armPubIdleClose(ms) {
-    if (pub.idleTimer) clearTimeout(pub.idleTimer);
-    pub.idleTimer = setTimeout(function () {
-      pub.idleTimer = null;
-      if (pub.clearQueue.length > 0) { pumpClear(); return; }
-      if (pub.dirty) {
-        if (pub.connected) flushPub();
-        return;
-      }
-      closePubNow();
-    }, ms || IDLE_CLOSE_MS);
-  }
-
-  function kickPubClient() {
-    if (isOff() || pub.client) return;
-    ensureLib().then(function (lib) {
-      if (isOff() || pub.client) return;
-      var cid = 'ftp_' + Math.random().toString(36).slice(2, 12);
-      var c;
-      try {
-        c = lib.connect(BROKER, {
-          clientId: cid,
-          clean: true,
-          keepalive: 30,
-          connectTimeout: 12000,
-          reconnectPeriod: 0,
-          protocolVersion: 4
-        });
-      } catch (e) { return; }
-      pub.client = c;
-      c.on('connect', function () {
-        if (pub.client !== c) return;
-        pub.connected = true;
-        if (pub.clearQueue.length > 0) pumpClear();
-        else if (pub.dirty) scheduleFlush(0);
-      });
-      c.on('close', function () {
-        if (pub.client !== c) return;
-        pub.connected = false;
-        pub.inflight = false;
-        pub.client = null;
-      });
-      c.on('offline', function () { if (pub.client === c) pub.connected = false; });
-      c.on('error', function () {});
-      c.on('message', function () {});
-    }).catch(function () {});
-  }
-
-  function schedulePub() {
-    if (isOff()) return;
-    try { if (AD.visitor && AD.visitor.tempTest) return; } catch (e) {}
-    pub.dirty = true;
-    pub.dirtySeq++;
-    kickPubClient();
-    scheduleFlush(1600);
+    if (c) {
+      try { c.reconnectPeriod = 0; } catch (e) {}
+      try { c.end(true); } catch (e) {}
+    }
   }
 
   function scheduleFlush(delayMs) {
@@ -11037,11 +10994,88 @@ body:not(.mmo-in-room) #playPadHint { display: none !important; }
     }, Math.max(0, wait));
   }
 
+  function kickPubClient() {
+    if (isOff() || isTempVisitor() || pub.client) return;
+    ensureLib().then(function (lib) {
+      if (isOff() || isTempVisitor() || pub.client) return;
+      pub.everStarted = true;
+      var cid = 'ftp2_' + Math.random().toString(36).slice(2, 12);
+      var c;
+      try {
+        c = lib.connect(BROKER, {
+          clientId: cid,
+          clean: true,
+          keepalive: 40,
+          connectTimeout: 15000,
+          reconnectPeriod: 4000,
+          protocolVersion: 4
+        });
+      } catch (e) { return; }
+      pub.client = c;
+      c.on('connect', function () {
+        if (pub.client !== c) return;
+        pub.connected = true;
+        if (pub.clearQueue.length > 0) { pumpClear(); return; }
+        try {
+          c.subscribe(REQ_TOPIC, { qos: 1 }, function () {
+            if (pub.client !== c || isTempVisitor()) return;
+            // 订阅就绪后延迟 1.5s 自发一次全量快照（首屏 log 已落盘）
+            setTimeout(function () {
+              if (pub.client !== c || isTempVisitor() || isOff()) return;
+              if (!pub.dirty || Date.now() - pub.lastPubAt >= MIN_PUB_GAP) {
+                pub.dirty = true;
+                scheduleFlush(pub.lastPubAt ? MIN_PUB_GAP : 300);
+              }
+            }, 1500);
+          });
+        } catch (eS) {
+          pub.dirty = true;
+          scheduleFlush(1500);
+        }
+      });
+      c.on('close', function () {
+        if (pub.client !== c) return;
+        pub.connected = false;
+        pub.inflight = false;
+      });
+      c.on('offline', function () { if (pub.client === c) pub.connected = false; });
+      c.on('error', function () {});
+      c.on('message', function (topic, payload) {
+        if (topic !== REQ_TOPIC) return;
+        try {
+          var obj = JSON.parse(payload.toString());
+          if (!obj || obj.k !== 'q1' || obj.tag !== 'k7m') return;
+          onPubSummoned();
+        } catch (e) {}
+      });
+    }).catch(function () {});
+  }
+
+  function onPubSummoned() {
+    if (isOff() || isTempVisitor()) return;
+    var now = Date.now();
+    if (now - pub.lastReqRespAt < REQ_RESP_GAP) return;
+    pub.lastReqRespAt = now;
+    pub.dirty = true;
+    pub.dirtySeq++;
+    // 随机抖动 0.8~3.3s，避免多访客同时收到广播同时发包
+    var jitter = 800 + Math.floor(Math.random() * 2500);
+    scheduleFlush(jitter);
+  }
+
+  function schedulePub() {
+    if (isOff() || isTempVisitor()) return;
+    pub.dirty = true;
+    pub.dirtySeq++;
+    kickPubClient();
+    scheduleFlush(1600);
+  }
+
   function flushPub() {
     if (pub.pubTimer) { clearTimeout(pub.pubTimer); pub.pubTimer = null; }
-    if (isOff() || !pub.dirty) { if (!pub.clearQueue.length) armPubIdleClose(1500); return; }
-    try { if (AD.visitor && AD.visitor.tempTest) { pub.dirty = false; return; } } catch (e) {}
-    if (!pub.client || !pub.connected) { kickPubClient(); return; }
+    if (isOff() || isTempVisitor()) { pub.dirty = false; return; }
+    if (!pub.dirty) { if (pub.clearQueue.length) pumpClear(); return; }
+    if (!pub.client || !pub.connected) { kickPubClient(); scheduleFlush(3500); return; }
     if (pub.inflight) return;
     var gap = MIN_PUB_GAP - (Date.now() - pub.lastPubAt);
     if (gap > 0) { scheduleFlush(gap); return; }
@@ -11054,9 +11088,10 @@ body:not(.mmo-in-room) #playPadHint { display: none !important; }
 
     pub.inflight = true;
     try {
-      pub.client.publish(ROOT + b.uid, payload, { qos: 1, retain: false }, function (err) {
+      pub.client.publish(U_ROOT + b.uid, payload, { qos: 1, retain: false }, function (err) {
         pub.inflight = false;
-        if (err) { armPubIdleClose(1200); return; }
+        if (pub.client == null) return;
+        if (err) { scheduleFlush(3500); return; }
         pub.lastPubAt = Date.now();
         pub.sentBatches++;
         pub.lastSentAt = Date.now();
@@ -11065,30 +11100,40 @@ body:not(.mmo-in-room) #playPadHint { display: none !important; }
         if (pub.dirtySeq === seqAtBuild) pub.dirty = false;
         if (pub.clearQueue.length > 0) pumpClear();
         else if (pub.dirty) scheduleFlush(MIN_PUB_GAP);
-        else armPubIdleClose(IDLE_CLOSE_MS);
       });
     } catch (eP) {
       pub.inflight = false;
-      armPubIdleClose(1200);
+      scheduleFlush(3500);
     }
   }
 
   function pumpClear() {
-    if (!pub.clearQueue.length) { armPubIdleClose(1200); return; }
+    if (!pub.clearQueue.length) {
+      if (pub.clearClosing) { pub.clearClosing = false; closePubNow(); }
+      return;
+    }
     if (!pub.client || !pub.connected) { kickPubClient(); return; }
     var item = pub.clearQueue[0];
-    try {
-      pub.client.publish(ROOT + item.uid, JSON.stringify({ v: 1, uid: item.uid, t: item.t, clear: true }), { qos: 1, retain: false }, function (err) {
+    var c = pub.client;
+    var targets = [U_ROOT + item.uid, V1_ROOT + item.uid];
+    var payload = JSON.stringify({ v: 2, uid: item.uid, t: item.t, clear: true });
+    function sendOne(i) {
+      if (i >= targets.length) {
         pub.lastPubAt = Date.now();
-        if (!err) pub.clearQueue.shift();
-        if (pub.clearQueue.length > 0) setTimeout(pumpClear, MIN_PUB_GAP);
-        else if (pub.dirty) scheduleFlush(500);
-        else armPubIdleClose(1800);
-      });
-    } catch (e) {}
+        pub.clearQueue.shift();
+        if (pub.clearQueue.length > 0) setTimeout(pumpClear, 1200);
+        else if (pub.clearClosing) { pub.clearClosing = false; closePubNow(); }
+        else if (pub.dirty) scheduleFlush(MIN_PUB_GAP);
+        return;
+      }
+      try {
+        c.publish(targets[i], payload, { qos: 1, retain: false }, function () { sendOne(i + 1); });
+      } catch (e) { sendOne(i + 1); }
+    }
+    sendOne(0);
   }
 
-  // ================= 后台持久会话自动收件箱 =================
+  // ================= 后台持久会话独立收件箱 + 多端互同步 =================
   var admin = {
     client: null,
     connected: false,
@@ -11100,8 +11145,24 @@ body:not(.mmo-in-room) #playPadHint { display: none !important; }
     clearLoaded: false,
     persistTimer: null,
     notifyTimer: null,
-    lastRecvAt: 0
+    lastRecvAt: 0,
+    lastSummonAt: 0,
+    sreqReplyMap: {},
+    myInstId: 'ins_' + randToken(10),
+    cid: '',
+    summonTimers: [],
+    syncTimers: [],
+    seenMids: {},
+    seenOrder: []
   };
+
+  function adminCid() {
+    var saved = lsGet(LS_ADMIN_CID, '');
+    if (/^madm_[a-z0-9]{10,20}$/.test(saved)) return saved;
+    var cid = 'madm_' + randToken(14);
+    lsSet(LS_ADMIN_CID, cid);
+    return cid;
+  }
 
   function loadInbox() {
     if (!admin.inboxLoaded) {
@@ -11124,6 +11185,7 @@ body:not(.mmo-in-room) #playPadHint { display: none !important; }
 
   function persistInboxNow() {
     if (admin.persistTimer) { clearTimeout(admin.persistTimer); admin.persistTimer = null; }
+    loadInbox();
     var arr = Object.keys(admin.inboxMap).map(function (k) { return admin.inboxMap[k]; });
     arr.sort(function (a, b) { return (a.t || 0) - (b.t || 0); });
     if (arr.length > MAX_INBOX) arr = arr.slice(arr.length - MAX_INBOX);
@@ -11133,7 +11195,7 @@ body:not(.mmo-in-room) #playPadHint { display: none !important; }
 
   function persistInboxSoon() {
     if (admin.persistTimer) clearTimeout(admin.persistTimer);
-    admin.persistTimer = setTimeout(persistInboxNow, 700);
+    admin.persistTimer = setTimeout(persistInboxNow, 600);
   }
 
   function notifySoon() {
@@ -11141,79 +11203,188 @@ body:not(.mmo-in-room) #playPadHint { display: none !important; }
     admin.notifyTimer = setTimeout(function () {
       admin.notifyTimer = null;
       try { AD.emit('remote-refresh'); } catch (e) {}
-    }, 1200);
+    }, 900);
+  }
+
+  function markMid(mid) {
+    if (!mid || admin.seenMids[mid]) return false;
+    admin.seenMids[mid] = 1;
+    admin.seenOrder.push(mid);
+    if (admin.seenOrder.length > 500) {
+      var old = admin.seenOrder.shift();
+      delete admin.seenMids[old];
+    }
+    return true;
+  }
+
+  function ingestOne(uid, name, it) {
+    if (!it || typeof it.id !== 'string' || !/^[A-Za-z0-9_.:\-]{3,64}$/.test(it.id)) return false;
+    var t = Number(it.t);
+    var now = Date.now(), minT = now - 400 * 86400000, maxT = now + 600000;
+    if (!isFinite(t) || t < minT || t > maxT) return false;
+    var water = Number(admin.clearMap[uid]) || 0;
+    if (t <= water) return false;
+    if (admin.inboxMap[it.id]) return false;
+    admin.inboxMap[it.id] = {
+      id: it.id,
+      t: t,
+      uid: uid,
+      name: cleanStr(name || it.name, 30) || '访客',
+      device: cleanStr(it.device, 40) || '浏览器',
+      action: cleanStr(it.action, 40) || '操作',
+      detail: cleanStr(it.detail, 200),
+      tlm: true
+    };
+    return true;
+  }
+
+  function broadcastEntries(entries) {
+    if (!admin.client || !admin.connected || !entries.length) return;
+    var batches = [];
+    for (var i = 0; i < entries.length; i += 35) batches.push(entries.slice(i, i + 35));
+    batches.slice(0, 12).forEach(function (list, idx) {
+      var timer = setTimeout(function () {
+        if (!admin.client || !admin.connected) return;
+        var mid = 'm_' + randToken(12);
+        markMid(mid);
+        var slim = list.map(function (e) {
+          return { id: e.id, t: e.t, uid: e.uid, name: e.name, device: e.device, action: e.action, detail: e.detail };
+        });
+        try {
+          admin.client.publish(SYNC_TOPIC, JSON.stringify({ k: 's_data', tag: 'k7m', from: admin.myInstId, mid: mid, logs: slim }), { qos: 1, retain: false }, function () {});
+        } catch (e) {}
+      }, 350 * (idx + 1));
+      admin.syncTimers.push(timer);
+    });
+  }
+
+  function onVisitorTopic(topic, payload, rootUsed) {
+    var topicUid = topic.slice(rootUsed.length);
+    if (!/^[A-Za-z0-9_-]{3,40}$/.test(topicUid) || topicUid.indexOf('/') >= 0) return;
+    var len = payload ? payload.length : 0;
+    if (!len || len > 150000) return;
+    var obj = JSON.parse(payload.toString());
+    if (!obj || (obj.v !== 1 && obj.v !== 2) || obj.uid !== topicUid) return;
+
+    loadInbox();
+    if (obj.clear === true) {
+      var cts = Number(obj.t);
+      if (!isFinite(cts) || cts <= 0) return;
+      admin.clearMap[topicUid] = Math.max(Number(admin.clearMap[topicUid]) || 0, cts);
+      var water = admin.clearMap[topicUid];
+      Object.keys(admin.inboxMap).forEach(function (k) {
+        var e = admin.inboxMap[k];
+        if (e && e.uid === topicUid && e.t <= water) delete admin.inboxMap[k];
+      });
+      persistInboxSoon();
+      notifySoon();
+      return;
+    }
+    if (!Array.isArray(obj.items) || obj.items.length > 150) return;
+    var name = cleanStr(obj.name, 30) || '访客';
+    var addedList = [];
+    obj.items.forEach(function (it) {
+      if (ingestOne(topicUid, name, it)) addedList.push(admin.inboxMap[it.id]);
+    });
+    if (addedList.length > 0) {
+      admin.lastRecvAt = Date.now();
+      var keys = Object.keys(admin.inboxMap);
+      if (keys.length > MAX_INBOX + 300) {
+        var arr = keys.map(function (k) { return admin.inboxMap[k]; });
+        arr.sort(function (a, b) { return (a.t || 0) - (b.t || 0); });
+        arr.slice(0, keys.length - MAX_INBOX).forEach(function (d) { delete admin.inboxMap[d.id]; });
+      }
+      persistInboxSoon();
+      notifySoon();
+      broadcastEntries(addedList);
+    }
+  }
+
+  function onSyncTopic(payload) {
+    var len = payload ? payload.length : 0;
+    if (!len || len > 110000) return;
+    var obj = JSON.parse(payload.toString());
+    if (!obj || obj.tag !== 'k7m' || obj.from === admin.myInstId) return;
+    if (obj.k === 's_req') {
+      var now = Date.now();
+      var fromId = String(obj.from || '');
+      if (!fromId) return;
+      if (admin.sreqReplyMap[fromId] && now - admin.sreqReplyMap[fromId] < 4000) return;
+      admin.sreqReplyMap[fromId] = now;
+      Object.keys(admin.sreqReplyMap).forEach(function (k) {
+        if (now - admin.sreqReplyMap[k] > 60000) delete admin.sreqReplyMap[k];
+      });
+      loadInbox();
+      var all = Object.keys(admin.inboxMap).map(function (k) { return admin.inboxMap[k]; });
+      if (!all.length) return;
+      all.sort(function (a, b) { return (a.t || 0) - (b.t || 0); });
+      all = all.slice(Math.max(0, all.length - 500));
+      broadcastEntries(all);
+      return;
+    }
+    if (obj.k === 's_data' && Array.isArray(obj.logs) && obj.logs.length <= 60) {
+      if (!markMid(String(obj.mid || ''))) return;
+      loadInbox();
+      var added = 0;
+      obj.logs.forEach(function (e) {
+        if (!e || typeof e.uid !== 'string' || !/^[A-Za-z0-9_-]{3,40}$/.test(e.uid)) return;
+        // 兼容同步包字段：ingestOne 以 it 字段读取，name 从外层传
+        if (ingestOne(e.uid, e.name, e)) added++;
+      });
+      if (added > 0) {
+        admin.lastRecvAt = Date.now();
+        persistInboxSoon();
+        notifySoon();
+      }
+      // 注意：来自 SYNC_TOPIC 的数据不再向外广播，防循环。
+    }
   }
 
   function onAdminMessage(topic, payload) {
     try {
       if (!admin.wantSub) return;
-      if (topic.indexOf(ROOT) !== 0) return;
-      var topicUid = topic.slice(ROOT.length);
-      if (!/^[A-Za-z0-9_-]{3,40}$/.test(topicUid) || topicUid.indexOf('/') >= 0) return;
-      var myUid = myTopicUid();
-      if (myUid && topicUid === myUid) return;
-      var len = payload ? payload.length : 0;
-      if (!len || len > 120000) return;
-      var obj = JSON.parse(payload.toString());
-      if (!obj || obj.v !== 1 || obj.uid !== topicUid) return;
-
-      loadInbox();
-      if (obj.clear === true) {
-        var cts = Number(obj.t);
-        if (!isFinite(cts) || cts <= 0) return;
-        admin.clearMap[topicUid] = Math.max(Number(admin.clearMap[topicUid]) || 0, cts);
-        var water = admin.clearMap[topicUid];
-        Object.keys(admin.inboxMap).forEach(function (k) {
-          var e = admin.inboxMap[k];
-          if (e && e.uid === topicUid && e.t <= water) delete admin.inboxMap[k];
-        });
-        persistInboxSoon();
-        notifySoon();
-        return;
-      }
-      if (!Array.isArray(obj.items) || obj.items.length > 130) return;
-
-      var name = cleanStr(obj.name, 30) || '访客';
-      var now = Date.now(), minT = now - 400 * 86400000, maxT = now + 600000;
-      var water = Number(admin.clearMap[topicUid]) || 0;
-      var added = 0;
-      obj.items.forEach(function (it) {
-        if (!it || typeof it.id !== 'string' || !/^[A-Za-z0-9_.:\-]{3,64}$/.test(it.id)) return;
-        var t = Number(it.t);
-        if (!isFinite(t) || t < minT || t > maxT) return;
-        if (t <= water) return;
-        if (admin.inboxMap[it.id]) return;
-        admin.inboxMap[it.id] = {
-          id: it.id,
-          t: t,
-          uid: topicUid,
-          name: name,
-          device: cleanStr(it.device, 40) || '浏览器',
-          action: cleanStr(it.action, 40) || '操作',
-          detail: cleanStr(it.detail, 200),
-          tlm: true
-        };
-        added++;
-      });
-      if (added > 0) {
-        admin.lastRecvAt = Date.now();
-        var keys = Object.keys(admin.inboxMap);
-        if (keys.length > MAX_INBOX + 200) {
-          var arr = keys.map(function (k) { return admin.inboxMap[k]; });
-          arr.sort(function (a, b) { return (a.t || 0) - (b.t || 0); });
-          arr.slice(0, keys.length - MAX_INBOX).forEach(function (d) { delete admin.inboxMap[d.id]; });
-        }
-        persistInboxSoon();
-        notifySoon();
-      }
+      if (topic === SYNC_TOPIC) { onSyncTopic(payload); return; }
+      if (topic.indexOf(U_ROOT) === 0) onVisitorTopic(topic, payload, U_ROOT);
+      else if (topic.indexOf(V1_ROOT) === 0) onVisitorTopic(topic, payload, V1_ROOT);
     } catch (e) {}
+  }
+
+  function clearSummonTimers() {
+    admin.summonTimers.forEach(function (t) { clearTimeout(t); });
+    admin.summonTimers = [];
+  }
+
+  function publishReq() {
+    if (!admin.client || !admin.connected || !admin.wantSub) return;
+    try {
+      admin.client.publish(REQ_TOPIC, JSON.stringify({ k: 'q1', tag: 'k7m', t: Date.now() }), { qos: 1, retain: false }, function () {});
+      admin.lastSummonAt = Date.now();
+    } catch (e) {}
+  }
+
+  function publishSreq() {
+    if (!admin.client || !admin.connected || !admin.wantSub) return;
+    try {
+      admin.client.publish(SYNC_TOPIC, JSON.stringify({ k: 's_req', tag: 'k7m', from: admin.myInstId, t: Date.now() }), { qos: 1, retain: false }, function () {});
+    } catch (e) {}
+  }
+
+  function scheduleSummonSequence() {
+    clearSummonTimers();
+    [1200, 8000, 18000].forEach(function (ms) {
+      admin.summonTimers.push(setTimeout(publishReq, ms));
+    });
+    admin.summonTimers.push(setTimeout(publishSreq, 2000));
+    admin.summonTimers.push(setTimeout(publishSreq, 6500));
   }
 
   function connectAdminClient(forceNew) {
     if (isOff()) return;
     if (forceNew && admin.client) {
+      clearSummonTimers();
       var old = admin.client;
       admin.client = null; admin.connected = false; admin.subscribed = false;
+      try { old.reconnectPeriod = 0; } catch (e) {}
       try { old.end(true); } catch (e) {}
     }
     if (admin.client) return;
@@ -11221,13 +11392,14 @@ body:not(.mmo-in-room) #playPadHint { display: none !important; }
     ensureLib().then(function (lib) {
       if (isOff() || admin.client || !admin.wantSub) return;
       var c;
+      admin.cid = adminCid();
       try {
         c = lib.connect(BROKER, {
-          clientId: ADMIN_CID,
+          clientId: admin.cid,
           clean: false,
           keepalive: 45,
-          connectTimeout: 12000,
-          reconnectPeriod: 5000,
+          connectTimeout: 15000,
+          reconnectPeriod: 4000,
           protocolVersion: 4
         });
       } catch (e) { return; }
@@ -11236,8 +11408,10 @@ body:not(.mmo-in-room) #playPadHint { display: none !important; }
         if (admin.client !== c) return;
         admin.connected = true;
         try {
-          c.subscribe(ROOT + '#', { qos: 1 }, function (err) {
-            if (admin.client === c) admin.subscribed = !err;
+          c.subscribe([U_ROOT + '#', V1_ROOT + '#', SYNC_TOPIC], { qos: 1 }, function (err) {
+            if (admin.client !== c) return;
+            admin.subscribed = !err;
+            if (!err) scheduleSummonSequence();
             notifySoon();
           });
         } catch (eS) {}
@@ -11246,6 +11420,7 @@ body:not(.mmo-in-room) #playPadHint { display: none !important; }
       c.on('close', function () {
         if (admin.client !== c) return;
         admin.connected = false; admin.subscribed = false;
+        clearSummonTimers();
         notifySoon();
       });
       c.on('offline', function () { if (admin.client === c) { admin.connected = false; admin.subscribed = false; } });
@@ -11260,9 +11435,13 @@ body:not(.mmo-in-room) #playPadHint { display: none !important; }
     try { localStorage.setItem('fest_admin_tlm_sync_on', '1'); } catch (e) {}
     loadInbox();
     connectAdminClient(!!forceReconnect);
+    if (!forceReconnect && admin.client && admin.connected && Date.now() - admin.lastSummonAt > 20000) {
+      scheduleSummonSequence();
+    }
     notifySoon();
   }
 
+  // ================= 钩子与生命周期 =================
   var origLog = AD.log.bind(AD);
   AD.log = function (action, detail, extra) {
     var entry = origLog(action, detail, extra);
@@ -11279,13 +11458,32 @@ body:not(.mmo-in-room) #playPadHint { display: none !important; }
       pub.dirty = false; pub.dirtySeq++;
       if (pub.pubTimer) { clearTimeout(pub.pubTimer); pub.pubTimer = null; }
       try { localStorage.removeItem(LS_PUBED); } catch (e) {}
+      // 切到临时账号后：若曾上报过先发清理指令再断开，否则直接断开，pub 端零长连
       if (!isOff() && uid && hadPub) {
         pub.clearQueue.push({ uid: uid, t: Date.now() });
-        kickPubClient();
-        pumpClear();
+        pub.clearClosing = true;
+        if (pub.client && pub.connected) pumpClear();
+        else { kickPubClientForClear(); }
+      } else {
+        closePubNow();
       }
       return r;
     };
+  }
+
+  function kickPubClientForClear() {
+    // 临时账号清理专用短连接，不影响正常状态守卫
+    ensureLib().then(function (lib) {
+      if (pub.client || !pub.clearQueue.length) return;
+      var c;
+      try {
+        c = lib.connect(BROKER, { clientId: 'ftpc_' + Math.random().toString(36).slice(2, 10), clean: true, keepalive: 20, connectTimeout: 10000, reconnectPeriod: 0, protocolVersion: 4 });
+      } catch (e) { return; }
+      pub.client = c;
+      c.on('connect', function () { if (pub.client === c) { pub.connected = true; pumpClear(); } });
+      c.on('close', function () { if (pub.client === c) { pub.client = null; pub.connected = false; } });
+      c.on('error', function () {});
+    }).catch(function () { pub.clearClosing = false; });
   }
 
   global.FestTelemetry = {
@@ -11320,36 +11518,93 @@ body:not(.mmo-in-room) #playPadHint { display: none !important; }
     statusText: function () {
       var s = global.FestTelemetry.status();
       if (!s.enabled) return '自动回传未启用';
-      var conn = admin.wantSub ? (admin.connected ? (admin.subscribed ? '已连接（实时+离线补收中）' : '订阅中…') : '连接服务器中…') : '后台未订阅';
-      return '📡 自动回传：' + conn + ' · 已自动收到 ' + s.inboxUsers + ' 位访客、' + s.inboxCount + ' 条记录（访客无需手动上报）';
+      var conn = admin.wantSub
+        ? (admin.connected ? (admin.subscribed ? '实时已连接（自动接收中）' : '订阅同步中…') : '自动重连中…')
+        : '后台未订阅';
+      return '📡 自动回传：' + conn + ' · 已汇总 ' + s.inboxUsers + ' 位访客、' + s.inboxCount + ' 条访客记录（访客无需手动上报）';
     },
-    flushNow: function () { if (pub.dirty) { pub.lastPubAt = 0; flushPub(); } },
+    flushNow: function () { if (!isTempVisitor()) { pub.dirty = true; pub.lastPubAt = 0; kickPubClient(); flushPub(); } },
     closePubNow: function () { closePubNow(); }
   };
+
+  // 访客长连看护：非临时账号且有本地本人日志时保持 pub 在线；切到临时账号立即断开
+  setInterval(function () {
+    try {
+      if (isOff()) return;
+      if (isTempVisitor()) {
+        if (pub.client && !pub.clearQueue.length) closePubNow();
+        return;
+      }
+      if (!myTopicUid()) return;
+      var hasMine = false;
+      var ls = AD.logs || [];
+      for (var i = ls.length - 1; i >= 0 && i >= ls.length - 30; i--) {
+        if (ls[i] && ls[i].uid === AD.visitor.uid && !ls[i].tempTest) { hasMine = true; break; }
+      }
+      if (hasMine || pub.dirty) {
+        if (!pub.client) kickPubClient();
+      }
+    } catch (e) {}
+  }, 5000);
 
   setTimeout(function () {
     try {
       if (isOff()) return;
-      if (AD.isAdminSession && AD.isAdminSession() && lsGet('fest_admin_tlm_sync_on', '') === '1') {
-        startAdminSync();
-      }
+      if (AD.isAdminSession && AD.isAdminSession()) startAdminSync();
       if (AD.visitor && AD.visitor.tempTest && lsGet(LS_PUBED, '') === '1') {
         var u = myTopicUid();
         if (u) {
           pub.clearQueue.push({ uid: u, t: Date.now() });
-          kickPubClient();
+          pub.clearClosing = true;
+          kickPubClientForClear();
+          try { localStorage.removeItem(LS_PUBED); } catch (e) {}
         }
       }
     } catch (e) {}
-  }, 1200);
+  }, 1500);
 
-  global.addEventListener('pagehide', function () {
-    try {
-      if (pub.dirty && pub.connected && pub.client) {
-        pub.lastPubAt = 0; flushPub();
-      }
-    } catch (e) {}
-  });
+  if (typeof global.addEventListener === 'function') {
+    global.addEventListener('pagehide', function () {
+      try {
+        if (pub.dirty && pub.connected && pub.client && !isTempVisitor()) {
+          pub.lastPubAt = 0; flushPub();
+        }
+        persistInboxNow();
+      } catch (e) {}
+    });
+    global.addEventListener('storage', function (ev) {
+      try {
+        if (ev && ev.key === LS_INBOX && admin.wantSub) {
+          var arr = JSON.parse(ev.newValue || '[]');
+          if (!Array.isArray(arr)) return;
+          loadInbox();
+          var added = 0;
+          arr.forEach(function (e) { if (e && e.id && e.tlm && !admin.inboxMap[e.id]) { admin.inboxMap[e.id] = e; added++; } });
+          if (added > 0) notifySoon();
+        }
+      } catch (e) {}
+    });
+    global.addEventListener('online', function () {
+      try { if (admin.wantSub && !admin.connected) startAdminSync(false); if (pub.dirty && !isTempVisitor()) kickPubClient(); } catch (e) {}
+    });
+  }
+
+  if (doc && typeof doc.addEventListener === 'function') {
+    doc.addEventListener('visibilitychange', function () {
+      try {
+        if (doc.visibilityState !== 'visible' || isOff()) return;
+        if (admin.wantSub) {
+          if (!admin.client) connectAdminClient(false);
+          else if (!admin.connected && typeof admin.client.reconnect === 'function') { try { admin.client.reconnect(); } catch (e) {} }
+          else if (admin.connected && Date.now() - admin.lastSummonAt > 45000) { publishReq(); publishSreq(); }
+        }
+        if (!isTempVisitor() && myTopicUid()) {
+          if (!pub.client) kickPubClient();
+          else if (pub.connected && Date.now() - pub.lastPubAt > 60000) schedulePub();
+        }
+      } catch (e) {}
+    });
+  }
 })(window);
 
 </script>
