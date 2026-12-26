@@ -10209,10 +10209,13 @@ body:not(.mmo-in-room) #playPadHint { display: none !important; }
     base.__bound = true;
     var activeId = null, cx = 0, cy = 0;
     function reset() { activeId = null; st.joyX = 0; st.joyY = 0; knob.style.transform = 'translate(0px,0px)'; }
+    base.__resetJoy = reset;
     base.addEventListener('pointerdown', function (e) {
+      if (!st.inRoom) return;
       e.preventDefault(); e.stopPropagation();
       activeId = e.pointerId;
-      var r = base.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2;
+      // 跟手模式：按下点即为本次推杆原点，按在底座任何位置都不会先往意外方向冲一下
+      cx = e.clientX; cy = e.clientY;
       try { base.setPointerCapture(e.pointerId); } catch (err) {}
       moveKnob(e);
     });
@@ -10225,7 +10228,8 @@ body:not(.mmo-in-room) #playPadHint { display: none !important; }
       base.addEventListener(ev, function (e) { if (activeId === null || e.pointerId === activeId) reset(); });
     });
     function moveKnob(e) {
-      var dx = e.clientX - cx, dy = e.clientY - cy, maxR = 36;
+      var maxR = 38;
+      var dx = e.clientX - cx, dy = e.clientY - cy;
       var l = Math.hypot(dx, dy);
       if (l > maxR) { dx *= maxR / l; dy *= maxR / l; }
       knob.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px)';
@@ -10503,6 +10507,7 @@ body:not(.mmo-in-room) #playPadHint { display: none !important; }
     $('mmoPanelRoomId').textContent = (st.roomId === PUBLIC_HALL_ID ? '公共大厅 #' : '#') + st.roomId;
     $('mmoCurNickLabel').textContent = myNick;
     updateStatusUI(); renderFeedList(); updateScoreList(); updateMemberList(); renderRoomRpList();
+    var mj = $('mmoJoy'); if (mj && mj.__resetJoy) mj.__resetJoy(); else { st.joyX = 0; st.joyY = 0; }
     $('mmoRoomPanel').classList.add('show');
   }
   function closeRoomPanel() { var m = $('mmoRoomPanel'); if (m) m.classList.remove('show'); }
@@ -10737,7 +10742,7 @@ body:not(.mmo-in-room) #playPadHint { display: none !important; }
     var rb = global.__ROOM_BOOT;
     if (rb && rb.id && !st.inRoom) {
       enterRoomSession(rb.id, rb.f || global.__FEST_ID);
-      setTimeout(function () { openRoomPanel(); }, 500);
+      // 进房直接落地可玩，不自动弹出遮挡摇杆的房间面板（右下角「展开」胶囊可随时打开）
     }
   }
 
@@ -11651,7 +11656,7 @@ body:not(.mmo-in-room) #playPadHint { display: none !important; }
   var P = {
     mode: 'orbit', // orbit | tp
     yaw: 0, pitch: 0.34, dist: 4.6,
-    eye: null, tgt: null,
+    eye: null, tgt: null, hCur: null, eCur: null,
     tpDrag: null, pinch: null,
     keys: {},
     joyX: 0, joyY: 0,
@@ -12115,7 +12120,7 @@ body:not(.mmo-in-room) #playPadHint { display: none !important; }
     var k = global.__SCENE_KIND || 'garden_tree';
     if (k === 'dragon_boat') return { innerR: 0, trunkR: 0, trunkH: 0, isConifer: false, boat: true };
     if (k === 'garden_tree') return { innerR: 2.85, trunkR: 0.42, trunkH: 1.45, isConifer: true, boat: false };
-    return { innerR: 0.58, trunkR: 0.44, trunkH: 1.70, isConifer: false, boat: false };
+    return { innerR: 2.05, trunkR: 0.44, trunkH: 1.70, isConifer: false, boat: false };
   }
 
   // 圣诞树各层松枝在高度 y 处的最大半径（与基底 TIERS 参数一致）
@@ -12179,7 +12184,13 @@ body:not(.mmo-in-room) #playPadHint { display: none !important; }
       return true;
     }
     var tnowMs = nowMs(), nowS = tnowMs / 1000;
-    var dt = st._playLastT ? clamp(nowS - st._playLastT, 0.005, 0.12) : (dtArg || 0.05);
+    // 防定时器积压补发超速：18ms 内的重复触发直接跳过积分；单步最大 0.06s
+    if (st._moveIntegT && tnowMs - st._moveIntegT < 18) {
+      // 仍允许正常刷新面板开关状态后返回（不重复位移）
+      return true;
+    }
+    var dt = st._moveIntegT ? clamp((tnowMs - st._moveIntegT) / 1000, 0.001, 0.06) : (dtArg || 0.05);
+    st._moveIntegT = tnowMs;
     st._playLastT = nowS;
 
     var modalOpen = isModalBlocking();
@@ -12208,36 +12219,45 @@ body:not(.mmo-in-room) #playPadHint { display: none !important; }
           if (k.KeyE) P.yaw -= dt * 2.0;
         }
       }
+    } else {
+      // 弹窗打开期间清空残留摇杆值，防止关面板瞬间角色突然窜出
+      st.joyX = 0; st.joyY = 0;
+      var kb = $('mmoJoyKnob'); if (kb) kb.style.transform = 'translate(0px,0px)';
     }
     var len = Math.hypot(jx, jy);
     if (len > 1) { jx /= len; jy /= len; }
 
-    // 相机水平前向与右向：始终以当前画面真实渲染相机的 forward/right 为准（平滑过渡与树干避障侧移中绝不方向拧反）
-    var cam = (E && E.cam) ? E.cam : (P._lastCtx && P._lastCtx.cam ? P._lastCtx.cam : null);
-    var fwdX = Math.sin(P.yaw), fwdZ = Math.cos(P.yaw);
-    var rightX = -fwdZ, rightZ = fwdX;
-    if (cam && cam.forward) {
+    // 相机水平前向与右向：TP 严格锁定玩家镜头方位 P.yaw（与 camHook 视线严格同向），全景用真实渲染相机 forward/right
+    var cam = (E && E.cam) ? E.cam : (P._camRef || (P._lastCtx && P._lastCtx.cam ? P._lastCtx.cam : null));
+    var fwdX = 0, fwdZ = -1;
+    if (P.mode === 'tp') {
+      fwdX = Math.sin(P.yaw); fwdZ = Math.cos(P.yaw);
+    } else if (cam && cam.forward) {
       fwdX = cam.forward[0]; fwdZ = cam.forward[2];
       var fl = Math.hypot(fwdX, fwdZ);
       if (fl > 1e-4) { fwdX /= fl; fwdZ /= fl; } else {
-        var cAz = cam.azimuth || 0; fwdX = -Math.sin(cAz); fwdZ = -Math.cos(cAz);
+        var cAz0 = cam.azimuth || 0; fwdX = -Math.sin(cAz0); fwdZ = -Math.cos(cAz0);
       }
-      if (cam.right) {
-        rightX = cam.right[0]; rightZ = cam.right[2];
-        var rl = Math.hypot(rightX, rightZ);
-        if (rl > 1e-4) { rightX /= rl; rightZ /= rl; } else { rightX = -fwdZ; rightZ = fwdX; }
-      } else { rightX = -fwdZ; rightZ = fwdX; }
-    } else if (P.mode !== 'tp' && cam && cam.azimuth != null) {
-      fwdX = -Math.sin(cam.azimuth); fwdZ = -Math.cos(cam.azimuth); rightX = -fwdZ; rightZ = fwdX;
+    } else {
+      // 全景 fallback：相机位于原点 azimuth 方位朝原点看，前向为 -sin/-cos（绝不使用指向镜头的 +sin(P.yaw)）
+      var cAz = cam && cam.azimuth != null ? cam.azimuth : 0.34;
+      fwdX = -Math.sin(cAz); fwdZ = -Math.cos(cAz);
+    }
+    // 右向 = cross(front, up) 的水平分量 (-fwdZ, fwdX)
+    var rightX = -fwdZ, rightZ = fwdX;
+    if (P.mode !== 'tp' && cam && cam.right) {
+      var rrx = cam.right[0], rrz = cam.right[2], rl = Math.hypot(rrx, rrz);
+      if (rl > 1e-4) { rightX = rrx / rl; rightZ = rrz / rl; }
     }
 
     var dx = fwdX * jy + rightX * jx, dz = fwdZ * jy + rightZ * jx;
     var dl = Math.hypot(dx, dz);
-    if (dl > 0.03) {
-      var rawLen = Math.min(1, Math.hypot(st.joyX || 0, st.joyY || 0) || len);
-      var mag = hasKey ? 1 : clamp((rawLen - 0.08) / 0.92, 0, 1);
+    var effLen = hasKey ? Math.min(1, Math.hypot(jx, jy)) : Math.hypot(st.joyX || 0, st.joyY || 0);
+    if (dl > 0.001 && (hasKey || effLen >= 0.14)) {
+      // 0.14 死区 + 纯线性力度（轻推慢走、松手即停，无强制最小速度突窜）
+      var mag = hasKey ? 1 : clamp((Math.min(1, effLen) - 0.14) / 0.86, 0, 1);
       if (P.keys.ShiftLeft || P.keys.ShiftRight) mag = Math.min(1, mag * 1.25);
-      var speed = 4.8 * Math.max(0.22, mag);
+      var speed = 5.0 * mag;
       var nx = st.x + (dx / dl) * speed * dt, nz = st.z + (dz / dl) * speed * dt;
 
       // 外边界
@@ -12408,15 +12428,18 @@ body:not(.mmo-in-room) #playPadHint { display: none !important; }
     if (next === P.mode) { syncViewBtn(); return; }
     var st = getSt();
     P.mode = next;
-    P.eye = null; P.tgt = null;
+    P.eye = null; P.tgt = null; P.hCur = null; P.eCur = null; P.lastWallSec = 0;
     if (next === 'tp') {
-      // 镜头落在角色正后方：使视线朝向角色当前朝向
-      P.yaw = st.ry != null ? st.ry : 0;
-      // 若角色原本正对镜头（静止待机 ry≈cam.azimuth），镜头就在角色背后看树方向，避免脸贴脸
-      P.pitch = 0.34;
-      P.dist = 4.5;
+      // 沿用当前画面真实视线朝向（切过去仍看着原来的方向/圣诞树，绝不翻到另一面）
+      var cc = P._camRef || (P._lastCtx && P._lastCtx.cam ? P._lastCtx.cam : null);
+      var fx0 = -Math.sin(cc && cc.azimuth != null ? cc.azimuth : 0.34), fz0 = -Math.cos(cc && cc.azimuth != null ? cc.azimuth : 0.34);
+      if (cc && cc.forward && Math.hypot(cc.forward[0], cc.forward[2]) > 1e-3) { fx0 = cc.forward[0]; fz0 = cc.forward[2]; }
+      P.yaw = Math.atan2(fx0, fz0);
+      st.ry = P.yaw;
+      P.pitch = 0.32;
+      P.dist = 5.2;
       global.__festTpActive = true;
-      toastMsg('🎮 第三人称：左下摇杆 / WASD 走动，滑动屏幕转镜头，空格跳跃');
+      toastMsg('🎮 第三人称：左下摇杆走动，滑动屏幕转镜头，空格跳跃');
     } else {
       global.__festTpActive = false;
       resetJoystickKnob();
@@ -12441,93 +12464,82 @@ body:not(.mmo-in-room) #playPadHint { display: none !important; }
   // 由基底 updateCamera 每帧调用；返回非 null 时接管 view/proj/cam.forward
   function camHook(cam, dtIgnored) {
     P._camRef = cam;
-    if (P.mode !== 'tp') return null;
+    if (P.mode !== 'tp') { P.lastWallSec = 0; return null; }
     var wall = nowMs() / 1000;
-    var dt = P.lastWallSec ? clamp(wall - P.lastWallSec, 0.004, 0.08) : 0.016;
+    var dt = P.lastWallSec ? clamp(wall - P.lastWallSec, 0.004, 0.06) : 0.016;
     P.lastWallSec = wall;
 
     var st = getSt();
     var baseY = baseGroundY();
     var jy = st.jumpY || 0;
-
+    var focusY = baseY + jy + 0.62; // 胸口焦点
     var sinY = Math.sin(P.yaw), cosY = Math.cos(P.yaw);
-    // 水平后移距离：防树干遮挡自动拉近
-    var prof = sceneProfile();
-    var maxHoriz = Math.max(2.35, Math.cos(P.pitch) * P.dist);
-    var minHoriz = 2.35; // 最小观看距离：确保 1.2m 高小人全身始终完整入画，绝不贴脸出画
-    var focusY = baseY + jy + 0.56; // 小人脚底上方胸口焦点，随跳跃一起抬升
 
-    // 按优先级尝试 (偏航侧移绕行 × 距离从远到近 × 俯角)：优先原视角，树干正挡时侧移绕开，绝不贴脸出画
-    var elevs = [P.pitch, 0.06, 0.14, 0.0, -0.02, 0.32, 0.58];
-    var yawOffs = [0, -0.28, 0.28, -0.56, 0.56, -0.88, 0.88, -1.22, 1.22, -1.6, 1.6];
-    var nD = 12, chosenH = maxHoriz, chosenE = P.pitch, chosenYo = 0, found = false;
-    // 第 0 轮先尝试原 yaw 下所有 (距离 × 俯角)，尽量保持玩家当前视角不转
-    for (var di = 0; di <= nD && !found; di++) {
-      var h = maxHoriz - (maxHoriz - minHoriz) * (di / nD);
+    var prof = sceneProfile();
+    var maxHoriz = Math.max(2.9, Math.cos(P.pitch) * P.dist);
+    var minHoriz = 1.8;
+    // 只在玩家设定的 yaw 方向上调整距离与俯角防遮挡：绝不偏航侧移、绝不改变水平视线朝向
+    var elevs = [P.pitch, P.pitch + 0.10, P.pitch + 0.22, P.pitch + 0.36, 0.62, 0.78, 0.08];
+    var wantH = minHoriz, wantE = clamp(P.pitch, 0.05, 0.85), found = false;
+    for (var di = 0; di <= 10 && !found; di++) {
+      var h = maxHoriz - (maxHoriz - minHoriz) * (di / 10);
       for (var ei = 0; ei < elevs.length; ei++) {
-        var e = clamp(elevs[ei], -0.03, 0.95);
+        var e = clamp(elevs[ei], -0.02, 1.05);
         var ex = st.x - sinY * h, ez = st.z - cosY * h;
-        var ey = Math.max(baseY + 0.30, focusY + h * Math.tan(e));
-        if (isSightClear(ex, ey, ez, st.x + sinY * (h * 0.04), focusY - h * 0.02, st.z + cosY * (h * 0.04), prof)) {
-          chosenH = h; chosenE = e; chosenYo = 0; found = true; break;
+        var ey = Math.max(baseY + 0.35, focusY + h * Math.tan(e));
+        if (isSightClear(ex, ey, ez, st.x, focusY, st.z, prof)) {
+          wantH = h; wantE = e; found = true; break;
         }
       }
     }
-    // 第 1 轮：原 yaw 正面/背后全被树干挡住时，侧移偏航角绕开障碍看角色
-    if (!found) {
-      for (var yi = 1; yi < yawOffs.length && !found; yi++) {
-        var yo = yawOffs[yi], cyaw = P.yaw + yo, csY = Math.sin(cyaw), ccY = Math.cos(cyaw);
-        for (var di2 = 4; di2 <= nD && !found; di2++) {
-          var h2 = maxHoriz - (maxHoriz - minHoriz) * (di2 / nD);
-          for (var ei2 = 0; ei2 < 4; ei2++) {
-            var e2 = clamp(elevs[ei2], -0.03, 0.95);
-            var ex2 = st.x - csY * h2, ez2 = st.z - ccY * h2;
-            var ey2 = Math.max(baseY + 0.30, focusY + h2 * Math.tan(e2));
-            if (isSightClear(ex2, ey2, ez2, st.x + csY * (h2 * 0.04), focusY - h2 * 0.02, st.z + ccY * (h2 * 0.04), prof)) {
-              chosenH = h2; chosenE = e2; chosenYo = yo; found = true; break;
-            }
-          }
-        }
-      }
+
+    // 距离与俯角平滑过渡（拉近防穿模快、恢复远距慢，绝不瞬移跳变）
+    if (P.hCur == null || P.eCur == null) {
+      P.hCur = wantH; P.eCur = wantE;
+    } else {
+      var kh = 1 - Math.exp(-dt * (wantH < P.hCur ? 9 : 3.0));
+      P.hCur = lerp(P.hCur, wantH, kh);
+      P.eCur = lerp(P.eCur, wantE, 1 - Math.exp(-dt * 5));
     }
-    var usedYaw = P.yaw + chosenYo, sinUY = Math.sin(usedYaw), cosUY = Math.cos(usedYaw);
 
     var eyeWant = [
-      st.x - sinUY * chosenH,
-      focusY + chosenH * Math.tan(chosenE),
-      st.z - cosUY * chosenH
-    ];
-    if (eyeWant[1] < baseY + 0.32) eyeWant[1] = baseY + 0.32;
-    var sh = chosenH * 0.04, down = chosenH * 0.02;
-    var tgtWant = [
-      st.x + sinUY * sh,
-      focusY - down,
-      st.z + cosUY * sh
+      st.x - sinY * P.hCur,
+      Math.max(baseY + 0.35, focusY + P.hCur * Math.tan(P.eCur)),
+      st.z - cosY * P.hCur
     ];
 
-    if (!P.eye || !P.tgt) {
-      P.eye = eyeWant.slice();
-      P.tgt = tgtWant.slice();
-    } else {
-      var ke = 1 - Math.exp(-dt * 12), kt = 1 - Math.exp(-dt * 18);
-      for (var k = 0; k < 3; k++) {
-        P.eye[k] = lerp(P.eye[k], eyeWant[k], ke);
-        P.tgt[k] = lerp(P.tgt[k], tgtWant[k], kt);
+    // 眼位平滑跟随；切入第三人称首帧从当前真实相机位置平滑起飞，衔接丝滑
+    if (!P.eye) {
+      if (cam && cam.eye && Math.hypot(cam.eye[0] - eyeWant[0], cam.eye[2] - eyeWant[2]) < 24) {
+        P.eye = cam.eye.slice();
+      } else {
+        P.eye = eyeWant.slice();
       }
+    } else {
+      var ke = 1 - Math.exp(-dt * 19);
+      for (var k = 0; k < 3; k++) P.eye[k] = lerp(P.eye[k], eyeWant[k], ke);
     }
     if (P.eye[1] < baseY + 0.32) P.eye[1] = baseY + 0.32;
-    if (!isSightClear(P.eye[0], P.eye[1], P.eye[2], P.tgt[0], P.tgt[1], P.tgt[2], prof)) {
-      P.eye = eyeWant.slice(); P.tgt = tgtWant.slice();
-    }
 
-    // 同步引擎方位参数，切回全景时平滑衔接
+    // 注视点由平滑后的眼位沿固定方向推导：
+    // target - eye 的水平分量严格为 lookD * (sin P.yaw, cos P.yaw)，与眼位追赶滞后完全解耦、方向永不反！
+    var lookD = Math.max(2.2, P.hCur);
+    var upBias = 0.20; // 注视点略高于胸口，角色稳定处在画面中下部，留出前方视野
+    var tgt = [
+      P.eye[0] + sinY * lookD,
+      P.eye[1] - lookD * Math.tan(P.eCur) + upBias,
+      P.eye[2] + cosY * lookD
+    ];
+    P.tgt = tgt;
+
+    // 同步引擎方位参数，供切回全景衔接
     var azSync = P.yaw + Math.PI;
     cam.azimuth = lerpAngle(cam.azimuth, azSync, 0.35);
     cam.goalAzimuth = cam.azimuth;
     cam.goalRadius = 14.6;
     cam.goalTargetY = 2.85;
 
-    return { eye: P.eye, target: P.tgt, up: [0, 1, 0], fov: Math.PI / 3.7 };
+    return { eye: P.eye, target: tgt, up: [0, 1, 0], fov: Math.PI / 3.6 };
   }
 
   // =====================================================================
