@@ -1468,6 +1468,134 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
 .hero-multi-chip.active small { background: rgba(255,255,255,0.22); color: #fff; }
 .hero-multi-chip:active { transform: scale(0.97); }
 
+/* v24 第三人称可动小人 · 极简不重叠操控布局 */
+#treeView .progress-card {
+  left: 14px !important; top: 90px !important; bottom: auto !important;
+  width: 148px !important; padding: 8px 11px !important; border-radius: 14px !important; z-index: 560 !important;
+}
+#treeView .progress-card .progress-top { font-size: 11px !important; }
+#treeView .progress-card .progress-top strong { font-size: 15px !important; }
+#treeView .progress-card .progress-bar { margin: 5px 0 6px !important; height: 4px !important; }
+#treeView .progress-card .mini-btn { padding: 4px 6px !important; font-size: 11px !important; border-radius: 8px !important; }
+
+#treeExtraBar, .tree-extra-bar {
+  left: 14px !important; right: auto !important; top: 172px !important; bottom: auto !important;
+  width: auto !important; max-width: calc(100vw - 28px) !important; justify-content: flex-start !important;
+  gap: 6px !important; flex-wrap: nowrap !important; z-index: 600 !important;
+}
+#treeExtraBar button, .tree-extra-bar button {
+  font-size: 11.5px !important; padding: 6px 10px !important; white-space: nowrap; flex-shrink: 0;
+}
+#treeExtraBar #txNick { max-width: 96px !important; }
+
+#fxFoldPanel.fx-fold-panel { left: auto !important; right: 12px !important; z-index: 680 !important; }
+#hintBar.hint-bar { opacity: 0 !important; pointer-events: none !important; }
+.mmo-mini-feed { left: 14px !important; top: 214px !important; max-width: 190px !important; max-height: 84px; overflow: hidden; }
+@media (max-width: 640px) {
+  #treeView .brand { display: none !important; }
+  #treeView .toolbar { top: 12px !important; right: 12px !important; max-width: calc(100vw - 24px) !important; gap: 6px !important; }
+  #treeView .toolbar .pill-btn { font-size: 12px !important; padding: 7px 10px !important; }
+}
+body.visitor-mode #visitorBar {
+  top: 58px !important; max-width: 206px !important; font-size: 11px !important;
+  padding: 6px 10px !important; white-space: nowrap !important; z-index: 640 !important;
+}
+
+/* 第三人称切换按钮在顶栏高亮金边 */
+#tpViewBtn { font-weight: 700; border-color: rgba(255, 214, 120, 0.65); }
+#tpViewBtn.active { background: linear-gradient(135deg, rgba(230, 56, 48, 0.92), rgba(196, 34, 38, 0.95)); color: #fff7dc; border-color: #ffd982; }
+
+/* 右下角动作坞：跳跃 + 动作收纳面板 */
+#playActDock {
+  position: fixed; right: 14px; bottom: 14px; z-index: 760;
+}
+body.mmo-in-room #playActDock { bottom: 88px; }
+.play-dock-btns { display: flex; align-items: center; gap: 8px; }
+.play-jump-btn {
+  width: 50px; height: 48px; border-radius: 15px; padding: 3px 0; border: 1px solid rgba(255, 214, 120, 0.52);
+  background: rgba(16, 24, 46, 0.84); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  color: #ffe8b0; font-size: 18px; line-height: 1.05; cursor: pointer; font-family: inherit;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+}
+.play-jump-btn small { font-size: 9px; color: rgba(255, 232, 176, 0.9); }
+.play-jump-btn:active { transform: scale(0.93); background: rgba(210, 120, 30, 0.7); }
+.play-act-main-btn {
+  height: 48px; padding: 0 13px; border-radius: 15px; border: 1px solid rgba(255, 214, 120, 0.55);
+  background: rgba(16, 24, 46, 0.86); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  color: #ffe8b0; font-size: 13.5px; font-weight: 700; cursor: pointer; font-family: inherit;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+}
+.play-act-main-btn.active { background: linear-gradient(135deg, rgba(230, 56, 48, 0.95), rgba(196, 34, 38, 0.95)); color: #fff; }
+.play-act-panel {
+  display: none; position: absolute; bottom: 56px; right: 0; width: 236px;
+  grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; padding: 9px;
+  border-radius: 18px; background: rgba(15, 20, 38, 0.95); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 214, 120, 0.45); box-shadow: 0 16px 42px rgba(0, 0, 0, 0.55); z-index: 770;
+}
+.play-act-panel.open { display: grid; }
+.play-act-item {
+  display: flex; align-items: center; gap: 6px; text-align: left; padding: 7px 8px;
+  border-radius: 12px; border: 1px solid rgba(255, 214, 120, 0.22); background: rgba(255, 255, 255, 0.05);
+  color: #fff3d2; cursor: pointer; font-family: inherit;
+}
+.play-act-item:hover { background: rgba(255, 214, 120, 0.14); border-color: rgba(255, 214, 120, 0.5); }
+.play-act-item.playing { background: linear-gradient(135deg, rgba(230, 56, 48, 0.85), rgba(196, 34, 38, 0.85)); border-color: #ffd982; }
+.pa-icon { font-size: 21px; flex-shrink: 0; }
+.pa-text { display: flex; flex-direction: column; line-height: 1.2; }
+.pa-text b { font-size: 12.5px; font-weight: 700; }
+.pa-text small { font-size: 9.5px; color: rgba(255, 236, 190, 0.72); margin-top: 1px; }
+
+/* 单人第三人称左下摇杆（联机时沿用原 #mmoJoy 但统一移到左下） */
+#playJoy {
+  display: none; position: fixed; left: 16px; bottom: 18px; width: 102px; height: 102px; z-index: 760;
+  border-radius: 50%; background: rgba(16, 24, 46, 0.40); border: 1.5px solid rgba(255, 214, 120, 0.52);
+  touch-action: none; user-select: none; -webkit-user-select: none; align-items: center; justify-content: center;
+  backdrop-filter: blur(4px);
+}
+#playJoyKnob {
+  width: 44px; height: 44px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 35% 35%, #ffe7a6, #d9912a); box-shadow: 0 3px 12px rgba(0,0,0,0.45);
+}
+body.play-tp #playJoy { display: flex; }
+body.mmo-in-room #playJoy { display: none !important; }
+body.mmo-in-room #mmoJoy { left: 16px !important; right: auto !important; bottom: 18px !important; width: 102px !important; height: 102px !important; z-index: 760 !important; opacity: 0.96; }
+
+/* 靠近烟花台的互动按钮 */
+#playPadHint {
+  display: none; position: fixed; left: 50%; transform: translateX(-50%); z-index: 755;
+  padding: 8px 14px; border-radius: 999px; border: 1.5px solid rgba(255, 218, 120, 0.85);
+  background: linear-gradient(120deg, rgba(190, 36, 32, 0.94), rgba(216, 118, 22, 0.94));
+  color: #fff8e0; font-size: 12.5px; font-weight: 700; font-family: inherit; cursor: pointer;
+  box-shadow: 0 8px 26px rgba(0,0,0,0.45); white-space: nowrap; animation: playPadPulse 1.2s ease-in-out infinite;
+}
+#playPadHint.show { display: block; }
+body:not(.mmo-in-room) #playPadHint { bottom: 76px; }
+body.mmo-in-room #playPadHint { bottom: 150px; }
+@keyframes playPadPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(255, 206, 90, 0.45); } 50% { box-shadow: 0 0 0 9px rgba(255, 206, 90, 0); } }
+
+/* 弹窗打开时临时隐藏全部操控 HUD，绝不遮挡弹窗 */
+body.play-modal-open .play-hud, body.play-modal-open #playActDock,
+body.play-modal-open #playPadHint, body.play-modal-open #mmoJoy {
+  display: none !important;
+}
+body.tree-overlay-open .play-hud, body.tree-overlay-open #playActDock,
+body.tree-overlay-open #playPadHint, body.tree-overlay-open #mmoJoy {
+  display: none !important;
+}
+@media (max-width: 520px) {
+  #playJoy { width: 94px; height: 94px; left: 14px; bottom: 16px; }
+  body.mmo-in-room #mmoJoy { width: 94px !important; height: 94px !important; left: 14px !important; bottom: 16px !important; }
+  #treeExtraBar #txNick { max-width: 78px !important; }
+  .play-act-panel { width: 224px; padding: 8px; gap: 6px; }
+}
+
+/* v24 进度卡按钮防挤压微调与访客单行省略 */
+#treeView .progress-card { width: 164px !important; padding: 8px 10px !important; }
+#treeView .progress-card .progress-top { font-size: 10.5px !important; white-space: nowrap; }
+#treeView .progress-card .progress-actions { display: flex; gap: 5px; margin-top: 2px !important; }
+#treeView .progress-card .progress-actions .mini-btn { flex: 1 1 0; min-width: 0; white-space: nowrap; font-size: 10.5px !important; padding: 4px 2px !important; }
+body.visitor-mode #visitorBar { overflow: hidden !important; text-overflow: ellipsis !important; line-height: 1.2 !important; top: 56px !important; }
+
 /* 补丁附加覆盖 */
 #inviteModal, #adminGateModal, #uiPromptModal { z-index: 9800 !important; }
 #myReportModal { z-index: 9700 !important; }
@@ -8593,14 +8721,21 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
       p = st.peers[u] = {
         u: u, nick: m.nick || '旅人', x: Number(m.x) || 0, z: Number(m.z) || 3.5, tx: Number(m.x) || 0, tz: Number(m.z) || 3.5,
         ry: Number(m.ry) || 0, c: m.c != null ? (m.c % 6 + 6) % 6 : hashInt(u) % 6,
-        m: false, sc: Number(m.sc) || 0, lastSeen: nowMs(), bubble: '', bubbleUntil: 0
+        m: false, sc: Number(m.sc) || 0, lastSeen: nowMs(), bubble: '', bubbleUntil: 0, jy: 0, cjy: 0, act: '', actAt: 0
       };
+      if (m.jy != null) p.jy = Number(m.jy) || 0;
+      if (m.act && global.FestPlay && global.FestPlay.isValidAction(m.act)) { p.act = m.act; p.actAt = nowMs(); }
     } else {
       if (m.nick) p.nick = String(m.nick).slice(0, 24);
       if (m.x != null) { p.tx = Number(m.x); p.tz = Number(m.z); }
       if (m.ry != null) p.ry = Number(m.ry);
       if (m.m != null) p.m = !!m.m;
       if (m.c != null) p.c = (m.c % 6 + 6) % 6;
+      if (m.jy != null) p.jy = Number(m.jy) || 0;
+      if (m.act !== undefined && global.FestPlay) {
+        var __na = (m.act && global.FestPlay.isValidAction(m.act)) ? m.act : '';
+        if (__na !== (p.act || '')) { p.act = __na; p.actAt = nowMs(); }
+      }
       p.lastSeen = nowMs();
     }
     return p;
@@ -8801,6 +8936,14 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
       case 'pos':
         if (!isMe) upsertPeer(u, m);
         break;
+      case 'act': {
+        if (isMe || !global.FestPlay) break;
+        var actName = String(m.a || '');
+        if (!global.FestPlay.isValidAction(actName) && actName !== 'jump') break;
+        var peerActObj = upsertPeer(u, { nick: nick });
+        global.FestPlay.onRemoteAct(u, actName, nick, peerActObj, st);
+        break;
+      }
       case 'bye':
         if (!isMe && st.peers[u]) {
           pushFeed('👋 ' + (st.peers[u].nick || nick) + ' 离开了房间', 'leave');
@@ -9869,6 +10012,7 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
   }
 
   function updateSelfMovement(dtFrame) {
+    if (global.FestPlay && global.FestPlay.stepMovement(dtFrame, st, E)) return;
     var nowS = nowMs() / 1000;
     var dt = st._lastMoveT ? Math.min(0.2, Math.max(0.001, nowS - st._lastMoveT)) : (dtFrame || 0.016);
     st._lastMoveT = nowS;
@@ -9910,7 +10054,7 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
 
   function renderOpaque(ctx) {
     E = ctx;
-    if (!st.inRoom) return;
+    if (!st.inRoom && !(global.FestPlay && global.FestPlay.soloActive())) return;
     ensureVBOs(ctx);
     var baseY = playerBaseY();
 
@@ -9922,16 +10066,18 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
     }
 
     var tnow = nowMs();
-    Object.keys(st.peers).forEach(function (uid) {
-      var p = st.peers[uid];
-      if (tnow - p.lastSeen > 12000) return;
-      var k = 1 - Math.exp(-(ctx.dt || 0.016) * 10);
-      p.x += (p.tx - p.x) * k; p.z += (p.tz - p.z) * k;
-      drawOne(p.x, baseY, p.z, p.ry || 0, p.c || 0, !!p.m);
-    });
-
-    // 自己（在房间中始终画自己的小人，方便看到自己走动）
-    drawOne(st.x, baseY, st.z, st.ry || 0, myColorIdx, st.moving);
+    if (global.FestPlay) {
+      global.FestPlay.drawAllAvatars(ctx, drawOne, baseY, tnow, myColorIdx);
+    } else {
+      Object.keys(st.peers).forEach(function (uid) {
+        var p = st.peers[uid];
+        if (tnow - p.lastSeen > 12000) return;
+        var k = 1 - Math.exp(-(ctx.dt || 0.016) * 10);
+        p.x += (p.tx - p.x) * k; p.z += (p.tz - p.z) * k;
+        drawOne(p.x, baseY, p.z, p.ry || 0, p.c || 0, !!p.m);
+      });
+      drawOne(st.x, baseY + (st.jumpY || 0), st.z, st.ry || 0, myColorIdx, st.moving);
+    }
 
     // 祈愿天灯模型
     for (var i = st.skyLanterns.length - 1; i >= 0; i--) {
@@ -9953,12 +10099,12 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
   }
 
   function renderGlow(ctx) {
-    if (!st.inRoom) return;
+    if (!st.inRoom && !(global.FestPlay && global.FestPlay.soloActive())) return;
     var tnow = nowMs(), baseY = playerBaseY();
     function glowOne(x, y, z, ci, isSelf) {
       var c = isSelf ? [1.0, 0.86, 0.35] : AVATAR_COLORS[ci % 6];
       ctx.pushSprite(ctx.glowBatch, x, y + 0.05, z, isSelf ? 0.72 : 0.56, c[0], c[1], c[2], isSelf ? 0.42 : 0.30);
-      ctx.pushSprite(ctx.glowBatch, x + 0.31 * Math.cos(0), y + 0.25, z + 0.17, 0.32, 1.0, 0.58, 0.18, 0.55);
+      if (!global.FestPlay) ctx.pushSprite(ctx.glowBatch, x + 0.31 * Math.cos(0), y + 0.25, z + 0.17, 0.32, 1.0, 0.58, 0.18, 0.55);
     }
     Object.keys(st.peers).forEach(function (uid) {
       var p = st.peers[uid];
@@ -9983,6 +10129,7 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
         ctx.pushSprite(ctx.glowBatch, B.pos[0] + Math.cos(a) * r, B.pos[1] + t * 1.2 - t * t * 1.6, B.pos[2] + Math.sin(a) * r, 0.16 * (1 - t * 0.6), B.col[0], B.col[1], B.col[2], (1 - t) * 0.9);
       }
     }
+    if (global.FestPlay) global.FestPlay.drawExtraGlow(ctx, baseY, tnow);
   }
 
   function spawnBurst(pos, n, col) {
@@ -9994,7 +10141,7 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
     var layer = $('mmoTagsLayer');
     if (!layer || !ctx.projectToScreen) return;
     var liveIds = {};
-    function placeTag(key, x, z, label, isSelf, bubble, bubbleUntil) {
+    function placeTag(key, x, z, label, isSelf, bubble, bubbleUntil, jy) {
       liveIds[key] = 1;
       var el = st.tagEls[key];
       if (!el) {
@@ -10004,7 +10151,7 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
         layer.appendChild(el);
         st.tagEls[key] = el;
       }
-      var sp = ctx.projectToScreen([x, baseY + 1.14, z]);
+      var sp = ctx.projectToScreen([x, baseY + (jy || 0) + 1.18, z]);
       if (!sp || sp.x < -40 || sp.x > ctx.W + 40 || sp.y < -40 || sp.y > ctx.H + 40) { el.style.display = 'none'; return; }
       el.style.display = 'flex';
       el.style.transform = 'translate(' + Math.round(sp.x) + 'px,' + Math.round(sp.y) + 'px) translate(-50%,-100%)';
@@ -10021,9 +10168,9 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
     Object.keys(st.peers).forEach(function (uid) {
       var p = st.peers[uid];
       if (tnow - p.lastSeen > 12000) return;
-      placeTag(uid, p.x, p.z, '🏮 ' + (p.nick || '旅人'), false, p.bubble, p.bubbleUntil);
+      placeTag(uid, p.x, p.z, '🏮 ' + (p.nick || '旅人'), false, (p._dispBubble !== undefined ? p._dispBubble : p.bubble), (p._dispBubUntil !== undefined ? p._dispBubUntil : p.bubbleUntil), p._lastJyDraw || 0);
     });
-    placeTag('__self__', st.x, st.z, '我 · ' + myNick, true, st.selfBubble, st.selfBubbleUntil || 0);
+    placeTag('__self__', st.x, st.z, '我 · ' + myNick, true, (st._dispSelfBubble !== undefined ? st._dispSelfBubble : st.selfBubble), (st._dispSelfBubUntil !== undefined ? st._dispSelfBubUntil : (st.selfBubbleUntil || 0)), st.jumpY || 0);
     Object.keys(st.tagEls).forEach(function (k) {
       if (!liveIds[k]) { var el = st.tagEls[k]; if (el && el.parentNode) el.parentNode.removeChild(el); delete st.tagEls[k]; }
     });
@@ -10488,7 +10635,7 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
     st.onlineTimer = setInterval(function () {
       if (!st.inRoom) return;
       // 位置同步 + 心跳合一（3.5 Hz，附带昵称/颜色/分数供后入房的人立即同步）
-      sendObj({ type: 'pos', nick: myNick, x: round2(st.x), z: round2(st.z), ry: round2(st.ry), m: st.moving, c: myColorIdx });
+      sendObj({ type: 'pos', nick: myNick, x: round2(st.x), z: round2(st.z), ry: round2(st.ry), m: st.moving, c: myColorIdx, jy: round2(st.jumpY || 0), act: (global.FestPlay ? global.FestPlay.loopAct() : '') });
       // 清理离线成员
       var tnow = nowMs(), removed = false;
       Object.keys(st.peers).forEach(function (k) {
@@ -10633,6 +10780,9 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
   syncTreeOverlayClass();
 
   global.FestMMO = {
+    _st: st,
+    sendActPacket: function (a) { if (st.inRoom && st.connected) sendObj({ type: 'act', a: a, nick: myNick }, true); },
+    sendFxPacketIfConnected: function (sec) { if (st.inRoom && st.connected) sendObj({ type: 'fx', sec: Math.max(3, Math.min(10, sec || 4)), nick: myNick }, true); },
     ensureMqttLib: ensureMqttLib,
     openLobby: openLobby,
     joinPublicHall: joinPublicHall,
@@ -11189,6 +11339,1341 @@ body.tree-overlay-open .mmo-rp-float { display: none !important; }
       }
     } catch (e) {}
   });
+})(window);
+
+</script>
+<script>
+/* =====================================================================
+ * 08_play3d.js — 真 3D 可动角色 · 第三人称跟随视角 · 动作系统 · 烟花台互动
+ * 独立外挂模块（挂 window.FestPlay），复用引擎 VBO/矩阵/精灵接口与联机位置通道：
+ * - 单人场景与联机房间共用同一小人坐标 (FestMMO._st)，无需联机也能跑跳做动作
+ * - 角色拆成躯干/头帽/双臂/双腿独立 VBO，按关节矩阵每帧拼装，动作有真实骨骼动画
+ * - 第三人称相机由引擎 updateCamera 内钩子驱动，自动绕开树干遮挡并兼容点击拆礼物
+ * ===================================================================== */
+(function (global) {
+  'use strict';
+
+  var doc = document;
+  function $(id) { return doc.getElementById(id); }
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function smooth01(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
+  function nowMs() { return Date.now(); }
+
+  // 动作定义：loop 类可随位置心跳同步持续状态；瞬发类靠 act 消息广播
+  var ACTION_LIST = [
+    { id: 'bow', icon: '🙇', label: '拜年', sub: '抱拳作揖', dur: 3.6, loopSync: true, bubble: '🧧 恭喜发财，万事顺意！' },
+    { id: 'wave', icon: '👋', label: '挥手', sub: '打个招呼', dur: 3.2, loopSync: true, bubble: '👋 嗨～快来一起玩！' },
+    { id: 'dance', icon: '💃', label: '跳舞', sub: '欢乐律动', dur: 30.0, loopSync: true, bubble: '💃 一起嗨起来～' },
+    { id: 'spin', icon: '✨', label: '转圈', sub: '星光旋转', dur: 1.4, loopSync: false, bubble: '✨ 转个圈圈～' },
+    { id: 'lantern', icon: '🏮', label: '天灯', sub: '托灯许愿', dur: 3.0, loopSync: false, bubble: '🏮 所愿皆成真' },
+    { id: 'heart', icon: '❤️', label: '比心', sub: '送你小心心', dur: 3.2, loopSync: true, bubble: '❤️ 送你一颗小心心' }
+  ];
+  var ACT_MAP = {};
+  ACTION_LIST.forEach(function (a) { ACT_MAP[a.id] = a; });
+
+  var PADS = [
+    { x: 5.4, z: 5.4 }, { x: -5.4, z: 5.4 },
+    { x: 5.4, z: -5.4 }, { x: -5.4, z: -5.4 }
+  ];
+
+  var AVATAR_COLS = [
+    [0.95, 0.25, 0.22], [0.24, 0.68, 0.98], [0.98, 0.70, 0.16],
+    [0.28, 0.82, 0.48], [0.74, 0.40, 0.96], [1.0, 0.45, 0.68]
+  ];
+
+  var P = {
+    mode: 'orbit', // orbit | tp
+    yaw: 0, pitch: 0.34, dist: 4.6,
+    eye: null, tgt: null,
+    tpDrag: null, pinch: null,
+    keys: {},
+    joyX: 0, joyY: 0,
+    actId: '', actAt: 0, actFlags: {},
+    panelOpen: false,
+    nearPadIdx: -1, padCdUntil: 0,
+    edgeToastAt: 0, lastPadCheck: 0,
+    partGeoCache: null, partVBOs: null, padVBO: null,
+    lastWallSec: 0,
+    lampPts: [],
+    cjySelf: 0
+  };
+
+  function getSt() {
+    return (global.FestMMO && global.FestMMO._st) ? global.FestMMO._st : (P._fallbackSt || (P._fallbackSt = { x: 0, z: 4.2, ry: 0.3, moving: false, jumpY: 0, vy: 0, joyX: 0, joyY: 0, skyLanterns: [], bursts: [] }));
+  }
+  function baseGroundY() {
+    return (global.__SCENE_KIND === 'dragon_boat') ? 0.11 : 0.03;
+  }
+  function lerpAngle(a, b, t) {
+    var d = b - a;
+    while (d > Math.PI) d -= Math.PI * 2;
+    while (d < -Math.PI) d += Math.PI * 2;
+    return a + d * t;
+  }
+
+  // 场景内是否可见 3D 画布（非首页/门厅/密码门遮挡）
+  function treeOnScreen() {
+    if (!global.__BOOT_TREE_ENGINE) return false;
+    var tv = $('treeView');
+    if (!tv || tv.style.display === 'none') return false;
+    if (!global.__treeBooted && !P._forceSoloForTest) return false;
+    return true;
+  }
+  function soloActive() {
+    var st = getSt();
+    return !st.inRoom && treeOnScreen();
+  }
+
+  // =====================================================================
+  // 1. 分部件角色几何建模（局部坐标按关节原点建，绘制时矩阵拼装）
+  // =====================================================================
+  function buildPartsForColor(G, col) {
+    function sph(arr, cx, cy, cz, r, c, pat, emis, segs, rings, ryS, sx, sz) {
+      G.appendTransformed(arr, G.buildSphereGeo(0, 0, 0, r, c, pat || 0, emis || 0, segs || 12, rings || 8, ryS || 1),
+        G.m4Mul(G.m4Translate(cx, cy, cz), G.m4Scale(sx || 1, 1, sz || 1)));
+    }
+    function cyl(arr, y0, rb, rt, h, c, segs, x, z, emis) {
+      G.appendTransformed(arr, G.buildCylinderGeo(0, y0, 0, rb, rt, h, c, 0, segs || 12, emis || 0),
+        G.m4Translate(x || 0, 0, z || 0));
+    }
+    function tor(arr, y, R, r, c, emis) {
+      G.appendTransformed(arr, G.buildTorusGeo(0, 0, 0, R, r, c, 24, 8, emis || 0.06), G.m4Translate(0, y, 0));
+    }
+    var gold = [1.0, 0.80, 0.28], dark = [0.15, 0.11, 0.15], skin = [1.0, 0.86, 0.72];
+    var cream = [1.0, 0.95, 0.86], blush = [1.0, 0.48, 0.50];
+
+    // 1) 躯干（关节原点 = 髋部 y=0.16，身体其余部位挂在躯干下随弯腰联动）
+    var torso = [];
+    sph(torso, 0, 0.12, 0, 0.20, col, 23, 0.03, 18, 12, 1.12, 1.0, 0.88);
+    sph(torso, 0, 0.115, 0.125, 0.125, cream, 0, 0.01, 12, 8, 1.05, 1.0, 0.48); // 奶白小肚皮
+    G.appendTransformed(torso, G.buildTorusGeo(0, 0, 0, 0.186, 0.021, gold, 24, 8, 0.08),
+      G.m4Mul(G.m4Translate(0, 0.07, 0), G.m4Scale(1, 1, 0.88)));
+    tor(torso, 0.275, 0.122, 0.031, gold, 0.08); // 金围巾圈
+    G.appendTransformed(torso, G.buildBoxGeo(0, 0, 0, 0.055, 0.115, 0.03, gold, 0, [1, 1, 1], 0.06),
+      G.m4Mul(G.m4Translate(0.055, 0.225, 0.165), G.m4RotZ(-0.12))); // 围巾垂角
+    // 两个小肩扣绒球
+    sph(torso, -0.185, 0.245, 0, 0.058, col, 23, 0.03, 10, 8);
+    sph(torso, 0.185, 0.245, 0, 0.058, col, 23, 0.03, 10, 8);
+
+    // 2) 头部（关节原点 = 颈部，相对髋部 y=+0.29，即绝对 y=0.45）
+    var head = [];
+    sph(head, 0, 0.17, 0, 0.164, skin, 0, 0.02, 20, 14, 0.96);
+    sph(head, -0.058, 0.185, 0.146, 0.024, dark, 0, 0, 10, 6);
+    sph(head, 0.058, 0.185, 0.146, 0.024, dark, 0, 0, 10, 6);
+    sph(head, -0.052, 0.192, 0.166, 0.009, [1, 1, 1], 0, 0.4, 6, 4);
+    sph(head, 0.064, 0.192, 0.166, 0.009, [1, 1, 1], 0, 0.4, 6, 4);
+    sph(head, -0.10, 0.14, 0.13, 0.027, blush, 0, 0.05, 8, 6, 1, 1, 0.7);
+    sph(head, 0.10, 0.14, 0.13, 0.027, blush, 0, 0.05, 8, 6, 1, 1, 0.7);
+    sph(head, 0, 0.128, 0.157, 0.016, [0.72, 0.22, 0.24], 0, 0, 8, 6, 0.7); // 微笑小嘴
+    cyl(head, 0.27, 0.152, 0.028, 0.18, col, 18, 0, 0); // 小帽筒
+    G.appendTransformed(head, G.buildTorusGeo(0, 0, 0, 0.148, 0.02, gold, 24, 8, 0.08), G.m4Translate(0, 0.28, 0));
+    sph(head, 0, 0.465, 0, 0.044, gold, 0, 0.28, 10, 8); // 帽顶金绒球
+
+    // 3) 手臂（关节原点 = 肩点，手臂向 -Y 自然垂下；脸朝 +Z，因此 rx<0 向前抬臂）
+    function buildArm(isRight) {
+      var arr = [];
+      cyl(arr, -0.235, 0.052, 0.058, 0.235, col, 12, 0, 0); // 修长小袖子
+      tor(arr, -0.22, 0.052, 0.012, gold, 0.08); // 金袖口
+      sph(arr, 0, -0.255, 0, 0.05, skin, 0, 0.02, 10, 8); // 小圆手
+      if (isRight) {
+        // 手提发光小红灯笼（挂在右手下方偏前，圆手正好握提竿）
+        G.appendTransformed(arr, G.buildCylinderGeo(0, -0.305, 0, 0.006, 0.006, 0.06, gold, 0, 6, 0), G.m4Translate(0, 0, 0.06));
+        sph(arr, 0, -0.35, 0.06, 0.085, [1.0, 0.26, 0.13], 20, 0.22, 14, 10, 0.88);
+        cyl(arr, -0.268, 0.034, 0.034, 0.024, gold, 8, 0, 0.06);
+        cyl(arr, -0.435, 0.03, 0.03, 0.022, gold, 8, 0, 0.06);
+        sph(arr, 0, -0.45, 0.06, 0.02, gold, 0, 0.2, 8, 6);
+      }
+      return arr;
+    }
+    var armL = buildArm(false), armR = buildArm(true);
+
+    // 4) 双腿（关节原点 = 髋侧，向下垂至脚底 y≈0；rx<0 向前迈步）
+    function buildLeg() {
+      var arr = [];
+      cyl(arr, -0.135, 0.062, 0.058, 0.135, col, 10, 0, 0);
+      sph(arr, 0, -0.142, 0.022, 0.068, dark, 0, 0, 10, 8, 0.8); // 小靴子
+      G.appendTransformed(arr, G.buildBoxGeo(0, 0, 0, 0.11, 0.022, 0.15, gold, 0, [1, 1, 1], 0.05), G.m4Translate(0, -0.162, 0.024));
+      return arr;
+    }
+    var legL = buildLeg(), legR = buildLeg();
+
+    return { torso: torso, head: head, armL: armL, armR: armR, legL: legL, legR: legR };
+  }
+
+  function buildPadGeoArr(G) {
+    var arr = [];
+    var gold = [1.0, 0.80, 0.28], red = [0.86, 0.12, 0.14], darkRed = [0.58, 0.08, 0.10];
+    G.appendTransformed(arr, G.buildCylinderGeo(0, 0, 0, 0.64, 0.58, 0.11, gold, 0, 24, 0.05), G.m4Identity());
+    G.appendTransformed(arr, G.buildCylinderGeo(0, 0.11, 0, 0.30, 0.25, 0.62, red, 20, 20, 0.04), G.m4Identity());
+    G.appendTransformed(arr, G.buildTorusGeo(0, 0, 0, 0.28, 0.024, gold, 24, 8, 0.12), G.m4Translate(0, 0.66, 0));
+    G.appendTransformed(arr, G.buildTorusGeo(0, 0, 0, 0.30, 0.02, gold, 24, 8, 0.1), G.m4Translate(0, 0.24, 0));
+    for (var i = 0; i < 4; i++) {
+      var a = i * Math.PI / 2 + Math.PI / 4;
+      var dx = Math.cos(a), dz = Math.sin(a);
+      var tilt = 0.26;
+      var local = G.buildCylinderGeo(0, 0, 0, 0.085, 0.095, 0.52, i % 2 ? darkRed : red, 20, 12, 0.03);
+      var m2 = G.m4Mul(G.m4Translate(dx * 0.34, 0.10, dz * 0.34), G.m4Mul(G.m4RotZ(dx >= 0 ? -tilt : tilt), G.m4RotX(dz >= 0 ? tilt : -tilt)));
+      G.appendTransformed(arr, local, m2);
+      var capM = G.m4Mul(m2, G.m4Translate(0, 0.53, 0));
+      G.appendTransformed(arr, G.buildCylinderGeo(0, 0, 0, 0.09, 0.09, 0.025, gold, 0, 12, 0.1), capM);
+      G.appendTransformed(arr, G.buildSphereGeo(dx * 0.44, 0.68, dz * 0.44, 0.035, [1, 0.88, 0.4], 0, 0.8, 8, 6), G.m4Identity());
+    }
+    G.appendTransformed(arr, G.buildSphereGeo(0, 0.73, 0, 0.075, [1.0, 0.84, 0.32], 0, 0.65, 12, 8), G.m4Identity());
+    return arr;
+  }
+
+  function ensureVBOs(ctx) {
+    if (!P.partVBOs) {
+      P.partGeoCache = AVATAR_COLS.map(function (c) { return buildPartsForColor(ctx, c); });
+      P.partVBOs = P.partGeoCache.map(function (pg) {
+        var out = {};
+        for (var k in pg) { if (pg.hasOwnProperty(k)) out[k] = ctx.createVBO(pg[k]); }
+        return out;
+      });
+      P.padVBO = ctx.createVBO(buildPadGeoArr(ctx));
+    }
+  }
+
+  // =====================================================================
+  // 2. 骨骼姿态计算（纯函数，沙箱可直接验证关节角度与手部坐标）
+  // =====================================================================
+  function computePose(opt) {
+    var t = opt.t || 0, act = opt.act || '', age = opt.actAge || 0;
+    var p = {
+      rootY: 0, pitch: 0.015 * Math.sin(t * 2.2), roll: 0, spinY: 0,
+      headPitch: 0.02 * Math.sin(t * 1.6), headRoll: 0.04 * Math.sin(t * 1.3),
+      lArm: { rx: 0.06 * Math.sin(t * 2.2), rz: -0.14 },
+      rArm: { rx: -0.04 * Math.sin(t * 2.2), rz: 0.14 },
+      lLeg: { rx: 0 }, rLeg: { rx: 0 }
+    };
+
+    // 移动步伐（边走边做动作时腿部保留迈步，拜年/托灯停下更庄重）
+    var walkAllowed = !(act === 'bow' || act === 'lantern');
+    var mBlend = opt.moveBlend !== undefined ? opt.moveBlend : (opt.moving ? 1 : 0);
+    if ((opt.moving || mBlend > 0.01) && walkAllowed) {
+      var ph = (opt.phase !== undefined ? opt.phase : t * 36), sw = 0.85 * mBlend;
+      p.lLeg.rx = -sw * Math.sin(ph);
+      p.rLeg.rx = sw * Math.sin(ph);
+      p.lArm.rx = (0.58 * sw * Math.sin(ph) - 0.08) * mBlend + p.lArm.rx * (1 - mBlend);
+      p.rArm.rx = (-0.46 * sw * Math.sin(ph) - 0.10) * mBlend + p.rArm.rx * (1 - mBlend);
+      p.lArm.rz = -0.18 * mBlend - 0.14 * (1 - mBlend); p.rArm.rz = 0.18 * mBlend + 0.14 * (1 - mBlend);
+      p.rootY = Math.abs(Math.sin(ph)) * 0.055 * mBlend;
+      p.pitch = 0.10 * mBlend;
+      p.roll = 0.045 * Math.sin(ph) * mBlend;
+    }
+
+    // 空中跳跃姿态（离地高度由物理 jumpY 驱动）
+    if ((opt.jumpY || 0) > 0.05) {
+      p.lArm.rx = -2.55; p.rArm.rx = -2.55;
+      p.lArm.rz = -0.34; p.rArm.rz = 0.34;
+      p.lLeg.rx = -0.42; p.rLeg.rx = 0.22;
+      p.pitch = -0.05; p.headPitch = -0.12;
+      if (act && ACT_MAP[act] && act !== 'spin') return p;
+    }
+
+    if (!act || !ACT_MAP[act]) return p;
+    var dur = ACT_MAP[act].dur;
+    if (act !== 'dance' && age >= dur) return p;
+
+    if (act === 'bow') {
+      // 连拜三下，最后抱拳定格收尾
+      var bw = age < 2.7 ? Math.pow(Math.max(0, Math.sin(age * Math.PI * 1.55)), 1.15) : 0.15;
+      var open = smooth01(age / 0.32) * smooth01((dur - age) / 0.4);
+      p.pitch = 0.12 + 0.50 * bw * open;
+      p.headPitch = 0.14 + 0.16 * bw;
+      p.headRoll = 0;
+      p.lArm.rx = -1.34 - 0.08 * bw; p.rArm.rx = -1.34 - 0.08 * bw;
+      p.lArm.rz = 0.75 * open; p.rArm.rz = -0.75 * open; // 双臂内收胸前中线真实抱拳
+      p.roll = 0; p.rootY = 0;
+    } else if (act === 'wave') {
+      var env = smooth01(age / 0.3) * smooth01((dur - age) / 0.35);
+      p.rArm.rx = lerp(p.rArm.rx, -2.58, env);
+      p.rArm.rz = lerp(p.rArm.rz, 0.30 + 0.34 * Math.sin(age * 11), env);
+      p.headRoll = 0.14 * env * Math.sin(age * 5.5);
+      p.roll = 0.05 * env * Math.sin(age * 5.5);
+    } else if (act === 'dance') {
+      var dp = age * 8.2;
+      p.roll = 0.18 * Math.sin(dp);
+      p.rootY = Math.abs(Math.sin(dp)) * 0.065;
+      p.pitch = 0.06 + 0.06 * Math.sin(dp * 2);
+      p.lArm.rx = -2.15 + 0.62 * Math.sin(dp);
+      p.rArm.rx = -2.15 - 0.62 * Math.sin(dp);
+      p.lArm.rz = -0.52; p.rArm.rz = 0.52;
+      p.headPitch = 0.12 * Math.sin(dp * 2);
+      p.headRoll = 0.12 * Math.cos(dp);
+      p.lLeg.rx = -0.38 * Math.max(0, Math.sin(dp));
+      p.rLeg.rx = -0.38 * Math.max(0, -Math.sin(dp));
+    } else if (act === 'spin') {
+      var st01 = clamp(age / dur, 0, 1);
+      p.spinY = smooth01(st01) * Math.PI * 2;
+      p.lArm.rx = -0.35; p.rArm.rx = -0.35;
+      p.lArm.rz = -1.28; p.rArm.rz = 1.28; // 双臂如小飞机水平展开
+      p.rootY = 0.14 * Math.sin(Math.PI * st01);
+      p.pitch = -0.05;
+    } else if (act === 'lantern') {
+      if (age < 1.15) {
+        var r1 = smooth01(age / 1.15);
+        p.lArm.rx = -2.92 * r1; p.rArm.rx = -2.92 * r1;
+        p.lArm.rz = 0.58 * r1; p.rArm.rz = -0.58 * r1; // 双手在头顶前上方靠拢扶住天灯
+        p.headPitch = -0.24 * r1; p.pitch = -0.06 * r1;
+        p.lLeg.rx = 0; p.rLeg.rx = 0; p.rootY = 0;
+      } else if (age < 1.85) {
+        var r2 = smooth01((age - 1.15) / 0.7);
+        p.lArm.rx = lerp(-2.92, -0.2, r2); p.rArm.rx = lerp(-2.92, -1.9, r2);
+        p.lArm.rz = lerp(0.58, -0.14, r2); p.rArm.rz = lerp(-0.58, 0.28, r2);
+        p.headPitch = lerp(-0.24, -0.2, r2);
+        p.lLeg.rx = 0; p.rLeg.rx = 0; p.rootY = 0;
+      } else {
+        p.lArm.rx = -0.12; p.lArm.rz = -0.14;
+        p.rArm.rx = -2.1; p.rArm.rz = 0.26 + 0.2 * Math.sin(age * 7); // 目送挥手
+        p.headPitch = -0.18;
+      }
+    } else if (act === 'heart') {
+      var hv = Math.sin(age * 6) * 0.08;
+      p.lArm.rx = -2.94 + hv; p.rArm.rx = -2.94 + hv;
+      p.lArm.rz = 0.64; p.rArm.rz = -0.64;
+      p.headPitch = -0.12; p.pitch = -0.05;
+      p.roll = 0.05 * Math.sin(age * 6);
+    }
+    return p;
+  }
+
+  function xfPoint(m, x, y, z) {
+    return [
+      m[0] * x + m[4] * y + m[8] * z + m[12],
+      m[1] * x + m[5] * y + m[9] * z + m[13],
+      m[2] * x + m[6] * y + m[10] * z + m[14]
+    ];
+  }
+
+  // 用引擎矩阵拼一个带骨骼的小人并绘制（同时返回手部灯笼世界坐标）
+  function drawRigged(ctx, x, yBase, z, ry, ci, pose, scale, jumpH, drawMode) {
+    var m4 = function () { return ctx.m4Mul.apply(null, arguments); };
+    var sc = scale || 1.18, cIdx = ((ci || 0) % 6 + 6) % 6;
+    var root = m4(ctx.m4Translate(x, yBase + (jumpH || 0) + pose.rootY, z), m4(ctx.m4RotY(ry + (pose.spinY || 0)), ctx.m4Scale(sc, sc, sc)));
+    var torso = m4(root, m4(ctx.m4Translate(0, 0.16, 0), m4(ctx.m4RotX(pose.pitch), ctx.m4RotZ(pose.roll))));
+    var headM = m4(torso, m4(ctx.m4Translate(0, 0.29, 0), m4(ctx.m4RotX(pose.headPitch), ctx.m4RotZ(pose.headRoll))));
+    var lArmM = m4(torso, m4(ctx.m4Translate(-0.205, 0.24, 0), m4(ctx.m4RotX(pose.lArm.rx), ctx.m4RotZ(pose.lArm.rz))));
+    var rArmM = m4(torso, m4(ctx.m4Translate(0.205, 0.24, 0), m4(ctx.m4RotX(pose.rArm.rx), ctx.m4RotZ(pose.rArm.rz))));
+    var lLegM = m4(root, m4(ctx.m4Translate(-0.088, 0.17, 0), ctx.m4RotX(pose.lLeg.rx)));
+    var rLegM = m4(root, m4(ctx.m4Translate(0.088, 0.17, 0), ctx.m4RotX(pose.rLeg.rx)));
+
+    if (drawMode !== 'matOnly') {
+      var v = P.partVBOs[cIdx];
+      ctx.drawVBO(v.legL, lLegM, 0.1, null);
+      ctx.drawVBO(v.legR, rLegM, 0.1, null);
+      ctx.drawVBO(v.torso, torso, 0.12, null);
+      ctx.drawVBO(v.armL, lArmM, 0.12, null);
+      ctx.drawVBO(v.armR, rArmM, 0.12, null);
+      ctx.drawVBO(v.head, headM, 0.1, null);
+    }
+    // 右手提灯笼中心局部坐标（随右手臂矩阵一起变换）
+    var lampPos = xfPoint(rArmM, 0, -0.35, 0.06);
+    var headTop = xfPoint(headM, 0, 0.50, 0);
+    var heartHands = xfPoint(lArmM, 0.1, -0.18, 0);
+    return { lamp: lampPos, top: headTop, chest: heartHands };
+  }
+
+  // =====================================================================
+  // 3. 动作状态机与联机广播
+  // =====================================================================
+  function selfActionAgeMs() { return nowMs() - P.actAt; }
+
+  function loopAct() {
+    if (!P.actId || !ACT_MAP[P.actId]) return '';
+    var meta = ACT_MAP[P.actId];
+    if (!meta.loopSync) return '';
+    if (selfActionAgeMs() / 1000 > meta.dur) return '';
+    return P.actId;
+  }
+
+  function isValidAction(a) { return !!ACT_MAP[a]; }
+
+  function clearSelfAct() { P.actId = ''; P.actAt = 0; P.actFlags = {}; }
+
+  function triggerSelfAction(a, fromNetLoop) {
+    if (!ACT_MAP[a]) return false;
+    var meta = ACT_MAP[a];
+    var st = getSt();
+
+    // 跳舞再点一次即停止
+    if (a === 'dance' && P.actId === 'dance' && !fromNetLoop) {
+      clearSelfAct();
+      refreshActPanelActive();
+      return true;
+    }
+
+    P.actId = a;
+    P.actAt = nowMs();
+    P.actFlags = { lanternDone: false, fxTick: 0, landDone: false };
+
+    // 跳跃动作：直接驱动物理起跳
+    if (a === 'jump') {
+      doPhysicalJump(st, true);
+    }
+
+    // 动作气泡与粒子
+    var by = baseGroundY() + (st.jumpY || 0);
+    pushBubbleSelf(meta.bubble, Math.min(meta.dur, 4.2) * 1000);
+    spawnStars([st.x, by + 1.25, st.z], a === 'heart' ? 12 : 16, a === 'heart' ? [1.0, 0.36, 0.62] : [1.0, 0.80, 0.28], 1.15);
+
+    if (a !== 'jump') playActSound(a);
+    refreshActPanelActive();
+
+    // 联机广播（瞬时动作只发一次 act；循环动作同时发 act 让对端立即起播，后续由 pos.act 维持）
+    var mst = global.FestMMO && global.FestMMO._st;
+    if (mst && mst.inRoom && global.FestMMO.sendActPacket) {
+      global.FestMMO.sendActPacket(a);
+    }
+    return true;
+  }
+
+  function playActSound(a) {
+    try {
+      if (global.FestMMO && (a === 'lantern' || a === 'bow')) {
+        // 复用联机内部轻提示音（可选，避免频繁吵闹，仅小音量合成）
+      }
+    } catch (e) {}
+  }
+
+  function pushBubbleSelf(text, ms) {
+    var st = getSt();
+    st.actBubble = text;
+    st.actBubbleUntil = nowMs() + ms;
+  }
+
+  function spawnStars(pos, n, col, r) {
+    var st = getSt();
+    if (!st.bursts) st.bursts = [];
+    st.bursts.push({ pos: pos, n: n || 16, col: col || [1, 0.8, 0.3], t0: nowMs(), r: r || 1.3, seed: Math.random() * 6.28 });
+    if (st.bursts.length > 34) st.bursts.shift();
+  }
+
+  function spawnSkyLanternsAt(x, y, z, count) {
+    var st = getSt();
+    if (!st.skyLanterns) st.skyLanterns = [];
+    var tnow = nowMs();
+    for (var i = 0; i < (count || 2); i++) {
+      var ang = (Math.random() - 0.5) * 1.6, rad = Math.random() * 0.35;
+      st.skyLanterns.push({
+        x: x + Math.sin(ang) * rad, y: y + i * 0.18, z: z + Math.cos(ang) * rad,
+        vy: 0.56 + Math.random() * 0.25, ph: Math.random() * 6.28, sc: 0.82 + Math.random() * 0.2,
+        born: tnow, life: 16000
+      });
+    }
+    if (st.skyLanterns.length > 80) st.skyLanterns.splice(0, st.skyLanterns.length - 80);
+  }
+
+  // 远端/广播收到动作时触发（在 06_mmo handleMsg case 'act' 内调用）
+  function onRemoteAct(uid, a, nick, peerObj, stRef) {
+    if (!ACT_MAP[a] && a !== 'jump') return;
+    var st = stRef || getSt();
+    var tnow = nowMs();
+    if (a === 'jump') {
+      if (peerObj) peerObj._localJumpAt = tnow;
+      spawnStars([peerObj ? peerObj.x : st.x, 0.5, peerObj ? peerObj.z : st.z], 10, [1, 0.82, 0.3], 0.8);
+      return;
+    }
+    if (peerObj) {
+      peerObj.act = a;
+      peerObj.actAt = tnow;
+      peerObj._actFxDone = false;
+      peerObj._actFxTick = 0;
+      var meta = ACT_MAP[a];
+      peerObj._actBub = meta.bubble;
+      peerObj._actBubUntil = tnow + Math.min(meta.dur, 4.0) * 1000;
+    }
+    var px = peerObj ? peerObj.x : st.x, pz = peerObj ? peerObj.z : st.z;
+    var py = baseGroundY();
+    if (a === 'lantern') {
+      spawnSkyLanternsAt(px, py + 1.35, pz, 2);
+    }
+    spawnStars([px, py + 1.3, pz], 12, a === 'heart' ? [1.0, 0.36, 0.62] : [1.0, 0.80, 0.28], 1.15);
+  }
+
+  // 每帧更新 peer 的动作特效（天灯从手心生成时刻对齐、爱心连续冒星、动作自然结束收尾）
+  function tickPeerActionVisual(p, tnow, drawInfo) {
+    if (!p.act || !ACT_MAP[p.act]) return;
+    var meta = ACT_MAP[p.act];
+    var age = (tnow - (p.actAt || tnow)) / 1000;
+    if (age > meta.dur) { p.act = ''; return; }
+    if (!p._actFxDone) {
+      if (p.act === 'lantern' && age >= 1.12) {
+        p._actFxDone = true;
+        if (drawInfo) spawnSkyLanternsAt(drawInfo.top[0], drawInfo.top[1] + 0.15, drawInfo.top[2], 2);
+      } else if (p.act === 'spin' && age >= meta.dur - 0.08) {
+        p._actFxDone = true;
+        spawnStars(drawInfo ? drawInfo.top : [p.x, 1.4, p.z], 20, [1.0, 0.84, 0.32], 1.8);
+      }
+    }
+    if (p.act === 'heart') {
+      p._actFxTick = (p._actFxTick || 0) + 1;
+      if (p._actFxTick % 36 === 0) {
+        spawnStars(drawInfo ? drawInfo.top : [p.x, 1.5, p.z], 6, [1.0, 0.36, 0.62], 0.85);
+      }
+    }
+  }
+
+  // =====================================================================
+  // 4. 物理移动、跳跃、碰撞与烟花台互动
+  // =====================================================================
+  function doPhysicalJump(st, isFromAction) {
+    var floorH = floorHeightAt(st.x, st.z);
+    var curJy = Number(st.jumpY) || 0;
+    if (curJy <= floorH + 0.04 && !(st.vy > 0.5)) {
+      st.vy = 5.6;
+      st.jumpY = floorH + 0.02;
+      st._jumpAirT = 0;
+      if (!isFromAction) spawnStars([st.x, baseGroundY() + 0.1, st.z], 8, [1.0, 0.82, 0.34], 0.7);
+      // 跳跃动作同时广播给房间，让好友看到流畅腾空抛物线
+      var mst = global.FestMMO && global.FestMMO._st;
+      if (!isFromAction && mst && mst.inRoom && global.FestMMO.sendActPacket) {
+        global.FestMMO.sendActPacket('jump');
+      }
+    }
+  }
+
+  // 地面基准高度（相对 y=0）：树根圆台高 0.14m 可跳上去站立
+  function floorHeightAt(x, z) {
+    if (global.__SCENE_KIND === 'dragon_boat') return 0;
+    var r = Math.hypot(x, z);
+    if (r >= 0.55 && r <= 1.83) return 0.14;
+    return 0;
+  }
+
+  // 各场景真实空间结构：高干梅树/桂树/花树 1.6m 以上才分枝（小人 1.1m 高可贴树干绕圈）；
+  // garden_tree 松枝塔底层枝叶在 y≈0.82m 低垂（内圈限 2.85m 避免小人的帽子钻进松枝里）；端午中央是龙船。
+  function sceneProfile() {
+    var k = global.__SCENE_KIND || 'garden_tree';
+    if (k === 'dragon_boat') return { innerR: 0, trunkR: 0, trunkH: 0, isConifer: false, boat: true };
+    if (k === 'garden_tree') return { innerR: 2.85, trunkR: 0.42, trunkH: 1.45, isConifer: true, boat: false };
+    return { innerR: 0.58, trunkR: 0.44, trunkH: 1.70, isConifer: false, boat: false };
+  }
+
+  // 圣诞树各层松枝在高度 y 处的最大半径（与基底 TIERS 参数一致）
+  function coniferRadiusAt(y) {
+    var yLocal = y - baseGroundY(), maxR = 0;
+    for (var i = 0; i < 8; i++) {
+      var bY = 0.95 + i * 0.70, h = 1.62 - i * 0.105, r = 2.95 - i * 0.335;
+      if (yLocal >= bY - 0.14 && yLocal <= bY + h) {
+        var v = clamp((yLocal - bY) / h, 0, 1);
+        var rLayer = (yLocal < bY) ? r : r * Math.pow(1 - v, 1.12); // 底层低垂裙摆段按底盘半径保护
+        if (rLayer > maxR) maxR = rLayer;
+      }
+    }
+    return maxR;
+  }
+
+  // 三维视线线段是否不被树干/松枝层/船舱挡住，且不钻入地面
+  function isSightClear(ex, ey, ez, tx, ty, tz, prof) {
+    var by = baseGroundY();
+    for (var i = 0; i <= 22; i++) {
+      var t = i / 22;
+      var sx = ex + (tx - ex) * t, sy = ey + (ty - ey) * t, sz = ez + (tz - ez) * t;
+      if (sy < by + 0.16) return false;
+      if (prof.trunkR > 0 && sy < by + prof.trunkH && Math.hypot(sx, sz) < prof.trunkR + 0.10) return false;
+      if (prof.isConifer && sy > by + 0.80) {
+        var cr = coniferRadiusAt(sy);
+        if (cr > 0 && Math.hypot(sx, sz) < cr * 0.92 + 0.06) return false;
+      }
+      if (prof.boat && Math.abs(sx) < 4.35 && Math.abs(sz) < 1.52 && sy < by + 2.4) return false;
+    }
+    return true;
+  }
+
+  var CYL_OBSTACLES = [
+    { x: -3.35, z: -1.85, r: 0.48 }, { x: 3.35, z: -1.85, r: 0.48 }, // 新春落地灯柱
+    { x: -4.15, z: -3.05, r: 0.50 }, { x: 4.15, z: -3.05, r: 0.50 }  // 元宵拱门柱
+  ];
+
+  function isModalBlocking() {
+    if (doc.body && doc.body.classList.contains('tree-overlay-open')) return true;
+    var ids = ['modalMask', 'customModal', 'shareModal', 'mmoRoomPanel', 'mmoLobbyModal', 'mmoRpSendModal', 'mmoRpOpenModal', 'gateOverlay', 'exitOverlay', 'siteShareModal'];
+    for (var i = 0; i < ids.length; i++) {
+      var el = $(ids[i]);
+      if (!el) continue;
+      if (el.classList.contains('show')) return true;
+      var disp = el.style.display;
+      if ((ids[i] === 'gateOverlay' || ids[i] === 'exitOverlay') && disp && disp !== 'none') return true;
+    }
+    return false;
+  }
+
+  function stepMovement(dtArg, st, E) {
+    st = st || getSt();
+    var tnowMs = nowMs(), nowS = tnowMs / 1000;
+    var dt = st._playLastT ? clamp(nowS - st._playLastT, 0.005, 0.12) : (dtArg || 0.05);
+    st._playLastT = nowS;
+
+    var modalOpen = isModalBlocking();
+    if (doc.body) {
+      doc.body.classList.toggle('play-modal-open', modalOpen);
+      if (modalOpen && P.panelOpen) setActionPanelOpen(false);
+    }
+    updatePadPrompt();
+
+    var jx = 0, jy = 0, hasKey = false;
+    if (!modalOpen) {
+      jx = st.joyX || 0; jy = st.joyY || 0;
+      var ae = doc.activeElement;
+      var typing = ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT');
+      if (!typing) {
+        var k = P.keys;
+        var kx = 0, ky = 0;
+        if (k.KeyW || k.ArrowUp) ky += 1;
+        if (k.KeyS || k.ArrowDown) ky -= 1;
+        if (k.KeyD || k.ArrowRight) kx += 1;
+        if (k.KeyA || k.ArrowLeft) kx -= 1;
+        if (kx !== 0 || ky !== 0) { jx += kx; jy += ky; hasKey = true; }
+        // 第三人称 Q/E 旋转镜头
+        if (P.mode === 'tp') {
+          if (k.KeyQ) P.yaw += dt * 2.0;
+          if (k.KeyE) P.yaw -= dt * 2.0;
+        }
+      }
+    }
+    var len = Math.hypot(jx, jy);
+    if (len > 1) { jx /= len; jy /= len; }
+
+    // 相机水平前向与右向（第三人称与全景均由引擎 cam 提供）
+    var fwdX = Math.sin(P.yaw), fwdZ = Math.cos(P.yaw), rightX = 1, rightZ = 0;
+    var cam = E && E.cam ? E.cam : null;
+    if (!cam && P._lastCtx && P._lastCtx.cam) cam = P._lastCtx.cam;
+    if (P.mode === 'tp') {
+      fwdX = Math.sin(P.yaw); fwdZ = Math.cos(P.yaw);
+    }
+    if (cam) {
+      if (P.mode === 'tp') {
+        fwdX = Math.sin(P.yaw); fwdZ = Math.cos(P.yaw);
+      } else if (cam.forward) {
+        fwdX = cam.forward[0]; fwdZ = cam.forward[2];
+      }
+      var fl = Math.hypot(fwdX, fwdZ) || 1; fwdX /= fl; fwdZ /= fl;
+      // right = cross(forward, up) 的水平分量（forward=(sin,0,cos), up=(0,1,0) -> (-cos,0,sin)? 见下实测校验）
+      // 标准叉积 (fx,0,fz)×(0,1,0) = (0*0-fz*1, fz*0-fx*0, fx*1-0*0) = (-fz, 0, fx)
+      // 但基底 m4LookAt/cam.right 在 yaw=π（看向 -Z）时应是 +X，公式 (-fz,0,fx) 对 (0,0,-1) 得 (1,0,0) ✓，对 (0,0,1) 得 (-1,0,0)（右手边确为 -X）
+      rightX = -fwdZ; rightZ = fwdX;
+      if (P.mode !== 'tp' && cam.right) {
+        rightX = cam.right[0]; rightZ = cam.right[2];
+        var rl = Math.hypot(rightX, rightZ) || 1; rightX /= rl; rightZ /= rl;
+      }
+    }
+
+    var dx = fwdX * jy + rightX * jx, dz = fwdZ * jy + rightZ * jx;
+    var dl = Math.hypot(dx, dz);
+    if (dl > 0.03) {
+      var rawLen = Math.min(1, Math.hypot(st.joyX || 0, st.joyY || 0) || len);
+      var mag = hasKey ? 1 : clamp((rawLen - 0.08) / 0.92, 0, 1);
+      if (P.keys.ShiftLeft || P.keys.ShiftRight) mag = Math.min(1, mag * 1.25);
+      var speed = 4.8 * Math.max(0.22, mag);
+      var nx = st.x + (dx / dl) * speed * dt, nz = st.z + (dz / dl) * speed * dt;
+
+      // 外边界
+      var rOutMax = (global.__SCENE_KIND === 'dragon_boat') ? 8.2 : 9.2;
+      var nr = Math.hypot(nx, nz);
+      if (nr > rOutMax) {
+        nx *= rOutMax / nr; nz *= rOutMax / nr;
+        if (tnowMs - P.edgeToastAt > 6000) {
+          P.edgeToastAt = tnowMs;
+          toastMsg('🌳 到游园广场边缘啦，往回逛逛吧～');
+        }
+      }
+      // 内圈安全半径碰撞（高干树可贴树干 0.58m，松枝塔避开低垂枝叶圈 2.85m）
+      var prof = sceneProfile();
+      if (prof.innerR > 0) {
+        var rNew = Math.hypot(nx, nz);
+        if (rNew < prof.innerR) {
+          if (rNew > 0.0001) { nx *= prof.innerR / rNew; nz *= prof.innerR / rNew; }
+          else { nx = prof.innerR; nz = 0; }
+        }
+      }
+      // 端午船舱碰撞
+      if (global.__SCENE_KIND === 'dragon_boat' && Math.abs(nx) < 4.3 && Math.abs(nz) < 1.45) {
+        nz = (st.z >= 0 ? 1 : -1) * 1.45;
+      }
+      // 圆柱静态障碍物与烟花台底座推离碰撞
+      var obs = CYL_OBSTACLES;
+      for (var oi = 0; oi < obs.length + PADS.length; oi++) {
+        var o = oi < obs.length ? obs[oi] : PADS[oi - obs.length];
+        var oR = o.r || 0.72;
+        var odx = nx - o.x, odz = nz - o.z, od = Math.hypot(odx, odz);
+        if (od < oR && od > 0.0001) { nx = o.x + odx / od * oR; nz = o.z + odz / od * oR; }
+      }
+
+      st.x = nx; st.z = nz;
+      st.moving = true;
+      st.ry = lerpAngle(st.ry, Math.atan2(dx, dz), 1 - Math.exp(-dt * 14));
+    } else {
+      st.moving = false;
+      if (P.mode === 'orbit' && cam) {
+        st.ry = lerpAngle(st.ry, cam.azimuth || 0, 1 - Math.exp(-dt * 2));
+      }
+    }
+
+    // 跳跃重力积分与落地检测
+    var floorH = floorHeightAt(st.x, st.z);
+    var jyNow = Number(st.jumpY) || 0;
+    if (st.vy > 0 || jyNow > floorH + 0.002) {
+      st.vy = (st.vy || 0) - 14.0 * dt;
+      jyNow += st.vy * dt;
+      st._jumpAirT = (st._jumpAirT || 0) + dt;
+      if (jyNow <= floorH) {
+        jyNow = floorH; st.vy = 0;
+        if (st._jumpAirT > 0.15) spawnStars([st.x, baseGroundY() + floorH + 0.05, st.z], 10, [1.0, 0.80, 0.3], 0.85);
+        st._jumpAirT = 0;
+      }
+      st.jumpY = jyNow;
+    } else {
+      // 走上/走下 0.14m 圆台自动贴合
+      st.jumpY = floorH;
+      st.vy = 0;
+    }
+    st.cjy = st.jumpY || 0;
+
+    // 自己的动作年龄特效推进（天灯松手时刻、爱心冒星、到期自动清）
+    tickSelfActionVisual(st);
+    return true;
+  }
+
+  function tickSelfActionVisual(st) {
+    if (!P.actId) return;
+    var meta = ACT_MAP[P.actId];
+    var age = selfActionAgeMs() / 1000;
+    if (age > meta.dur) { clearSelfAct(); refreshActPanelActive(); return; }
+    var by = baseGroundY() + (st.jumpY || 0);
+    if (!P.actFlags.lanternDone) {
+      if (P.actId === 'lantern' && age >= 1.12) {
+        P.actFlags.lanternDone = true;
+        spawnSkyLanternsAt(st.x, by + 1.48, st.z, 2);
+      } else if (P.actId === 'spin' && age >= meta.dur - 0.08) {
+        P.actFlags.lanternDone = true;
+        spawnStars([st.x, by + 1.1, st.z], 24, [1.0, 0.84, 0.32], 1.9);
+      }
+    }
+    if (P.actId === 'heart') {
+      P.actFlags.fxTick = (P.actFlags.fxTick || 0) + 1;
+      if (P.actFlags.fxTick % 11 === 0) {
+        spawnStars([st.x, by + 1.45, st.z], 7, [1.0, 0.36, 0.62], 0.95);
+      }
+    }
+  }
+
+  function igniteNearPad(idx) {
+    if (idx == null || idx < 0) idx = P.nearPadIdx;
+    var pad = PADS[idx];
+    if (!pad) return false;
+    var tnow = nowMs();
+    if (tnow < P.padCdUntil) { toastMsg('🎆 烟花筒装填中，稍等 1 秒～'); return false; }
+    P.padCdUntil = tnow + 2600;
+    var cols = [[1.0, 0.45, 0.2], [1.0, 0.82, 0.3], [0.4, 0.85, 1.0]];
+    for (var k = 0; k < 3; k++) {
+      (function (kk) {
+        setTimeout(function () {
+          spawnStars([pad.x, 0.85 + kk * 0.35, pad.z], 22, cols[(idx + kk) % 3], 1.6);
+          spawnStars([pad.x, 1.4 + kk * 0.4, pad.z], 14, [1.0, 0.88, 0.4], 1.2);
+        }, kk * 150);
+      })(k);
+    }
+    if (global.__treeApp && global.__treeApp.shareApi && global.__treeApp.shareApi.startFireworks) {
+      try { global.__treeApp.shareApi.startFireworks(4); } catch (e) {}
+    }
+    var st = getSt();
+    if (st.inRoom) {
+      // 已连接则由房间面板同款接口广播烟花；未连接只本地绽放，不弹网络报错
+      if (global.FestMMO && global.FestMMO.sendFxPacketIfConnected) global.FestMMO.sendFxPacketIfConnected(4);
+    }
+    doPhysicalJump(st, true);
+    toastMsg('🎆 你点燃了一座烟花台！');
+    return true;
+  }
+
+  function updatePadPrompt() {
+    var tnow = nowMs();
+    if (tnow - P.lastPadCheck < 90) return;
+    P.lastPadCheck = tnow;
+    var hint = $('playPadHint');
+    if (!hint) return;
+    if (modalHintHidden()) { hint.classList.remove('show'); return; }
+    var st = getSt();
+    var best = -1, bestD = 999;
+    for (var i = 0; i < PADS.length; i++) {
+      var d = Math.hypot(st.x - PADS[i].x, st.z - PADS[i].z);
+      if (d < bestD) { bestD = d; best = i; }
+    }
+    var cur = P.nearPadIdx;
+    if (cur >= 0 && Math.hypot(st.x - PADS[cur].x, st.z - PADS[cur].z) < 2.55) {
+      best = cur; bestD = Math.hypot(st.x - PADS[cur].x, st.z - PADS[cur].z);
+    }
+    if (bestD < 2.15 || (cur >= 0 && best === cur && bestD < 2.55)) {
+      P.nearPadIdx = best;
+      if (!hint.classList.contains('show')) hint.classList.add('show');
+    } else {
+      P.nearPadIdx = -1;
+      hint.classList.remove('show');
+    }
+  }
+
+  function modalHintHidden() {
+    return isModalBlocking();
+  }
+
+  // =====================================================================
+  // 5. 第三人称跟随相机（平滑跟随 + 防树干遮挡 + 防钻地 + 不晕眩跳跃跟随）
+  // =====================================================================
+  function segHitsCenterTrunk(px, pz, ex, ez) {
+    // 检测从角色水平位置 (px,pz) 到镜头 (ex,ez) 的线段是否进入树干圆 (0,0,r=1.18)
+    var vx = ex - px, vz = ez - pz;
+    var wx = -px, wz = -pz;
+    var vv = vx * vx + vz * vz;
+    if (vv < 1e-6) return false;
+    var t = clamp((wx * vx + wz * vz) / vv, 0, 1);
+    var cx = px + vx * t, cz = pz + vz * t;
+    return (cx * cx + cz * cz) < (1.18 * 1.18);
+  }
+
+  function setMode(m) {
+    var next = (m === 'tp') ? 'tp' : 'orbit';
+    if (next === P.mode) { syncViewBtn(); return; }
+    var st = getSt();
+    P.mode = next;
+    P.eye = null; P.tgt = null;
+    if (next === 'tp') {
+      // 镜头落在角色正后方：使视线朝向角色当前朝向
+      P.yaw = st.ry != null ? st.ry : 0;
+      // 若角色原本正对镜头（静止待机 ry≈cam.azimuth），镜头就在角色背后看树方向，避免脸贴脸
+      P.pitch = 0.34;
+      P.dist = 4.5;
+      global.__festTpActive = true;
+      toastMsg('🎮 第三人称：左下摇杆 / WASD 走动，滑动屏幕转镜头，空格跳跃');
+    } else {
+      global.__festTpActive = false;
+      resetJoystickKnob();
+      P.joyX = 0; P.joyY = 0;
+      var s2 = getSt();
+      s2.joyX = 0; s2.joyY = 0;
+      // 把引擎全景目标相机对齐到当前第三人称方位，切回不突兀
+      var az = P.yaw + Math.PI;
+      if (global.__syncOrbitCamToTp) {
+        try { global.__syncOrbitCamToTp(az, 14.6, 2.85); } catch (e) {}
+      }
+    }
+    doc.body.classList.toggle('play-tp', next === 'tp');
+    syncViewBtn();
+  }
+
+  function toggleMode() {
+    setMode(P.mode === 'tp' ? 'orbit' : 'tp');
+  }
+
+  // 由基底 updateCamera 每帧调用；返回非 null 时接管 view/proj/cam.forward
+  function camHook(cam, dtIgnored) {
+    P._camRef = cam;
+    if (P.mode !== 'tp') return null;
+    var wall = nowMs() / 1000;
+    var dt = P.lastWallSec ? clamp(wall - P.lastWallSec, 0.004, 0.08) : 0.016;
+    P.lastWallSec = wall;
+
+    var st = getSt();
+    var baseY = baseGroundY();
+    var jy = st.jumpY || 0;
+
+    var sinY = Math.sin(P.yaw), cosY = Math.cos(P.yaw);
+    // 水平后移距离：防树干遮挡自动拉近
+    var prof = sceneProfile();
+    var maxHoriz = Math.max(2.35, Math.cos(P.pitch) * P.dist);
+    var minHoriz = 2.35; // 最小观看距离：确保 1.2m 高小人全身始终完整入画，绝不贴脸出画
+    var focusY = baseY + jy + 0.56; // 小人脚底上方胸口焦点，随跳跃一起抬升
+
+    // 按优先级尝试 (偏航侧移绕行 × 距离从远到近 × 俯角)：优先原视角，树干正挡时侧移绕开，绝不贴脸出画
+    var elevs = [P.pitch, 0.06, 0.14, 0.0, -0.02, 0.32, 0.58];
+    var yawOffs = [0, -0.28, 0.28, -0.56, 0.56, -0.88, 0.88, -1.22, 1.22, -1.6, 1.6];
+    var nD = 12, chosenH = maxHoriz, chosenE = P.pitch, chosenYo = 0, found = false;
+    // 第 0 轮先尝试原 yaw 下所有 (距离 × 俯角)，尽量保持玩家当前视角不转
+    for (var di = 0; di <= nD && !found; di++) {
+      var h = maxHoriz - (maxHoriz - minHoriz) * (di / nD);
+      for (var ei = 0; ei < elevs.length; ei++) {
+        var e = clamp(elevs[ei], -0.03, 0.95);
+        var ex = st.x - sinY * h, ez = st.z - cosY * h;
+        var ey = Math.max(baseY + 0.30, focusY + h * Math.tan(e));
+        if (isSightClear(ex, ey, ez, st.x + sinY * (h * 0.04), focusY - h * 0.02, st.z + cosY * (h * 0.04), prof)) {
+          chosenH = h; chosenE = e; chosenYo = 0; found = true; break;
+        }
+      }
+    }
+    // 第 1 轮：原 yaw 正面/背后全被树干挡住时，侧移偏航角绕开障碍看角色
+    if (!found) {
+      for (var yi = 1; yi < yawOffs.length && !found; yi++) {
+        var yo = yawOffs[yi], cyaw = P.yaw + yo, csY = Math.sin(cyaw), ccY = Math.cos(cyaw);
+        for (var di2 = 4; di2 <= nD && !found; di2++) {
+          var h2 = maxHoriz - (maxHoriz - minHoriz) * (di2 / nD);
+          for (var ei2 = 0; ei2 < 4; ei2++) {
+            var e2 = clamp(elevs[ei2], -0.03, 0.95);
+            var ex2 = st.x - csY * h2, ez2 = st.z - ccY * h2;
+            var ey2 = Math.max(baseY + 0.30, focusY + h2 * Math.tan(e2));
+            if (isSightClear(ex2, ey2, ez2, st.x + csY * (h2 * 0.04), focusY - h2 * 0.02, st.z + ccY * (h2 * 0.04), prof)) {
+              chosenH = h2; chosenE = e2; chosenYo = yo; found = true; break;
+            }
+          }
+        }
+      }
+    }
+    var usedYaw = P.yaw + chosenYo, sinUY = Math.sin(usedYaw), cosUY = Math.cos(usedYaw);
+
+    var eyeWant = [
+      st.x - sinUY * chosenH,
+      focusY + chosenH * Math.tan(chosenE),
+      st.z - cosUY * chosenH
+    ];
+    if (eyeWant[1] < baseY + 0.32) eyeWant[1] = baseY + 0.32;
+    var sh = chosenH * 0.04, down = chosenH * 0.02;
+    var tgtWant = [
+      st.x + sinUY * sh,
+      focusY - down,
+      st.z + cosUY * sh
+    ];
+
+    if (!P.eye || !P.tgt) {
+      P.eye = eyeWant.slice();
+      P.tgt = tgtWant.slice();
+    } else {
+      var ke = 1 - Math.exp(-dt * 12), kt = 1 - Math.exp(-dt * 18);
+      for (var k = 0; k < 3; k++) {
+        P.eye[k] = lerp(P.eye[k], eyeWant[k], ke);
+        P.tgt[k] = lerp(P.tgt[k], tgtWant[k], kt);
+      }
+    }
+    if (P.eye[1] < baseY + 0.32) P.eye[1] = baseY + 0.32;
+    if (!isSightClear(P.eye[0], P.eye[1], P.eye[2], P.tgt[0], P.tgt[1], P.tgt[2], prof)) {
+      P.eye = eyeWant.slice(); P.tgt = tgtWant.slice();
+    }
+
+    // 同步引擎方位参数，切回全景时平滑衔接
+    var azSync = P.yaw + Math.PI;
+    cam.azimuth = lerpAngle(cam.azimuth, azSync, 0.35);
+    cam.goalAzimuth = cam.azimuth;
+    cam.goalRadius = 14.6;
+    cam.goalTargetY = 2.85;
+
+    return { eye: P.eye, target: P.tgt, up: [0, 1, 0], fov: Math.PI / 3.7 };
+  }
+
+  // =====================================================================
+  // 6. 渲染全部可动小人 + 烟花台与光晕
+  // =====================================================================
+  function drawCupLantern(ctx, x, z, ry, by, age) {
+    if (!P.cupLanternVBO) {
+      var arr = [];
+      ctx.appendTransformed(arr, ctx.buildCylinderGeo(0, 0, 0, 0.075, 0.095, 0.24, [1.0, 0.42, 0.14], 0, 16, 0.42), ctx.m4Translate(0, 0, 0));
+      ctx.appendTransformed(arr, ctx.buildTorusGeo(0, 0, 0, 0.076, 0.012, [1, 0.82, 0.3], 18, 6, 0.15), ctx.m4Translate(0, 0.01, 0));
+      ctx.appendTransformed(arr, ctx.buildTorusGeo(0, 0, 0, 0.095, 0.01, [1, 0.82, 0.3], 18, 6, 0.15), ctx.m4Translate(0, 0.24, 0));
+      ctx.appendTransformed(arr, ctx.buildSphereGeo(0, 0, 0, 0.032, [1.0, 0.86, 0.35], 0, 0.65, 8, 6, 1), ctx.m4Translate(0, 0.04, 0));
+      P.cupLanternVBO = ctx.createVBO(arr);
+    }
+    var k = smooth01(age / 1.12);
+    var lx = x + Math.sin(ry) * 0.26, lz = z + Math.cos(ry) * 0.26;
+    var ly = by + lerp(0.68, 0.86, k);
+    var m = ctx.m4Mul(ctx.m4Translate(lx, ly, lz), ctx.m4Scale(0.95, 0.95, 0.95));
+    ctx.drawVBO(P.cupLanternVBO, m, 0.2, null);
+    P.lampPts.push([lx, ly + 0.12, lz]);
+  }
+
+  function drawAllAvatars(ctx, drawLegacyOne, baseY, tnow, myColorIdx) {
+    P._lastCtx = ctx;
+    ensureVBOs(ctx);
+    P.lampPts.length = 0;
+    var st = getSt();
+    var tsec = tnow / 1000;
+
+    function renderOneActor(actorObj, x, jyForDraw, z, ry, ci, moving, act, actAgeSec, isSelf) {
+      var dtR = Math.min(0.08, Math.max(0.004, ctx.dt || 0.016));
+      var dMove = 0;
+      if (actorObj._lastDrawX !== undefined) dMove = Math.hypot(x - actorObj._lastDrawX, z - actorObj._lastDrawZ);
+      actorObj._lastDrawX = x; actorObj._lastDrawZ = z;
+      if (dMove > 1.5) dMove = 0; // 瞬移传送不驱动大步态
+      actorObj._walkPh = (actorObj._walkPh || 0) + dMove * 9.5; // 位移驱动步态相位：无滑步
+      var wantMove = (moving || dMove > 0.0018) ? 1 : 0;
+      actorObj._moveBlend = lerp(actorObj._moveBlend || 0, wantMove, 1 - Math.exp(-dtR * 15));
+      var pose = computePose({ t: tsec, moving: moving, moveBlend: actorObj._moveBlend, phase: actorObj._walkPh, jumpY: jyForDraw, act: act, actAge: actAgeSec });
+      var jumpForDraw = jyForDraw;
+      // 脚底基准：floorHeight 已在 jumpY 内；这里 yBase 为地面渲染基准
+      var info = drawRigged(ctx, x, baseY, z, ry, ci, pose, isSelf ? 1.2 : 1.16, jumpForDraw, 'draw');
+      P.lampPts.push(info.lamp);
+      return info;
+    }
+
+    // 其它联机成员
+    Object.keys(st.peers || {}).forEach(function (uid) {
+      var p = st.peers[uid];
+      if (tnow - p.lastSeen > 12000) return;
+      var k = 1 - Math.exp(-(ctx.dt || 0.016) * 10);
+      p.x += (p.tx - p.x) * k; p.z += (p.tz - p.z) * k;
+      // 跳跃高度平滑：优先本地抛物线（由 act:'jump' 驱动），否则插值网络高度
+      var jyDraw = p.cjy || 0;
+      if (p._localJumpAt) {
+        var la = (tnow - p._localJumpAt) / 650;
+        if (la < 1) jyDraw = Math.sin(la * Math.PI) * 0.95;
+        else p._localJumpAt = 0;
+      } else {
+        var targetJy = Number(p.jy) || 0;
+        p.cjy = lerp(jyDraw, targetJy, 0.28);
+        jyDraw = p.cjy;
+      }
+      // 动作气泡 vs 聊天气泡（聊天优先，过期或空则动作气泡）
+      var hasChat = p.bubble && p.bubbleUntil > tnow;
+      p._dispBubble = hasChat ? p.bubble : (p._actBubUntil > tnow ? (p._actBub || '') : '');
+      p._dispBubUntil = hasChat ? p.bubbleUntil : (p._actBubUntil || 0);
+
+      var curAct = p.act || '';
+      var curAge = curAct ? (tnow - (p.actAt || tnow)) / 1000 : 0;
+      if (curAct && ACT_MAP[curAct] && curAge > ACT_MAP[curAct].dur) { p.act = ''; curAct = ''; curAge = 0; }
+      var info = renderOneActor(p, p.x, jyDraw, p.z, p.ry || 0, p.c || 0, !!p.m, curAct, curAge, false);
+      if (curAct === 'lantern' && curAge < 1.14) drawCupLantern(ctx, p.x, p.z, p.ry || 0, baseY + jyDraw, curAge);
+      if (curAct) tickPeerActionVisual(p, tnow, info);
+      p._lastJyDraw = jyDraw;
+    });
+
+    // 自己（第三人称或单人时显示全身；所有模式均画自己的小人，与之前联机一致）
+    var hasSelfChat = st.selfBubble && st.selfBubbleUntil > tnow;
+    st._dispSelfBubble = hasSelfChat ? st.selfBubble : ((st.actBubbleUntil || 0) > tnow ? (st.actBubble || '') : '');
+    st._dispSelfBubUntil = hasSelfChat ? st.selfBubbleUntil : (st.actBubbleUntil || 0);
+
+    var selfActNow = P.actId;
+    var selfAgeNow = selfActNow ? selfActionAgeMs() / 1000 : 0;
+    if (selfActNow && ACT_MAP[selfActNow] && selfAgeNow > ACT_MAP[selfActNow].dur) {
+      clearSelfAct(); selfActNow = ''; selfAgeNow = 0; refreshActPanelActive();
+    }
+    var selfInfo = renderOneActor(st, st.x, st.jumpY || 0, st.z, st.ry || 0, myColorIdx || 0, st.moving, selfActNow, selfAgeNow, true);
+    if (selfActNow === 'lantern' && selfAgeNow < 1.14) drawCupLantern(ctx, st.x, st.z, st.ry || 0, baseY + (st.jumpY || 0), selfAgeNow);
+
+    // 画 4 座烟花台
+    if (P.padVBO) {
+      for (var i = 0; i < PADS.length; i++) {
+        var m = ctx.m4Translate(PADS[i].x, baseGroundY() - 0.03, PADS[i].z);
+        ctx.drawVBO(P.padVBO, m, i === P.nearPadIdx ? 0.42 : 0.1, null);
+      }
+    }
+  }
+
+  function drawExtraGlow(ctx, baseY, tnow) {
+    // 手提灯笼真实位置光晕（跟随手臂摆动！）
+    for (var i = 0; i < P.lampPts.length; i++) {
+      var lp = P.lampPts[i];
+      ctx.pushSprite(ctx.glowBatch, lp[0], lp[1], lp[2], 0.42, 1.0, 0.52, 0.16, 0.55);
+      ctx.pushSprite(ctx.glowBatch, lp[0], lp[1], lp[2], 0.85, 1.0, 0.42, 0.12, 0.18);
+    }
+    // 烟花台脉冲光环，靠近时变亮提示可点燃
+    for (var k = 0; k < PADS.length; k++) {
+      var p = PADS[k];
+      var near = (k === P.nearPadIdx);
+      var pulse = 0.5 + 0.5 * Math.sin(tnow * 0.005 + k);
+      ctx.pushSprite(ctx.glowBatch, p.x, baseGroundY() + 0.72, p.z, near ? 1.35 : 0.82, 1.0, 0.72, 0.24, near ? 0.55 : 0.28 + 0.1 * pulse);
+      if (near) {
+        // 地面光环圈
+        ctx.pushSprite(ctx.glowBatch, p.x, baseGroundY() + 0.06, p.z, 1.9 + 0.2 * pulse, 1.0, 0.80, 0.32, 0.32);
+      }
+    }
+  }
+
+  // =====================================================================
+  // 7. 操控 UI（极简收纳：1 个视角切换按钮 + 右下跳跃/动作 + 展开小面板）
+  // =====================================================================
+  function toastMsg(msg) {
+    try {
+      if (global.__treeApp && global.__treeApp.shareApi && global.__treeApp.shareApi.showToast) {
+        global.__treeApp.shareApi.showToast(msg);
+      } else if (global.HomeApp && global.HomeApp.toast) {
+        global.HomeApp.toast(msg);
+      } else if (global.AppData) {
+        global.AppData.log('3D 操控', msg);
+      }
+    } catch (e) {}
+  }
+
+  function syncViewBtn() {
+    var b = $('tpViewBtn');
+    if (!b) return;
+    var tp = P.mode === 'tp';
+    b.textContent = tp ? '🌳 全景看树' : '🎮 第三人称';
+    b.classList.toggle('active', tp);
+    b.title = tp ? '切回环绕全景视角看树拆礼物' : '切换到第三人称跟随视角，操控小人跑跳做动作';
+  }
+
+  function refreshActPanelActive() {
+    var panel = $('playActPanel');
+    if (!panel) return;
+    var btns = panel.querySelectorAll('[data-play-act]');
+    for (var i = 0; i < btns.length; i++) {
+      var aid = btns[i].getAttribute('data-play-act');
+      var active = (aid === P.actId && aid !== 'jump');
+      btns[i].classList.toggle('playing', active);
+      if (aid === 'dance') {
+        var bLabel = btns[i].querySelector('.pa-label');
+        if (bLabel) bLabel.textContent = active ? '停舞' : '跳舞';
+      }
+    }
+  }
+
+  function setActionPanelOpen(open) {
+    P.panelOpen = !!open;
+    var panel = $('playActPanel'), btn = $('playActBtn');
+    if (panel) panel.classList.toggle('open', P.panelOpen);
+    if (btn) btn.classList.toggle('active', P.panelOpen);
+  }
+
+  function resetJoystickKnob() {
+    var k = $('playJoyKnob');
+    if (k) k.style.transform = 'translate(0px,0px)';
+  }
+
+  function injectPlayDOM() {
+    // 1) 顶部工具条第一位：第三人称切换按钮
+    var tpBtn = $('tpViewBtn');
+    if (!tpBtn) {
+      var tb = doc.querySelector('.toolbar') || (function () {
+        var sh = $('btnShare'); return sh ? sh.parentNode : null;
+      })();
+      if (tb) {
+        tpBtn = doc.createElement('button');
+        tpBtn.type = 'button';
+        tpBtn.id = 'tpViewBtn';
+        tpBtn.className = 'pill-btn';
+        tpBtn.textContent = '🎮 第三人称';
+        tb.insertBefore(tpBtn, tb.firstChild);
+        tpBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          toggleMode();
+        });
+      }
+    }
+    syncViewBtn();
+
+    // 2) 右下动作坞（跳跃 + 动作收纳面板）
+    if (!$('playActDock')) {
+      var dock = doc.createElement('div');
+      dock.id = 'playActDock';
+      dock.className = 'play-hud';
+      var html = '<div id="playActPanel" class="play-act-panel">';
+      ACTION_LIST.forEach(function (a) {
+        html += '<button type="button" class="play-act-item" data-play-act="' + a.id + '">' +
+          '<span class="pa-icon">' + a.icon + '</span>' +
+          '<span class="pa-text"><b class="pa-label">' + a.label + '</b><small>' + a.sub + '</small></span>' +
+          '</button>';
+      });
+      html += '</div>' +
+        '<div class="play-dock-btns">' +
+          '<button type="button" id="playJumpBtn" class="play-jump-btn" title="跳跃（空格键）">🦘<small>跳跃</small></button>' +
+          '<button type="button" id="playActBtn" class="play-act-main-btn" title="做动作（数字键 1-6）">🎭 <span>动作</span></button>' +
+        '</div>';
+      dock.innerHTML = html;
+      doc.body.appendChild(dock);
+
+      $('playJumpBtn').addEventListener('click', function (e) {
+        e.stopPropagation();
+        doPhysicalJump(getSt(), false);
+      });
+      $('playActBtn').addEventListener('click', function (e) {
+        e.stopPropagation();
+        setActionPanelOpen(!P.panelOpen);
+      });
+      dock.addEventListener('click', function (e) {
+        var t = e.target;
+        var item = t && t.closest ? t.closest('[data-play-act]') : null;
+        if (item) {
+          e.stopPropagation();
+          var aid = item.getAttribute('data-play-act');
+          triggerSelfAction(aid, false);
+          setActionPanelOpen(false);
+        }
+      });
+      doc.addEventListener('click', function (e) {
+        if (!P.panelOpen) return;
+        var t = e.target;
+        if (dock.contains(t) || (t && t.closest && t.closest('#playActDock'))) return;
+        setActionPanelOpen(false);
+      });
+    }
+
+    // 3) 单人第三人称左下摇杆（联机时复用原 #mmoJoy 移至左下）
+    if (!$('playJoy')) {
+      var joy = doc.createElement('div');
+      joy.id = 'playJoy';
+      joy.className = 'play-hud';
+      joy.innerHTML = '<div id="playJoyKnob"></div>';
+      doc.body.appendChild(joy);
+      bindCustomJoystick(joy, $('playJoyKnob'));
+    }
+
+    // 4) 靠近烟花台的底部提示按钮
+    if (!$('playPadHint')) {
+      var ph = doc.createElement('button');
+      ph.type = 'button';
+      ph.id = 'playPadHint';
+      ph.textContent = '🎆 点燃烟花筒';
+      ph.title = '点燃烟花台，绽放全屏烟花（快捷键 F）';
+      doc.body.appendChild(ph);
+      ph.addEventListener('click', function (e) {
+        e.stopPropagation();
+        igniteNearPad(-1);
+      });
+    }
+  }
+
+  function bindCustomJoystick(base, knob) {
+    if (!base || !knob || base.__bound) return;
+    base.__bound = true;
+    var activeId = null, cx = 0, cy = 0;
+    function reset() {
+      activeId = null; P.joyX = 0; P.joyY = 0;
+      var st = getSt(); st.joyX = 0; st.joyY = 0;
+      knob.style.transform = 'translate(0px,0px)';
+    }
+    base.addEventListener('pointerdown', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      activeId = e.pointerId;
+      var r = base.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2;
+      try { base.setPointerCapture(e.pointerId); } catch (err) {}
+      moveKnob(e);
+    });
+    base.addEventListener('pointermove', function (e) {
+      if (activeId !== e.pointerId) return;
+      e.preventDefault(); e.stopPropagation();
+      moveKnob(e);
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) {
+      base.addEventListener(ev, function (e) { if (activeId === null || e.pointerId === activeId) reset(); });
+    });
+    function moveKnob(e) {
+      var dx = e.clientX - cx, dy = e.clientY - cy, maxR = 36;
+      var l = Math.hypot(dx, dy);
+      if (l > maxR) { dx *= maxR / l; dy *= maxR / l; }
+      knob.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px)';
+      P.joyX = dx / maxR; P.joyY = -dy / maxR;
+      var st = getSt(); st.joyX = P.joyX; st.joyY = P.joyY;
+    }
+  }
+
+  // 转镜头触摸/鼠标事件（绑定在画布上，不干扰原有轻点拆礼物与拖拽检测）
+  function bindCanvasLook() {
+    var canvas = $('glCanvas');
+    if (!canvas || canvas.__playLookBound) return;
+    canvas.__playLookBound = true;
+    var lookId = null, lx = 0, ly = 0;
+    var pts = {};
+
+    canvas.addEventListener('pointerdown', function (e) {
+      if (P.mode !== 'tp') return;
+      pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+      var keys = Object.keys(pts);
+      if (keys.length === 2) {
+        var a = pts[keys[0]], b = pts[keys[1]];
+        P.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), dist: P.dist };
+        lookId = null;
+      } else if (keys.length === 1) {
+        lookId = e.pointerId; lx = e.clientX; ly = e.clientY;
+        P.pinch = null;
+      }
+    }, true);
+
+    canvas.addEventListener('pointermove', function (e) {
+      if (P.mode !== 'tp') return;
+      if (pts[e.pointerId]) pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+      var keys = Object.keys(pts);
+      if (keys.length === 2 && P.pinch) {
+        var a = pts[keys[0]], b = pts[keys[1]];
+        var d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (d > 8 && P.pinch.d > 8) P.dist = clamp(P.pinch.dist * (P.pinch.d / d), 2.2, 9.5);
+        return;
+      }
+      if (lookId !== null && e.pointerId === lookId) {
+        var dx = e.clientX - lx, dy = e.clientY - ly;
+        lx = e.clientX; ly = e.clientY;
+        P.yaw -= dx * 0.0065;
+        P.pitch = clamp(P.pitch + dy * 0.0042, -0.12, 1.05);
+      }
+    }, true);
+
+    function endPt(e) {
+      delete pts[e.pointerId];
+      if (P.pinch && Object.keys(pts).length < 2) P.pinch = null;
+      if (lookId === e.pointerId) lookId = null;
+    }
+    canvas.addEventListener('pointerup', endPt, true);
+    canvas.addEventListener('pointercancel', endPt, true);
+
+    canvas.addEventListener('wheel', function (e) {
+      if (P.mode !== 'tp') return;
+      P.dist = clamp(P.dist * (1 + e.deltaY * 0.001), 2.2, 9.5);
+    }, { passive: true });
+  }
+
+  // 键盘监听（WASD 移动、空格跳、V 切视角、1-6 动作、F 烟花）
+  doc.addEventListener('keydown', function (e) {
+    var tg = e.target;
+    if (tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA' || tg.tagName === 'SELECT')) return;
+    if (!treeOnScreen() || isModalBlocking()) return;
+    P.keys[e.code] = true;
+    if (e.repeat) return;
+    if (e.code === 'Space') { e.preventDefault(); doPhysicalJump(getSt(), false); }
+    else if (e.code === 'KeyV' || e.code === 'KeyC') { toggleMode(); }
+    else if (e.code === 'KeyF') { if (P.nearPadIdx >= 0) igniteNearPad(P.nearPadIdx); }
+    else if (e.code.indexOf('Digit') === 0) {
+      var n = Number(e.code.slice(5));
+      if (n >= 1 && n <= ACTION_LIST.length) triggerSelfAction(ACTION_LIST[n - 1].id, false);
+    }
+  });
+  doc.addEventListener('keyup', function (e) { P.keys[e.code] = false; });
+  global.addEventListener('blur', function () { P.keys = {}; P.joyX = 0; P.joyY = 0; var st = getSt(); st.joyX = 0; st.joyY = 0; });
+
+  // 单人模式 50ms 驱动循环（联机时由 06_mmo 的 moveTimer 调用，二者通过 _playLastT 不冲突）
+  setInterval(function () {
+    try {
+      if (soloActive()) {
+        stepMovement(0.05, getSt(), P._lastCtx);
+      } else if (doc.body && doc.body.classList.contains('play-modal-open')) {
+        doc.body.classList.remove('play-modal-open');
+      }
+      if (P.panelOpen && !soloActive() && !getSt().inRoom) setActionPanelOpen(false);
+    } catch (e) {}
+  }, 50);
+
+  // 视角按钮等 DOM 在树启动完成后注入
+  var prevBoot = global.__afterTreeBoot;
+  global.__afterTreeBoot = function () {
+    if (prevBoot) { try { prevBoot(); } catch (e) {} }
+    try {
+      injectPlayDOM();
+      bindCanvasLook();
+      global.__treeBooted = true;
+    } catch (e) {}
+  };
+
+  global.FestPlay = {
+    ACTIONS: ACTION_LIST,
+    computePose: computePose,
+    drawRigged: drawRigged,
+    buildPartsForColor: buildPartsForColor,
+    buildPadGeoArr: buildPadGeoArr,
+    camHook: camHook,
+    setMode: setMode,
+    toggleMode: toggleMode,
+    soloActive: soloActive,
+    drawAllAvatars: drawAllAvatars,
+    drawExtraGlow: drawExtraGlow,
+    stepMovement: stepMovement,
+    loopAct: loopAct,
+    isValidAction: isValidAction,
+    onRemoteAct: onRemoteAct,
+    triggerSelfAction: triggerSelfAction,
+    igniteNearPad: igniteNearPad,
+    doPhysicalJump: doPhysicalJump,
+    PADS: PADS,
+    debug: function () {
+      var st = getSt();
+      return { mode: P.mode, yaw: P.yaw, pitch: P.pitch, dist: P.dist, actId: P.actId, x: st.x, z: st.z, jumpY: st.jumpY || 0, ry: st.ry, nearPadIdx: P.nearPadIdx };
+    },
+    _internal: P
+  };
 })(window);
 
 </script>
@@ -12921,7 +14406,7 @@ function focusGift(i) {
 }
 
 function updateCamera(t, dt) {
-  if (autoRotate && !window.__festRoomNoRotate && !drawerOpen && modalGiftIdx < 0 && (t - lastInteract > 2.6) && !pointerDown) {
+  if (autoRotate && !window.__festRoomNoRotate && !window.__festTpActive && !drawerOpen && modalGiftIdx < 0 && (t - lastInteract > 2.6) && !pointerDown) {
     cam.goalAzimuth += dt * 0.14;
   }
   const k = 1 - Math.exp(-dt * 6.5);
@@ -12949,6 +14434,25 @@ function updateCamera(t, dt) {
   cam.forward = norm3([target[0]-eye[0], target[1]-eye[1], target[2]-eye[2]]);
   cam.right = norm3(cross3(cam.forward, [0, 1, 0]));
   cam.up = cross3(cam.right, cam.forward);
+  if (!window.__syncOrbitCamToTp) {
+    window.__syncOrbitCamToTp = function (az, r, ty) { cam.goalAzimuth = az; cam.goalRadius = r; cam.goalTargetY = ty; };
+  }
+  if (window.FestPlay && window.FestPlay.camHook) {
+    try {
+      var __pc = window.FestPlay.camHook(cam, dt, now);
+      if (__pc) {
+        cam.eye = __pc.eye;
+        var __fov = __pc.fov || (Math.PI / 4);
+        proj = m4Perspective(__fov, aspect, 0.08, 120);
+        view = m4LookAt(__pc.eye, __pc.target, __pc.up || [0, 1, 0]);
+        viewProj = m4Mul(proj, view);
+        tanHalfFov = Math.tan(__fov / 2);
+        cam.forward = norm3([__pc.target[0]-__pc.eye[0], __pc.target[1]-__pc.eye[1], __pc.target[2]-__pc.eye[2]]);
+        cam.right = norm3(cross3(cam.forward, [0, 1, 0]));
+        cam.up = cross3(cam.right, cam.forward);
+      }
+    } catch (ePC) {}
+  }
 }
 
 /* ---- 指针事件绑定到画布（UI 按钮点击不会穿透到画布） ---- */
@@ -13207,7 +14711,7 @@ function renderFrame() {
         buildBoxGeo: buildBoxGeo, buildTorusGeo: buildTorusGeo,
         appendTransformed: appendTransformed, pushTri: pushTri,
         m4Identity: m4Identity, m4Translate: m4Translate, m4RotY: m4RotY,
-        m4Scale: m4Scale, m4Mul: m4Mul,
+        m4Scale: m4Scale, m4Mul: m4Mul, m4RotX: m4RotX, m4RotZ: m4RotZ,
         W: W, H: H, cam: cam, now: now, dt: dt,
         projectToScreen: projectToScreen
       });
