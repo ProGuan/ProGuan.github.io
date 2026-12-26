@@ -1011,6 +1011,98 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
 .mmo-tag-bub { position: relative; }
 .mmo-hud-leave { z-index: 7700 !important; }
 
+
+/* ===== Merryyy 极简门厅（只保留 Merryyy / 进入 / 改名字 / 多人在线联机） ===== */
+#landingView .landing-center {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px 16px 40px;
+  box-sizing: border-box;
+}
+.land-merry-name {
+  font-family: "Georgia", "Times New Roman", "PingFang SC", serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: clamp(34px, 9vw, 48px);
+  letter-spacing: 3px;
+  line-height: 1.15;
+  margin: 0 0 26px 0;
+  background: linear-gradient(135deg, #fff8dc 0%, #ffd978 38%, #ff9eb5 72%, #ffe6b3 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 20px rgba(255, 190, 110, 0.36));
+  user-select: none;
+  position: relative;
+  z-index: 2;
+}
+#landingView .landing-enter-btn {
+  width: 166px; height: 166px; font-size: 34px; flex: 0 0 auto;
+}
+.land-gate-btns {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+  gap: 10px; margin-top: 34px; max-width: 380px; position: relative; z-index: 3;
+}
+.land-gate-btn {
+  appearance: none; cursor: pointer;
+  padding: 11px 17px; border-radius: 999px;
+  font-size: 14px; font-weight: 600; color: #ffefd2;
+  background: rgba(38, 24, 34, 0.72);
+  border: 1px solid rgba(255, 214, 130, 0.34);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+  transition: transform .15s ease, background .15s ease, border-color .15s ease;
+  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  white-space: nowrap;
+}
+.land-gate-btn:hover { background: rgba(72, 36, 48, 0.86); border-color: rgba(255, 214, 130, 0.65); transform: translateY(-1px); }
+.land-gate-btn:active { transform: scale(0.96); }
+.land-gate-btn.mmo {
+  background: linear-gradient(135deg, rgba(196, 48, 44, 0.9), rgba(136, 24, 32, 0.92));
+  border-color: rgba(255, 214, 130, 0.6); color: #fff8e6;
+}
+.land-gate-btn.mmo:hover { background: linear-gradient(135deg, rgba(216, 60, 52, 0.95), rgba(156, 28, 36, 0.96)); }
+.land-cur-nick {
+  margin-top: 13px; font-size: 12px; color: rgba(255, 235, 210, 0.62);
+  letter-spacing: 0.5px; max-width: 88vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  position: relative; z-index: 3;
+}
+.land-corner-gear {
+  position: fixed; right: 14px; bottom: 14px; z-index: 1250;
+  width: 32px; height: 32px; border-radius: 50%;
+  border: 1px solid rgba(255, 220, 160, 0.18); background: rgba(30, 20, 30, 0.4);
+  color: rgba(255, 230, 195, 0.42); font-size: 15px; line-height: 1;
+  cursor: pointer; opacity: 0.55; transition: opacity .2s;
+  display: flex; align-items: center; justify-content: center; padding: 0;
+}
+.land-corner-gear:hover { opacity: 1; color: #ffe3a3; }
+
+/* ===== 联机大厅 / 私人房间 两分支卡片 ===== */
+.mmo-branch-card {
+  margin: 10px 0 12px; padding: 13px 14px 14px; border-radius: 16px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 214, 140, 0.2);
+}
+.mmo-branch-card.public {
+  background: linear-gradient(145deg, rgba(196, 40, 42, 0.2), rgba(255, 178, 72, 0.06));
+  border-color: rgba(255, 202, 112, 0.48);
+  box-shadow: 0 6px 24px rgba(200, 40, 30, 0.14);
+}
+.mmo-branch-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.mmo-branch-head b { font-size: 16.5px; color: #ffe7b3; letter-spacing: 0.5px; }
+.mmo-branch-badge {
+  font-size: 11px; padding: 2px 8px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08); color: rgba(255, 236, 200, 0.82);
+}
+.mmo-branch-badge.pub { background: rgba(229, 57, 53, 0.32); color: #ffe08a; border: 1px solid rgba(255, 200, 110, 0.3); }
+.mmo-branch-desc { margin: 0 0 10px; font-size: 12.5px; line-height: 1.6; color: rgba(255, 255, 255, 0.74); }
+.mmo-branch-desc b { color: #ffd98a; font-weight: 600; }
+.mmo-hall-enter { font-size: 15px !important; font-weight: 800 !important; padding: 13px 12px !important; letter-spacing: 1px; }
+.mmo-nick-compact { margin-bottom: 6px !important; }
+.mmo-overlay { z-index: 9600 !important; }
+
 /* 补丁附加覆盖 */
 #inviteModal, #adminGateModal, #uiPromptModal { z-index: 9800 !important; }
 #myReportModal { z-index: 9700 !important; }
@@ -6221,17 +6313,23 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
     lv.innerHTML =
       '<div class="land-bg-orb orb-a"></div><div class="land-bg-orb orb-b"></div>' +
       '<div class="landing-stars">' + stars + '</div>' +
-      '<div class="landing-top-right">' +
+      '<div class="landing-top-right" style="display:none">' +
         '<button id="landingShareSiteBtn" class="l-top-btn" title="把网站分享给朋友">🔗 分享该网站</button>' +
-        '<button id="landingAdminBtn" class="l-top-btn admin" title="进入管理后台">🛠 管理后台</button>' +
       '</div>' +
+      '<button id="landingAdminBtn" class="land-corner-gear" title="管理后台" aria-label="管理后台">⚙</button>' +
       '<div class="landing-center">' +
-        '<div class="land-float-ring" id="landFloatRing" aria-hidden="true"></div>' +
+        '<div class="land-float-ring" id="landFloatRing" aria-hidden="true" style="display:none"></div>' +
+        '<div class="land-merry-name" id="landMerryName">Merryyy</div>' +
         '<button id="landingEnterBtn" class="landing-enter-btn" title="进入全年节日星愿树">' +
           '<span class="le-outer-ring"></span><span class="le-shine"></span>' +
           '<span class="le-text">进 入</span>' +
           '<span class="le-key-badge" id="landingKeyBadge" style="display:none" title="需要邀请码">🔑</span>' +
         '</button>' +
+        '<div class="land-gate-btns">' +
+          '<button type="button" id="landingNickBtn" class="land-gate-btn" title="修改你的昵称">✏️ 改名字</button>' +
+          '<button type="button" id="landingMMOBtn" class="land-gate-btn mmo" title="进入多人联机">🌐 多人在线联机</button>' +
+        '</div>' +
+        '<div class="land-cur-nick" id="landCurNick"></div>' +
       '</div>';
     document.body.appendChild(lv);
 
@@ -6353,6 +6451,11 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
     $('landingEnterBtn').addEventListener('click', enterFormalFromLanding);
     $('landingShareSiteBtn').addEventListener('click', requestShareSite);
     $('landingAdminBtn').addEventListener('click', openAdminGate);
+    $('landingNickBtn').addEventListener('click', function () { editMyNickname(); });
+    $('landingMMOBtn').addEventListener('click', function () {
+      if (global.FestMMO && global.FestMMO.openLobby) global.FestMMO.openLobby();
+      else toast('联机模块尚未就绪，请刷新重试');
+    });
     $('siteShareCloseBtn').addEventListener('click', function () { $('siteShareModal').classList.remove('show'); });
     $('siteShareModal').addEventListener('click', function (e) { if (e.target === $('siteShareModal')) $('siteShareModal').classList.remove('show'); });
     document.querySelectorAll('.admin-tab').forEach(function (b) {
@@ -6388,8 +6491,13 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
       var old = AD.visitor.name;
       AD.visitor.name = val.slice(0, 18);
       AD.saveVisitor();
+      try { localStorage.setItem('fest_mmo_nick_v1', AD.visitor.name); } catch (eN) {}
       AD.log('修改访客昵称', '把昵称从「' + old + '」改为「' + AD.visitor.name + '」');
       $('navNickName').textContent = AD.visitor.name;
+      var tn = $('txNickName'); if (tn) tn.textContent = AD.visitor.name;
+      var lcn = $('landCurNick'); if (lcn) lcn.textContent = '当前昵称：' + AD.visitor.name;
+      var ml = $('mmoCurNickLabel'); if (ml) ml.textContent = AD.visitor.name;
+      var mi = $('mmoNickInput'); if (mi) mi.value = AD.visitor.name;
       toast('昵称已更新为：' + AD.visitor.name);
     });
   }
@@ -6461,6 +6569,8 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
     }
     ring.innerHTML = html;
     refreshLandingKeyBadge();
+    var lcn = $('landCurNick'); if (lcn) lcn.textContent = '当前昵称：' + AD.visitor.name;
+    try { if (global.FestMMO && global.FestMMO.syncNickFromVisitor) global.FestMMO.syncNickFromVisitor(); } catch (eSN) {}
     AD.log('打开网站门厅', '进入极简门厅（邀请码开关：' + (AD.cfg.inviteEnabled ? '开启' : '关闭') + '）');
   }
 
@@ -8458,18 +8568,24 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
     lobby.className = 'fest-overlay mmo-overlay';
     lobby.innerHTML =
       '<div class="mmo-card">' +
-        '<div class="mmo-card-head"><h3>🌐 联机大厅</h3><button type="button" class="mmo-close-x" id="mmoLobbyClose">×</button></div>' +
-        '<p class="mmo-sub">多人进同一个 3D 场景，能看到彼此的小人、聊天放烟花、抢福气红包。<b>朋友点开房间链接就能直接进来</b>（无需邀请码）。</p>' +
-        '<div class="mmo-field"><label>你的联机昵称</label><input type="text" id="mmoNickInput" maxlength="18" class="mmo-input" placeholder="输入昵称"></div>' +
-        '<div class="mmo-sec-title">✨ 创建新房间</div>' +
-        '<div class="mmo-field"><label>选择房间 3D 场景</label><select id="mmoRoomFestSel" class="mmo-input"></select></div>' +
-        '<button type="button" class="action-btn primary gate-btn-full" id="mmoCreateBtn">🚀 创建房间并邀请好友</button>' +
-        '<div class="mmo-divider"></div>' +
-        '<div class="mmo-sec-title">🔗 加入好友的房间</div>' +
-        '<div class="mmo-field"><label>粘贴房间链接，或输入 6 位房间号</label><input type="text" id="mmoJoinInput" class="mmo-input" placeholder="例如 https://.../#room=K7M2QX 或 K7M2QX"></div>' +
-        '<div class="mmo-field" id="mmoJoinFestWrap"><label>只用房间号加入时选择的场景（房间主人已设场景则自动对齐）</label><select id="mmoJoinFestSel" class="mmo-input"></select></div>' +
-        '<button type="button" class="action-btn gate-btn-full" id="mmoJoinBtn">🚪 加入房间</button>' +
-        '<p class="mmo-tip" id="mmoLobbyTip">联机采用公共 WebSocket 中转 + 房间专属加密，不经过网站服务器。邀请码开关不影响房间直达。</p>' +
+        '<div class="mmo-card-head"><h3>🌐 多人在线联机</h3><button type="button" class="mmo-close-x" id="mmoLobbyClose">×</button></div>' +
+        '<div class="mmo-field mmo-nick-compact"><input type="text" id="mmoNickInput" maxlength="18" class="mmo-input" placeholder="你的联机昵称"></div>' +
+        '<div class="mmo-branch-card public">' +
+          '<div class="mmo-branch-head"><b>🏮 联机大厅</b><span class="mmo-branch-badge pub">公共广场</span></div>' +
+          '<p class="mmo-branch-desc">不用邀请，所有人进来都在<b>同一个公共大厅</b>碰面！直接看到彼此小人、聊天、放烟花、祈愿、抢福气红包。</p>' +
+          '<button type="button" class="action-btn primary gate-btn-full mmo-hall-enter" id="mmoPublicHallBtn">🌐 进入公共联机大厅</button>' +
+        '</div>' +
+        '<div class="mmo-branch-card">' +
+          '<div class="mmo-branch-head"><b>🔒 私人房间</b><span class="mmo-branch-badge">好友邀请</span></div>' +
+          '<p class="mmo-branch-desc">创建专属房间把链接发给朋友（点链接直达免邀请码），或输入朋友的链接 / 房间号加入。</p>' +
+          '<div class="mmo-field"><select id="mmoRoomFestSel" class="mmo-input" title="选择私人房间场景"></select></div>' +
+          '<button type="button" class="action-btn primary gate-btn-full" id="mmoCreateBtn">➕ 创建私人房间</button>' +
+          '<div class="mmo-divider"></div>' +
+          '<div class="mmo-field"><input type="text" id="mmoJoinInput" class="mmo-input" placeholder="粘贴房间链接，或输入 6 位房间号"></div>' +
+          '<div class="mmo-field" id="mmoJoinFestWrap"><select id="mmoJoinFestSel" class="mmo-input" title="输入纯房间号时的场景"></select></div>' +
+          '<button type="button" class="action-btn gate-btn-full" id="mmoJoinBtn">🚪 加入私人房间</button>' +
+        '</div>' +
+        '<p class="mmo-tip" id="mmoLobbyTip">邀请码开关不影响房间直达。联机消息加密后经公共中转传递。</p>' +
       '</div>';
     doc.body.appendChild(lobby);
 
@@ -8512,15 +8628,14 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
     $('mmoLeaveBtn').addEventListener('click', function () { leaveRoom(true); });
 
     $('mmoNickInput').addEventListener('input', function (e) {
-      myNick = String(e.target.value || '').trim().slice(0, 18) || ('旅人' + (1000 + Math.floor(Math.random() * 9000)));
-      lsSet(LS_NICK, myNick);
-      $('mmoCurNickLabel').textContent = myNick;
+      applyMyNick(e.target.value, true);
     });
 
     $('mmoCreateBtn').addEventListener('click', function () {
       var fid = $('mmoRoomFestSel').value || 'newyear';
       createRoom(fid);
     });
+    $('mmoPublicHallBtn').addEventListener('click', function () { joinPublicHall(); });
     $('mmoJoinBtn').addEventListener('click', function () {
       joinFromInput($('mmoJoinInput').value);
     });
@@ -8530,9 +8645,8 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
     $('mmoActLantern').addEventListener('click', sendSkyLanterns);
     $('mmoActCopy').addEventListener('click', copyRoomLink);
     $('mmoChangeNickBtn').addEventListener('click', function () {
-      var inp = $('mmoNickInput');
-      closeRoomPanel(); openLobby(); inp.focus();
-      toast('在上方改昵称后点关闭即可，新昵称实时同步到房间');
+      var nv = window.prompt('输入新的昵称（全房间实时同步）', myNick);
+      if (nv !== null) applyMyNick(nv, true);
     });
 
     var emRow = $('mmoEmoteRow');
@@ -8584,6 +8698,46 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
     return base + '#room=' + encodeURIComponent(roomId) + '&f=' + encodeURIComponent(festId || global.__FEST_ID || 'newyear');
   }
 
+  var PUBLIC_HALL_ID = 'PUBLIC';
+  function joinPublicHall() {
+    lsSet('fest_mmo_last_room', JSON.stringify({ r: PUBLIC_HALL_ID, f: 'newyear' }));
+    closeLobby();
+    toast('正在进入公共联机大厅 #' + PUBLIC_HALL_ID + '…');
+    setTimeout(function () { hardNavigate(roomLink(PUBLIC_HALL_ID, 'newyear')); }, 80);
+  }
+
+  function syncNickLabels() {
+    var ids = ['mmoCurNickLabel', 'navNickName', 'txNickName'];
+    for (var i = 0; i < ids.length; i++) { var el = $(ids[i]); if (el) el.textContent = myNick; }
+    var lcn = $('landCurNick'); if (lcn) lcn.textContent = '当前昵称：' + myNick;
+    var mi = $('mmoNickInput'); if (mi && mi.value !== myNick) mi.value = myNick;
+  }
+
+  function applyMyNick(nv, broadcastNow) {
+    nv = String(nv || '').trim().slice(0, 18);
+    if (!nv) return;
+    myNick = nv;
+    lsSet(LS_NICK, myNick);
+    try {
+      if (global.AppData && global.AppData.visitor) {
+        global.AppData.visitor.name = myNick;
+        if (global.AppData.saveVisitor) global.AppData.saveVisitor();
+      }
+    } catch (eV) {}
+    syncNickLabels();
+    if (broadcastNow && st.inRoom) {
+      try { sendObj({ t: 'pos', x: st.x, z: st.z, ry: st.ry, mv: st.moving ? 1 : 0, c: myColorIdx, n: myNick }); } catch (eB) {}
+    }
+  }
+
+  function syncNickFromVisitor() {
+    try {
+      var vn = global.AppData && global.AppData.visitor && global.AppData.visitor.name;
+      if (vn && vn !== myNick) applyMyNick(vn, false);
+      else if (vn) syncNickLabels();
+    } catch (eS) {}
+  }
+
   function createRoom(festId) {
     var rid = randStr(6);
     lsSet('fest_mmo_last_room', JSON.stringify({ r: rid, f: festId }));
@@ -8626,6 +8780,7 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
   }
 
   function openLobby() {
+    syncNickFromVisitor();
     injectOverlayDOM();
     fillFestSelects();
     $('mmoNickInput').value = myNick;
@@ -8645,7 +8800,7 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
   function openRoomPanel() {
     if (!st.inRoom) { openLobby(); return; }
     injectOverlayDOM();
-    $('mmoPanelRoomId').textContent = '#' + st.roomId;
+    $('mmoPanelRoomId').textContent = (st.roomId === PUBLIC_HALL_ID ? '公共大厅 #' : '#') + st.roomId;
     $('mmoCurNickLabel').textContent = myNick;
     updateStatusUI(); renderFeedList(); updateScoreList(); updateMemberList();
     $('mmoRoomPanel').classList.add('show');
@@ -8661,14 +8816,17 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
   }
 
   function hardNavigate(url) {
-    // 对仅 hash 变化的地址先 replace 改地址栏，再补一次 reload 确保以新 hash 整页干净重启
-    location.replace(url);
-    setTimeout(function () {
-      if (location.href.split('#')[0] === url.split('#')[0] && location.hash !== url.slice(url.indexOf('#'))) {
-        location.href = url;
-      }
+    // 同文档仅 hash 变化：同步写入 location.hash 后立即整页 reload（避免 setTimeout 与 replace 导航互相打断）
+    var u = String(url || '');
+    var hi = u.indexOf('#');
+    var nBase = hi >= 0 ? u.slice(0, hi) : u;
+    var nHash = hi >= 0 ? u.slice(hi) : '';
+    if (nBase === location.href.split('#')[0]) {
+      if (location.hash !== nHash) location.hash = nHash;
       location.reload();
-    }, 90);
+      return;
+    }
+    location.href = u;
   }
 
   function copyRoomLink() {
@@ -8900,6 +9058,8 @@ body.mmo-in-room #hintBar { opacity: 0 !important; pointer-events: none !importa
 
   global.FestMMO = {
     openLobby: openLobby,
+    joinPublicHall: joinPublicHall,
+    syncNickFromVisitor: syncNickFromVisitor,
     openRoomPanel: openRoomPanel,
     createRoom: createRoom,
     joinFromInput: joinFromInput,
