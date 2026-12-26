@@ -1596,6 +1596,13 @@ body.tree-overlay-open #playPadHint, body.tree-overlay-open #mmoJoy {
 #treeView .progress-card .progress-actions .mini-btn { flex: 1 1 0; min-width: 0; white-space: nowrap; font-size: 10.5px !important; padding: 4px 2px !important; }
 body.visitor-mode #visitorBar { overflow: hidden !important; text-overflow: ellipsis !important; line-height: 1.2 !important; top: 56px !important; }
 
+
+/* v25 角色与操控仅限联机模式：单人预览纯净无小人/无摇杆 */
+body:not(.mmo-in-room) #tpViewBtn { display: none !important; }
+body:not(.mmo-in-room) #playActDock { display: none !important; }
+body:not(.mmo-in-room) #playPadHint { display: none !important; }
+#playJoy, body.play-tp #playJoy { display: none !important; }
+
 /* 补丁附加覆盖 */
 #inviteModal, #adminGateModal, #uiPromptModal { z-index: 9800 !important; }
 #myReportModal { z-index: 9700 !important; }
@@ -10012,6 +10019,7 @@ body.visitor-mode #visitorBar { overflow: hidden !important; text-overflow: elli
   }
 
   function updateSelfMovement(dtFrame) {
+    if (!st.inRoom) { st.moving = false; return; }
     if (global.FestPlay && global.FestPlay.stepMovement(dtFrame, st, E)) return;
     var nowS = nowMs() / 1000;
     var dt = st._lastMoveT ? Math.min(0.2, Math.max(0.001, nowS - st._lastMoveT)) : (dtFrame || 0.016);
@@ -10106,12 +10114,14 @@ body.visitor-mode #visitorBar { overflow: hidden !important; text-overflow: elli
       ctx.pushSprite(ctx.glowBatch, x, y + 0.05, z, isSelf ? 0.72 : 0.56, c[0], c[1], c[2], isSelf ? 0.42 : 0.30);
       if (!global.FestPlay) ctx.pushSprite(ctx.glowBatch, x + 0.31 * Math.cos(0), y + 0.25, z + 0.17, 0.32, 1.0, 0.58, 0.18, 0.55);
     }
-    Object.keys(st.peers).forEach(function (uid) {
-      var p = st.peers[uid];
-      if (tnow - p.lastSeen > 12000) return;
-      glowOne(p.x, baseY, p.z, p.c || 0, false);
-    });
-    glowOne(st.x, baseY, st.z, myColorIdx, true);
+    if (st.inRoom) {
+      Object.keys(st.peers).forEach(function (uid) {
+        var p = st.peers[uid];
+        if (tnow - p.lastSeen > 12000) return;
+        glowOne(p.x, baseY, p.z, p.c || 0, false);
+      });
+      glowOne(st.x, baseY, st.z, myColorIdx, true);
+    }
 
     for (var i = 0; i < st.skyLanterns.length; i++) {
       var L = st.skyLanterns[i];
@@ -10139,6 +10149,7 @@ body.visitor-mode #visitorBar { overflow: hidden !important; text-overflow: elli
 
   function updateTagLayer(ctx, baseY, tnow) {
     var layer = $('mmoTagsLayer');
+    if (!st.inRoom) { clearTagLayer(); return; }
     if (!layer || !ctx.projectToScreen) return;
     var liveIds = {};
     function placeTag(key, x, z, label, isSelf, bubble, bubbleUntil, jy) {
@@ -11819,6 +11830,7 @@ body.visitor-mode #visitorBar { overflow: hidden !important; text-overflow: elli
   // 4. 物理移动、跳跃、碰撞与烟花台互动
   // =====================================================================
   function doPhysicalJump(st, isFromAction) {
+    if (!st || !st.inRoom) return;
     var floorH = floorHeightAt(st.x, st.z);
     var curJy = Number(st.jumpY) || 0;
     if (curJy <= floorH + 0.04 && !(st.vy > 0.5)) {
@@ -11902,6 +11914,15 @@ body.visitor-mode #visitorBar { overflow: hidden !important; text-overflow: elli
 
   function stepMovement(dtArg, st, E) {
     st = st || getSt();
+    // 小人与角色操控只在联机模式存在：单人预览纯净无小人、不响应摇杆/键盘移动
+    if (!st.inRoom) {
+      st.moving = false; st.joyX = 0; st.joyY = 0; P.joyX = 0; P.joyY = 0;
+      if (P.mode !== 'orbit') setMode('orbit');
+      if (P.panelOpen) setActionPanelOpen(false);
+      if (doc.body) doc.body.classList.remove('play-modal-open', 'play-tp');
+      var phNon = $('playPadHint'); if (phNon) phNon.classList.remove('show');
+      return true;
+    }
     var tnowMs = nowMs(), nowS = tnowMs / 1000;
     var dt = st._playLastT ? clamp(nowS - st._playLastT, 0.005, 0.12) : (dtArg || 0.05);
     st._playLastT = nowS;
@@ -11936,28 +11957,23 @@ body.visitor-mode #visitorBar { overflow: hidden !important; text-overflow: elli
     var len = Math.hypot(jx, jy);
     if (len > 1) { jx /= len; jy /= len; }
 
-    // 相机水平前向与右向（第三人称与全景均由引擎 cam 提供）
-    var fwdX = Math.sin(P.yaw), fwdZ = Math.cos(P.yaw), rightX = 1, rightZ = 0;
-    var cam = E && E.cam ? E.cam : null;
-    if (!cam && P._lastCtx && P._lastCtx.cam) cam = P._lastCtx.cam;
-    if (P.mode === 'tp') {
-      fwdX = Math.sin(P.yaw); fwdZ = Math.cos(P.yaw);
-    }
-    if (cam) {
-      if (P.mode === 'tp') {
-        fwdX = Math.sin(P.yaw); fwdZ = Math.cos(P.yaw);
-      } else if (cam.forward) {
-        fwdX = cam.forward[0]; fwdZ = cam.forward[2];
+    // 相机水平前向与右向：始终以当前画面真实渲染相机的 forward/right 为准（平滑过渡与树干避障侧移中绝不方向拧反）
+    var cam = (E && E.cam) ? E.cam : (P._lastCtx && P._lastCtx.cam ? P._lastCtx.cam : null);
+    var fwdX = Math.sin(P.yaw), fwdZ = Math.cos(P.yaw);
+    var rightX = -fwdZ, rightZ = fwdX;
+    if (cam && cam.forward) {
+      fwdX = cam.forward[0]; fwdZ = cam.forward[2];
+      var fl = Math.hypot(fwdX, fwdZ);
+      if (fl > 1e-4) { fwdX /= fl; fwdZ /= fl; } else {
+        var cAz = cam.azimuth || 0; fwdX = -Math.sin(cAz); fwdZ = -Math.cos(cAz);
       }
-      var fl = Math.hypot(fwdX, fwdZ) || 1; fwdX /= fl; fwdZ /= fl;
-      // right = cross(forward, up) 的水平分量（forward=(sin,0,cos), up=(0,1,0) -> (-cos,0,sin)? 见下实测校验）
-      // 标准叉积 (fx,0,fz)×(0,1,0) = (0*0-fz*1, fz*0-fx*0, fx*1-0*0) = (-fz, 0, fx)
-      // 但基底 m4LookAt/cam.right 在 yaw=π（看向 -Z）时应是 +X，公式 (-fz,0,fx) 对 (0,0,-1) 得 (1,0,0) ✓，对 (0,0,1) 得 (-1,0,0)（右手边确为 -X）
-      rightX = -fwdZ; rightZ = fwdX;
-      if (P.mode !== 'tp' && cam.right) {
+      if (cam.right) {
         rightX = cam.right[0]; rightZ = cam.right[2];
-        var rl = Math.hypot(rightX, rightZ) || 1; rightX /= rl; rightZ /= rl;
-      }
+        var rl = Math.hypot(rightX, rightZ);
+        if (rl > 1e-4) { rightX /= rl; rightZ /= rl; } else { rightX = -fwdZ; rightZ = fwdX; }
+      } else { rightX = -fwdZ; rightZ = fwdX; }
+    } else if (P.mode !== 'tp' && cam && cam.azimuth != null) {
+      fwdX = -Math.sin(cam.azimuth); fwdZ = -Math.cos(cam.azimuth); rightX = -fwdZ; rightZ = fwdX;
     }
 
     var dx = fwdX * jy + rightX * jx, dz = fwdZ * jy + rightZ * jx;
@@ -12094,8 +12110,8 @@ body.visitor-mode #visitorBar { overflow: hidden !important; text-overflow: elli
     P.lastPadCheck = tnow;
     var hint = $('playPadHint');
     if (!hint) return;
-    if (modalHintHidden()) { hint.classList.remove('show'); return; }
     var st = getSt();
+    if (!st.inRoom || modalHintHidden()) { hint.classList.remove('show'); return; }
     var best = -1, bestD = 999;
     for (var i = 0; i < PADS.length; i++) {
       var d = Math.hypot(st.x - PADS[i].x, st.z - PADS[i].z);
@@ -12163,6 +12179,7 @@ body.visitor-mode #visitorBar { overflow: hidden !important; text-overflow: elli
   }
 
   function toggleMode() {
+    if (!getSt().inRoom) return;
     setMode(P.mode === 'tp' ? 'orbit' : 'tp');
   }
 
@@ -12302,6 +12319,8 @@ body.visitor-mode #visitorBar { overflow: hidden !important; text-overflow: elli
       return info;
     }
 
+    // 角色小人仅在联机模式绘制：单人预览只保留场景与立体烟花台
+    if (st.inRoom) {
     // 其它联机成员
     Object.keys(st.peers || {}).forEach(function (uid) {
       var p = st.peers[uid];
@@ -12345,6 +12364,8 @@ body.visitor-mode #visitorBar { overflow: hidden !important; text-overflow: elli
     }
     var selfInfo = renderOneActor(st, st.x, st.jumpY || 0, st.z, st.ry || 0, myColorIdx || 0, st.moving, selfActNow, selfAgeNow, true);
     if (selfActNow === 'lantern' && selfAgeNow < 1.14) drawCupLantern(ctx, st.x, st.z, st.ry || 0, baseY + (st.jumpY || 0), selfAgeNow);
+
+    }
 
     // 画 4 座烟花台
     if (P.padVBO) {
@@ -12391,12 +12412,22 @@ body.visitor-mode #visitorBar { overflow: hidden !important; text-overflow: elli
   }
 
   function syncViewBtn() {
+    var st = getSt();
+    var inRoom = !!(st && st.inRoom);
+    if (!inRoom && P.mode !== 'orbit') { setMode('orbit'); }
+    var tp = inRoom && P.mode === 'tp';
     var b = $('tpViewBtn');
-    if (!b) return;
-    var tp = P.mode === 'tp';
-    b.textContent = tp ? '🌳 全景看树' : '🎮 第三人称';
-    b.classList.toggle('active', tp);
-    b.title = tp ? '切回环绕全景视角看树拆礼物' : '切换到第三人称跟随视角，操控小人跑跳做动作';
+    if (b) {
+      b.style.display = inRoom ? '' : 'none';
+      b.textContent = tp ? '🌳 全景看树' : '🎮 第三人称';
+      b.classList.toggle('active', tp);
+      b.title = tp ? '切回环绕全景视角看树' : '切换第三人称跟随视角，操控角色跑跳做动作';
+    }
+    var dock = $('playActDock');
+    if (dock) dock.style.display = inRoom ? '' : 'none';
+    var joy = $('playJoy');
+    if (joy) joy.style.display = 'none';
+    if (doc.body) doc.body.classList.toggle('play-tp', tp && inRoom);
   }
 
   function refreshActPanelActive() {
@@ -12612,6 +12643,7 @@ body.visitor-mode #visitorBar { overflow: hidden !important; text-overflow: elli
     var tg = e.target;
     if (tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA' || tg.tagName === 'SELECT')) return;
     if (!treeOnScreen() || isModalBlocking()) return;
+    if (!getSt().inRoom) { P.keys[e.code] = false; return; }
     P.keys[e.code] = true;
     if (e.repeat) return;
     if (e.code === 'Space') { e.preventDefault(); doPhysicalJump(getSt(), false); }
@@ -12628,6 +12660,7 @@ body.visitor-mode #visitorBar { overflow: hidden !important; text-overflow: elli
   // 单人模式 50ms 驱动循环（联机时由 06_mmo 的 moveTimer 调用，二者通过 _playLastT 不冲突）
   setInterval(function () {
     try {
+      syncViewBtn();
       if (soloActive()) {
         stepMovement(0.05, getSt(), P._lastCtx);
       } else if (doc.body && doc.body.classList.contains('play-modal-open')) {
