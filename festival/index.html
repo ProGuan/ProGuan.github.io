@@ -10585,7 +10585,7 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
       activeId = e.pointerId;
       // 跟手模式：按下点即为本次推杆原点，按在底座任何位置都不会先往意外方向冲一下
       cx = e.clientX; cy = e.clientY;
-      try { base.setPointerCapture(e.pointerId); } catch (err) {}
+      try { try { base.setPointerCapture(e.pointerId); } catch(_spc) {}; } catch (err) {}
       moveKnob(e);
     });
     base.addEventListener('pointermove', function (e) {
@@ -12622,11 +12622,11 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
     }
     var tnowMs = nowMs(), nowS = tnowMs / 1000;
     // 防定时器积压补发超速：18ms 内的重复触发直接跳过积分；单步最大 0.06s
-    if (st._moveIntegT && tnowMs - st._moveIntegT < 18) {
-      // 仍允许正常刷新面板开关状态后返回（不重复位移）
+    if (st._moveIntegT && tnowMs - st._moveIntegT < 8) {
+      // 同一帧内定时器与 RAF 重复触发直接跳过（位移按真实时间差积分，绝不重复走）
       return true;
     }
-    var dt = st._moveIntegT ? clamp((tnowMs - st._moveIntegT) / 1000, 0.001, 0.06) : (dtArg || 0.05);
+    var dt = st._moveIntegT ? clamp((tnowMs - st._moveIntegT) / 1000, 0.001, 0.12) : (dtArg || 0.05);
     st._moveIntegT = tnowMs;
     st._playLastT = nowS;
 
@@ -12670,28 +12670,11 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
     var len = Math.hypot(jx, jy);
     if (len > 1) { jx /= len; jy /= len; }
 
-    // 相机水平前向与右向：TP 严格锁定玩家镜头方位 P.yaw（与 camHook 视线严格同向），全景用真实渲染相机 forward/right
-    var cam = (E && E.cam) ? E.cam : (P._camRef || (P._lastCtx && P._lastCtx.cam ? P._lastCtx.cam : null));
-    var fwdX = 0, fwdZ = -1;
-    if (P.mode === 'tp') {
-      fwdX = Math.sin(P.yaw); fwdZ = Math.cos(P.yaw);
-    } else if (cam && cam.forward) {
-      fwdX = cam.forward[0]; fwdZ = cam.forward[2];
-      var fl = Math.hypot(fwdX, fwdZ);
-      if (fl > 1e-4) { fwdX /= fl; fwdZ /= fl; } else {
-        var cAz0 = cam.azimuth || 0; fwdX = -Math.sin(cAz0); fwdZ = -Math.cos(cAz0);
-      }
-    } else {
-      // 全景 fallback：相机位于原点 azimuth 方位朝原点看，前向为 -sin/-cos（绝不使用指向镜头的 +sin(P.yaw)）
-      var cAz = cam && cam.azimuth != null ? cam.azimuth : 0.34;
-      fwdX = -Math.sin(cAz); fwdZ = -Math.cos(cAz);
-    }
-    // 右向 = cross(front, up) 的水平分量 (-fwdZ, fwdX)
+    // 摇杆参考系统一取「当前真实渲染相机的水平 forward/right」（camHook 每帧已同步为 TP 视线，画面看到哪就推到哪，绝不反向）
+    // 镜头水平视线方向 fwd=(sin(P.yaw), cos(P.yaw)) 与 camHook 渲染的 cam.forward 严格一致，直接实时读取 P.yaw 滑屏零延迟
+    var fwdX = Math.sin(P.yaw), fwdZ = Math.cos(P.yaw);
+    // 屏幕右方 = cross(forward, up) 水平分量 (-fwdZ, fwdX)，与 m4LookAt 矩阵第一行完全同向
     var rightX = -fwdZ, rightZ = fwdX;
-    if (P.mode !== 'tp' && cam && cam.right) {
-      var rrx = cam.right[0], rrz = cam.right[2], rl = Math.hypot(rrx, rrz);
-      if (rl > 1e-4) { rightX = rrx / rl; rightZ = rrz / rl; }
-    }
 
     var useTownMap = !!(st.inRoom && global.FestTown && global.FestTown.isActive && global.FestTown.isActive());
     var ridingHandled = false;
@@ -12754,16 +12737,7 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
       st.moving = true;
       st.ry = lerpAngle(st.ry, Math.atan2(dx, dz), 1 - Math.exp(-dt * 14));
       if (P.actId === 'sit' || P.actId === 'hug') clearSelfAct();
-      // 第三人称镜头背后跟随：人物大角度转弯/掉头时镜头柔和跟到背后（死区内保持直线不打转）
-      if (P.mode === 'tp' && tnowMs > (P.manualLookUntil || 0)) {
-        var diffA = st.ry - P.yaw;
-        while (diffA > Math.PI) diffA -= Math.PI * 2;
-        while (diffA < -Math.PI) diffA += Math.PI * 2;
-        if (Math.abs(diffA) > 0.95) {
-          var targetYaw = st.ry - (diffA > 0 ? 0.72 : -0.72);
-          P.yaw = lerpAngle(P.yaw, targetYaw, 1 - Math.exp(-dt * 2.4));
-        }
-      }
+      // 第三人称摇杆移动期间镜头朝向 P.yaw 保持稳定（只随玩家主动滑屏转动），确保推左一直往左、推上一直往前不漂移
     } else {
       st.moving = false;
       if (P.mode === 'orbit' && cam) {
@@ -12941,20 +12915,17 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
     P._camRef = cam;
     if (P.mode !== 'tp') { P.lastWallSec = 0; return null; }
     var wall = nowMs() / 1000;
-    var dt = P.lastWallSec ? clamp(wall - P.lastWallSec, 0.004, 0.06) : 0.016;
+    var dt = P.lastWallSec ? clamp(wall - P.lastWallSec, 0.004, 0.5) : 0.016;
     P.lastWallSec = wall;
 
     var st = getSt();
+    try { if (st && st.inRoom) stepMovement(0.016, st, cam); } catch (eSM) {}
     var baseY = baseGroundY();
     var jy = st.jumpY || 0;
     var focusY = baseY + jy + 0.62;
 
-    // 锚点紧跟人物胸口（高平滑系数，人物始终稳定在屏幕中心附近不漂边）
-    if (!P.anchor) P.anchor = [st.x, focusY, st.z];
-    var ka = 1 - Math.exp(-dt * 17);
-    P.anchor[0] = lerp(P.anchor[0], st.x, ka);
-    P.anchor[1] = lerp(P.anchor[1], focusY, ka);
-    P.anchor[2] = lerp(P.anchor[2], st.z, ka);
+    // 锚点直接刚性绑定人物当前位置（人走到哪镜头立刻跟到哪，距离恒 5.4m，任何帧率下都绝不脱节丢跟）
+    P.anchor = [st.x, focusY, st.z];
 
     var prof = sceneProfile();
     var sinY = Math.sin(P.yaw), cosY = Math.cos(P.yaw);
@@ -13284,7 +13255,7 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
       e.preventDefault(); e.stopPropagation();
       activeId = e.pointerId;
       var r = base.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2;
-      try { base.setPointerCapture(e.pointerId); } catch (err) {}
+      try { try { base.setPointerCapture(e.pointerId); } catch(_spc) {}; } catch (err) {}
       moveKnob(e);
     });
     base.addEventListener('pointermove', function (e) {
@@ -19393,13 +19364,12 @@ function updateCamera(t, dt) {
   cam.forward = norm3([target[0]-eye[0], target[1]-eye[1], target[2]-eye[2]]);
   cam.right = norm3(cross3(cam.forward, [0, 1, 0]));
   cam.up = cross3(cam.right, cam.forward);
-  if (!window.__syncOrbitCamToTp) {
-    window.__syncOrbitCamToTp = function (az, r, ty) { cam.goalAzimuth = az; cam.goalRadius = r; cam.goalTargetY = ty; };
-  }
+  window.__festTpActive = false;
   if (window.FestPlay && window.FestPlay.camHook) {
     try {
-      var __pc = window.FestPlay.camHook(cam, dt, now);
+      var __pc = window.FestPlay.camHook(cam, dt, t);
       if (__pc) {
+        window.__festTpActive = true;
         cam.eye = __pc.eye;
         var __fov = __pc.fov || (Math.PI / 4);
         proj = m4Perspective(__fov, aspect, 0.08, 120);
@@ -19409,8 +19379,9 @@ function updateCamera(t, dt) {
         cam.forward = norm3([__pc.target[0]-__pc.eye[0], __pc.target[1]-__pc.eye[1], __pc.target[2]-__pc.eye[2]]);
         cam.right = norm3(cross3(cam.forward, [0, 1, 0]));
         cam.up = cross3(cam.right, cam.forward);
+        window.__lastTpCam = { eye: [cam.eye[0], cam.eye[1], cam.eye[2]], tgt: [__pc.target[0], __pc.target[1], __pc.target[2]], fwd: [cam.forward[0], cam.forward[1], cam.forward[2]], right: [cam.right[0], cam.right[1], cam.right[2]] };
       }
-    } catch (ePC) {}
+    } catch (ePC) { window.__tpCamErr = String((ePC && ePC.stack) || ePC); }
   }
 }
 
@@ -19450,6 +19421,7 @@ canvas.addEventListener('pointermove', e => {
       canvas.classList.add('dragging');
     }
     if (dragging) {
+      if (window.__festTpActive) { lastX = e.clientX; lastY = e.clientY; return; }
       cam.goalAzimuth -= dx * 0.0062;
       cam.goalElevation = clamp(cam.goalElevation + dy * 0.0048, -0.03, 1.25);
       // 用户手动操作时，镜头高度平滑回到默认树心高度
@@ -19482,15 +19454,15 @@ canvas.addEventListener('wheel', e => {
   lastInteract = perfNow();
 }, { passive: false });
 
-canvas.addEventListener('dblclick', () => resetCamera());
+canvas.addEventListener('dblclick', () => { if (!window.__festTpActive) resetCamera(); });
 window.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     if (modalGiftIdx >= 0) closeModal();
     else if (drawerOpen) setDrawer(false);
   }
   if (modalGiftIdx >= 0 || drawerOpen) return;
-  if (e.key === 'ArrowLeft') { cam.goalAzimuth -= 0.22; lastInteract = perfNow(); }
-  if (e.key === 'ArrowRight') { cam.goalAzimuth += 0.22; lastInteract = perfNow(); }
+  if (e.key === 'ArrowLeft' && !window.__festTpActive) { cam.goalAzimuth -= 0.22; lastInteract = perfNow(); }
+  if (e.key === 'ArrowRight' && !window.__festTpActive) { cam.goalAzimuth += 0.22; lastInteract = perfNow(); }
 });
 
 /* ==================== 绘制网格辅助 ==================== */
