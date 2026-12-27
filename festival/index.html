@@ -1966,6 +1966,91 @@ body.mmo-in-room #mmoMiniFeed { display: none !important; }
 /* 联机 toolbar 按钮紧凑排列，「逛街 · 币」紧跟全景切换 */
 body.mmo-in-room .toolbar { gap: 5px !important; }
 
+
+/* ===== 常驻悬浮聊天框：逛街/看树直接可见（避开顶部两行按钮 y:12~45 与 y:172~202） ===== */
+.chat-dock {
+  position: fixed !important;
+  left: 12px !important;
+  top: 210px !important;
+  width: min(67vw, 258px) !important;
+  z-index: 585 !important;
+  border-radius: 14px;
+  background: rgba(13, 20, 38, 0.62);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(246, 209, 134, 0.28);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+  color: #fff5df;
+  font-size: 12px;
+  pointer-events: auto;
+}
+.chat-dock-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 4px 8px 4px 10px;
+  background: rgba(255, 214, 130, 0.08);
+  border-bottom: 1px solid rgba(255, 224, 150, 0.12);
+}
+.chat-dock-title { font-weight: 700; font-size: 12px; color: #ffe4a3; }
+.chat-dock-head-acts { display: flex; align-items: center; gap: 3px; }
+.chat-dock button.chat-dock-toggle,
+.chat-dock button.cd-em {
+  flex: 0 0 auto !important; width: auto !important; min-width: 0 !important;
+  height: 22px !important; min-height: 0 !important; padding: 0 6px !important; margin: 0 !important;
+  border-radius: 7px !important; font-size: 11px !important; line-height: 22px !important;
+  background: rgba(255, 255, 255, 0.10) !important; color: #ffe9b8 !important;
+  border: 1px solid rgba(255, 222, 140, 0.22) !important; box-shadow: none !important;
+  transform: none !important;
+}
+.chat-dock button.cd-em { font-size: 13px !important; padding: 0 3px !important; width: 24px !important; }
+.chat-dock-msgs {
+  padding: 5px 9px 3px; max-height: 112px; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: flex-end; gap: 2px;
+  min-height: 42px;
+}
+.cd-line {
+  font-size: 12px; line-height: 1.38; word-break: break-all;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.55);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.cd-nick { color: #ffd97a; font-weight: 700; }
+.cd-colon { color: rgba(255, 232, 185, 0.8); }
+.cd-txt { color: #ffffff; }
+.cd-sys { color: rgba(255, 238, 205, 0.78); font-size: 11px !important; }
+.cd-hint { color: rgba(255, 236, 200, 0.78); font-size: 11.5px !important; white-space: normal !important; }
+.chat-dock-inputrow {
+  display: flex; align-items: center; gap: 5px; padding: 4px 7px 6px;
+}
+.chat-dock input.chat-dock-input {
+  flex: 1 1 auto !important; width: auto !important; min-width: 0 !important;
+  height: 28px !important; min-height: 0 !important; margin: 0 !important; padding: 0 9px !important;
+  border-radius: 999px !important; font-size: 12px !important; line-height: 28px !important;
+  background: rgba(255, 255, 255, 0.13) !important; color: #fff !important;
+  border: 1px solid rgba(255, 225, 155, 0.26) !important; outline: none !important;
+  box-shadow: none !important;
+}
+.chat-dock input.chat-dock-input::placeholder { color: rgba(255, 242, 214, 0.55); }
+.chat-dock button.chat-dock-send {
+  flex: 0 0 auto !important; width: 50px !important; min-width: 50px !important;
+  height: 28px !important; min-height: 0 !important; padding: 0 !important; margin: 0 !important;
+  border-radius: 999px !important; font-size: 12px !important; font-weight: 700 !important;
+  background: linear-gradient(135deg, #ff5252, #d92038) !important; color: #fff !important;
+  border: 1px solid rgba(255, 200, 150, 0.5) !important; box-shadow: none !important;
+}
+.chat-dock button.chat-dock-join {
+  display: block; width: calc(100% - 16px) !important; margin: 2px 8px 7px !important;
+  height: 30px !important; min-height: 0 !important; border-radius: 999px !important;
+  background: linear-gradient(135deg, #ff4b4b, #d61d33) !important; color: #fff !important;
+  font-size: 12px !important; font-weight: 700 !important; border: none !important;
+}
+/* 确保旧的迷你消息层不与新聊天框重复出现 */
+#mmoMiniFeed { display: none !important; }
+/* 手机窄屏时聊天框紧凑一点，避免挡住太多街景 */
+@media (max-width: 420px) {
+  .chat-dock { width: min(64vw, 246px) !important; }
+  .cd-line { font-size: 11.5px !important; }
+}
+
 </style>
 </head>
 <body>
@@ -10527,7 +10612,7 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
         layer.appendChild(el);
         st.tagEls[key] = el;
       }
-      var sp = ctx.projectToScreen([x, baseY + (jy || 0) + 1.18, z]);
+      var sp = ctx.projectToScreen([x, baseY + (jy || 0) + 1.07, z]);
       if (!sp || sp.x < -40 || sp.x > ctx.W + 40 || sp.y < -40 || sp.y > ctx.H + 40) { el.style.display = 'none'; return; }
       el.style.display = 'flex';
       el.style.transform = 'translate(' + Math.round(sp.x) + 'px,' + Math.round(sp.y) + 'px) translate(-50%,-100%)';
@@ -10624,6 +10709,7 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
       '<div id="mmoRpFloat" class="mmo-rp-float"></div>' +
       '<div id="mmoRainLayer" class="mmo-rain-layer"></div>';
     doc.body.appendChild(hud);
+    initChatDock();
 
     var pill = $('mmoHudPill');
     pill.addEventListener('click', function () { openRoomPanel(); });
@@ -10957,9 +11043,121 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
 
   function renderMiniFeed() {
     var m = $('mmoMiniFeed');
-    if (!m || !st.inRoom) { if (m) m.innerHTML = ''; return; }
-    var latest = st.feed.slice(0, 3).reverse();
-    m.innerHTML = latest.map(function (it) { return '<div>' + esc(it.text.length > 32 ? it.text.slice(0, 32) + '…' : it.text) + '</div>'; }).join('');
+    if (!m || !st.inRoom) { if (m) m.innerHTML = ''; }
+    else {
+      var latest = st.feed.slice(0, 3).reverse();
+      m.innerHTML = latest.map(function (it) { return '<div>' + esc(it.text.length > 32 ? it.text.slice(0, 32) + '…' : it.text) + '</div>'; }).join('');
+    }
+    renderChatDock();
+  }
+
+  /* ---------------- 常驻悬浮实时聊天框（逛街 / 看树直接可见、直接发消息） ---------------- */
+  var chatDockCollapsed = false;
+  function initChatDock() {
+    if ($('chatDock')) return;
+    var dock = doc.createElement('div');
+    dock.id = 'chatDock';
+    dock.className = 'chat-dock';
+    dock.style.display = 'none';
+    dock.innerHTML =
+      '<div class="chat-dock-head">' +
+        '<span class="chat-dock-title">💬 <span id="chatDockTitleTxt">聊天</span></span>' +
+        '<div class="chat-dock-head-acts">' +
+          '<button type="button" class="cd-em" data-cd-em="🎉" title="发表情🎉">🎉</button>' +
+          '<button type="button" class="cd-em" data-cd-em="😂" title="发表情😂">😂</button>' +
+          '<button type="button" class="cd-em" data-cd-em="👏" title="发表情👏">👏</button>' +
+          '<button type="button" class="chat-dock-toggle" id="chatDockToggle">收起</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="chat-dock-body" id="chatDockBody">' +
+        '<div class="chat-dock-msgs" id="chatDockMsgs"></div>' +
+        '<div class="chat-dock-inputrow" id="chatDockInputRow">' +
+          '<input type="text" id="chatDockInput" class="chat-dock-input" maxlength="80" placeholder="发消息，全房间可见…">' +
+          '<button type="button" id="chatDockSend" class="chat-dock-send">发送</button>' +
+        '</div>' +
+        '<button type="button" id="chatDockJoin" class="chat-dock-join">🌐 进入公共大厅和大家一起聊</button>' +
+      '</div>';
+    doc.body.appendChild(dock);
+
+    $('chatDockToggle').addEventListener('click', function (e) {
+      e.stopPropagation();
+      chatDockCollapsed = !chatDockCollapsed;
+      renderChatDock();
+    });
+    Array.prototype.forEach.call(dock.querySelectorAll('.cd-em'), function (b) {
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (!st.inRoom) { joinPublicHall(); return; }
+        sendEmote(b.getAttribute('data-cd-em'));
+      });
+    });
+    function submitDockChat() {
+      var inp = $('chatDockInput');
+      if (!inp) return;
+      var v = (inp.value || '').trim();
+      if (!v) return;
+      if (!st.inRoom) { joinPublicHall(); return; }
+      sendChat(v);
+      inp.value = '';
+      inp.blur(); // 发送后收起手机键盘，继续逛街/看树，聊天框保持可见
+    }
+    $('chatDockSend').addEventListener('click', function (e) { e.stopPropagation(); submitDockChat(); });
+    $('chatDockInput').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); submitDockChat(); }
+      e.stopPropagation();
+    });
+    $('chatDockJoin').addEventListener('click', function (e) { e.stopPropagation(); joinPublicHall(); });
+    // 周期同步显隐（进/出场景、单人看树/联机逛街自动切换形态）
+    setInterval(function () { renderChatDock(); }, 1200);
+  }
+
+  function renderChatDock() {
+    var dock = $('chatDock');
+    if (!dock) return;
+    // 只在 3D 场景里显示（门厅/首页不占屏）：treeView 可见且已 boot
+    var tv = $('treeView');
+    var inScene = !!(tv && tv.style.display !== 'none' && global.__treeBooted);
+    if (!inScene) { dock.style.display = 'none'; return; }
+    dock.style.display = 'block';
+
+    var inRoom = !!st.inRoom;
+    var body = $('chatDockBody');
+    var titleTxt = $('chatDockTitleTxt');
+    var toggleBtn = $('chatDockToggle');
+    if (titleTxt) titleTxt.textContent = inRoom ? '聊天室' : '聊天';
+    if (toggleBtn) toggleBtn.textContent = chatDockCollapsed ? '展开' : '收起';
+    if (body) body.style.display = chatDockCollapsed ? 'none' : 'block';
+
+    var msgs = $('chatDockMsgs');
+    var rowIn = $('chatDockInputRow');
+    var joinBtn = $('chatDockJoin');
+    if (inRoom) {
+      if (rowIn) rowIn.style.display = 'flex';
+      if (joinBtn) joinBtn.style.display = 'none';
+      if (msgs) {
+        var chats = st.feed.filter(function (it) { return it.kind === 'chat'; });
+        var list = chats.slice(0, 5).reverse();
+        if (!list.length) {
+          msgs.innerHTML = '<div class="cd-line cd-hint">逛街看树也能聊～发条消息和大家打个招呼吧！</div>';
+        } else {
+          msgs.innerHTML = list.map(function (it) {
+            var t = esc(it.text.length > 42 ? it.text.slice(0, 42) + '…' : it.text);
+            if (it.kind === 'chat') {
+              var sep = t.indexOf('：');
+              if (sep > 0) {
+                var nk = t.slice(0, sep), ct = t.slice(sep + 1);
+                return '<div class="cd-line"><b class="cd-nick">' + nk + '</b><span class="cd-colon">：</span><span class="cd-txt">' + ct + '</span></div>';
+              }
+            }
+            return '<div class="cd-line cd-sys">' + t + '</div>';
+          }).join('');
+        }
+      }
+    } else {
+      if (rowIn) rowIn.style.display = 'none';
+      if (joinBtn) joinBtn.style.display = 'block';
+      if (msgs) msgs.innerHTML = '<div class="cd-line cd-hint">看树或逛街时，进公共大厅和大家一起聊天互动</div>';
+    }
   }
 
   function updateScoreList() {
@@ -12092,71 +12290,150 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
   // 1. 分部件角色几何建模（局部坐标按关节原点建，绘制时矩阵拼装）
   // =====================================================================
   function buildPartsForColor(G, col) {
-    function sph(arr, cx, cy, cz, r, c, pat, emis, segs, rings, ryS, sx, sz) {
-      G.appendTransformed(arr, G.buildSphereGeo(0, 0, 0, r, c, pat || 0, emis || 0, segs || 12, rings || 8, ryS || 1),
-        G.m4Mul(G.m4Translate(cx, cy, cz), G.m4Scale(sx || 1, 1, sz || 1)));
-    }
-    function cyl(arr, y0, rb, rt, h, c, segs, x, z, emis) {
-      G.appendTransformed(arr, G.buildCylinderGeo(0, y0, 0, rb, rt, h, c, 0, segs || 12, emis || 0),
-        G.m4Translate(x || 0, 0, z || 0));
-    }
-    function tor(arr, y, R, r, c, emis) {
-      G.appendTransformed(arr, G.buildTorusGeo(0, 0, 0, R, r, c, 24, 8, emis || 0.06), G.m4Translate(0, y, 0));
-    }
-    var gold = [1.0, 0.80, 0.28], dark = [0.15, 0.11, 0.15], skin = [1.0, 0.86, 0.72];
-    var cream = [1.0, 0.95, 0.86], blush = [1.0, 0.48, 0.50];
+    // 高精度 Q 版手办小人：柔和包子脸 + 空气刘海与后脑碎发 + 精致五官腮红 + 剪裁外套翻领排扣 + 撞色针织围巾 + 分腿裤与圆头皮靴
+    // 局部关节严格兼容：headM 原点颈底(头顶约0.34，皇冠底座0.36)、rArmM 手心(0,-0.255,0)、rArmM 提灯挂点(0,-0.35,0.06)
+    var idx = 0;
+    try { var ii = AVATAR_COLS.indexOf(col); if (ii >= 0) idx = ii; } catch (eI) {}
+    var HAIRS = [
+      [0.26, 0.15, 0.10], // 栗棕
+      [0.13, 0.12, 0.14], // 黑茶
+      [0.40, 0.23, 0.13], // 焦糖
+      [0.16, 0.14, 0.18], // 蓝黑
+      [0.48, 0.32, 0.19], // 亚麻
+      [0.36, 0.15, 0.12]  // 红棕
+    ];
+    var PANTS = [
+      [0.20, 0.22, 0.30], [0.23, 0.25, 0.31], [0.28, 0.23, 0.20],
+      [0.17, 0.23, 0.26], [0.27, 0.20, 0.26], [0.19, 0.21, 0.25]
+    ];
+    var SCARFS = [
+      [1.00, 0.92, 0.76], // 奶油
+      [0.98, 0.80, 0.26], // 姜黄
+      [0.34, 0.72, 0.54], // 薄荷绿
+      [1.00, 0.86, 0.74], // 米杏
+      [0.55, 0.85, 1.00], // 天蓝
+      [1.00, 0.88, 0.52]  // 鹅黄
+    ];
+    var hairC = HAIRS[idx % 6], pantC = PANTS[idx % 6], scarfC = SCARFS[idx % 6];
+    var skin = [1.0, 0.87, 0.75], skinShade = [0.98, 0.80, 0.68];
+    var cream = [1.0, 0.96, 0.90], gold = [1.0, 0.80, 0.28], dark = [0.13, 0.11, 0.14];
+    var blush = [1.0, 0.52, 0.54], lip = [0.86, 0.32, 0.36], soleC = [0.94, 0.92, 0.88];
+    var shoeC = idx === 3 ? [0.22, 0.24, 0.28] : [0.30, 0.18, 0.12];
 
-    // 1) 躯干（关节原点 = 髋部 y=0.16，身体其余部位挂在躯干下随弯腰联动）
+    function mT(x, y, z) { return G.m4Translate(x, y, z); }
+    function xform(x, y, z, rx, rz) {
+      var m = mT(x, y, z);
+      if (rz) m = G.m4Mul(m, G.m4RotZ(rz));
+      if (rx) m = G.m4Mul(m, G.m4RotX(rx));
+      return m;
+    }
+    function sphM(arr, cx, cy, cz, r, c, sx, sy, sz, rx, rz, emis) {
+      var g = G.buildSphereGeo(0, 0, 0, r, c, 0, emis || 0.02, 16, 12, 1);
+      var m = G.m4Mul(xform(cx, cy, cz, rx, rz), G.m4Scale(sx || 1, sy || 1, sz || 1));
+      G.appendTransformed(arr, g, m);
+    }
+    function cylM(arr, x, y0, z, rb, rt, h, c, segs, rx, rz, emis) {
+      var g = G.buildCylinderGeo(0, 0, 0, rb, rt, h, c, 0, segs || 16, emis || 0.02);
+      var m = G.m4Mul(xform(x, y0, z, rx, rz), G.m4Translate(0, 0, 0));
+      G.appendTransformed(arr, g, m);
+    }
+    function boxM(arr, x, y, z, w, h, d, c, rx, rz, emis) {
+      var g = G.buildBoxGeo(0, 0, 0, w, h, d, c, 0, [1, 1, 1], emis || 0.02);
+      G.appendTransformed(arr, g, xform(x, y, z, rx, rz));
+    }
+    function torM(arr, x, y, z, R, r, c, sx, sz, emis, rx, rz) {
+      var g = G.buildTorusGeo(0, 0, 0, R, r, c, 24, 8, emis != null ? emis : 0.05);
+      var m = G.m4Mul(xform(x, y, z, rx, rz), G.m4Scale(sx || 1, 1, sz || 1));
+      G.appendTransformed(arr, g, m);
+    }
+
+    // ---------- 1) 躯干：剪裁外套 + 毛绒下摆 + 排扣 + 撞色针织围巾飘带 ----------
     var torso = [];
-    sph(torso, 0, 0.12, 0, 0.20, col, 23, 0.03, 18, 12, 1.12, 1.0, 0.88);
-    sph(torso, 0, 0.115, 0.125, 0.125, cream, 0, 0.01, 12, 8, 1.05, 1.0, 0.48); // 奶白小肚皮
-    G.appendTransformed(torso, G.buildTorusGeo(0, 0, 0, 0.186, 0.021, gold, 24, 8, 0.08),
-      G.m4Mul(G.m4Translate(0, 0.07, 0), G.m4Scale(1, 1, 0.88)));
-    tor(torso, 0.275, 0.122, 0.031, gold, 0.08); // 金围巾圈
-    G.appendTransformed(torso, G.buildBoxGeo(0, 0, 0, 0.055, 0.115, 0.03, gold, 0, [1, 1, 1], 0.06),
-      G.m4Mul(G.m4Translate(0.055, 0.225, 0.165), G.m4RotZ(-0.12))); // 围巾垂角
-    // 两个小肩扣绒球
-    sph(torso, -0.185, 0.245, 0, 0.058, col, 23, 0.03, 10, 8);
-    sph(torso, 0.185, 0.245, 0, 0.058, col, 23, 0.03, 10, 8);
+    // 主衣身（上收下放圆台，肩宽腰顺，不再是大圆球）
+    cylM(torso, 0, -0.01, 0, 0.164, 0.138, 0.275, col, 22, 0, 0, 0.03);
+    // 圆润肩部过渡与胸型
+    sphM(torso, 0, 0.215, 0, 0.140, col, 1.02, 0.60, 0.86, 0, 0, 0.03);
+    sphM(torso, 0, 0.03, 0, 0.162, col, 1.0, 0.45, 0.88, 0, 0, 0.03);
+    // 奶白内搭小胸片 + 两侧翻领
+    sphM(torso, 0, 0.225, 0.112, 0.062, cream, 1.05, 0.75, 0.45, -0.35, 0, 0.02);
+    boxM(torso, -0.036, 0.244, 0.122, 0.034, 0.048, 0.016, cream, -0.32, -0.36, 0.02);
+    boxM(torso,  0.036, 0.244, 0.122, 0.034, 0.048, 0.016, cream, -0.32,  0.36, 0.02);
+    // 三颗圆润小排扣
+    sphM(torso, 0, 0.072, 0.149, 0.013, gold, 1, 1, 0.7, 0, 0, 0.15);
+    sphM(torso, 0, 0.124, 0.146, 0.013, gold, 1, 1, 0.7, 0, 0, 0.15);
+    sphM(torso, 0, 0.176, 0.140, 0.013, gold, 1, 1, 0.7, 0, 0, 0.15);
+    // 下摆罗纹收口圈
+    torM(torso, 0, 0.008, 0, 0.158, 0.014, scarfC, 1, 0.90, 0.03);
+    // 厚实针织围巾颈圈
+    torM(torso, 0, 0.272, 0, 0.112, 0.032, scarfC, 1.06, 0.96, 0.03, 0.12);
+    // 胸前两条错落小围巾飘带（带流苏小球）
+    sphM(torso, -0.040, 0.192, 0.151, 0.032, scarfC, 0.68, 1.85, 0.36, -0.10, 0.14, 0.03);
+    sphM(torso,  0.032, 0.174, 0.154, 0.030, scarfC, 0.68, 1.65, 0.36, -0.12, -0.12, 0.03);
+    sphM(torso, -0.048, 0.134, 0.157, 0.016, cream, 1.2, 0.75, 0.9, 0, 0, 0.03);
+    sphM(torso,  0.039, 0.124, 0.160, 0.015, cream, 1.2, 0.75, 0.9, 0, 0, 0.03);
 
-    // 2) 头部（关节原点 = 颈部，相对髋部 y=+0.29，即绝对 y=0.45）
+    // ---------- 2) 头部：包子脸 + 空气刘海发型 + 后脑发 + 大眼双高光 + 眉毛 + 腮红 + 微笑嘴 ----------
     var head = [];
-    sph(head, 0, 0.17, 0, 0.164, skin, 0, 0.02, 20, 14, 0.96);
-    sph(head, -0.058, 0.185, 0.146, 0.024, dark, 0, 0, 10, 6);
-    sph(head, 0.058, 0.185, 0.146, 0.024, dark, 0, 0, 10, 6);
-    sph(head, -0.052, 0.192, 0.166, 0.009, [1, 1, 1], 0, 0.4, 6, 4);
-    sph(head, 0.064, 0.192, 0.166, 0.009, [1, 1, 1], 0, 0.4, 6, 4);
-    sph(head, -0.10, 0.14, 0.13, 0.027, blush, 0, 0.05, 8, 6, 1, 1, 0.7);
-    sph(head, 0.10, 0.14, 0.13, 0.027, blush, 0, 0.05, 8, 6, 1, 1, 0.7);
-    sph(head, 0, 0.128, 0.157, 0.016, [0.72, 0.22, 0.24], 0, 0, 8, 6, 0.7); // 微笑小嘴
-    cyl(head, 0.27, 0.152, 0.028, 0.18, col, 18, 0, 0); // 小帽筒
-    G.appendTransformed(head, G.buildTorusGeo(0, 0, 0, 0.148, 0.02, gold, 24, 8, 0.08), G.m4Translate(0, 0.28, 0));
-    sph(head, 0, 0.465, 0, 0.044, gold, 0, 0.28, 10, 8); // 帽顶金绒球
+    // 颈部小段过渡
+    cylM(head, 0, -0.02, 0, 0.062, 0.058, 0.06, skin, 12);
+    // 主脸型（头顶约在 0.345，正好让皇冠底座 0.36 贴合）
+    sphM(head, 0, 0.172, 0.006, 0.170, skin, 1.04, 1.02, 0.99, 0, 0, 0.03);
+    // 两只小耳朵
+    sphM(head, -0.176, 0.166, 0.0, 0.032, skinShade, 0.72, 1.08, 0.85, 0, 0, 0.03);
+    sphM(head,  0.176, 0.166, 0.0, 0.032, skinShade, 0.72, 1.08, 0.85, 0, 0, 0.03);
+    // 后脑饱满头发层（包裹后脑勺下半部，背面看不再是光秃圆球）
+    sphM(head, 0, 0.185, -0.042, 0.172, hairC, 1.07, 1.00, 0.98, 0, 0, 0.03);
+    // 头顶圆润发顶壳（贴合头骨曲线）
+    sphM(head, 0, 0.286, -0.018, 0.172, hairC, 1.07, 0.54, 1.06, 0.08, 0, 0.03);
+    // 三七分斜刘海：一整片柔顺额前刘海底帘 + 斜向分界发片，露出饱满额头与眉毛
+    sphM(head, 0, 0.296, 0.108, 0.166, hairC, 1.05, 0.42, 0.70, 0.16, 0, 0.03);
+    sphM(head, -0.056, 0.276, 0.138, 0.082, hairC, 1.22, 0.38, 0.46, 0.30,  0.20, 0.03);
+    sphM(head,  0.074, 0.284, 0.132, 0.078, hairC, 1.18, 0.36, 0.46, 0.30, -0.26, 0.03);
+    // 两侧细窄贴脸碎发鬓角（利落不鼓包）
+    sphM(head, -0.164, 0.204, 0.072, 0.048, hairC, 0.44, 1.28, 0.58, 0.10,  0.10, 0.03);
+    sphM(head,  0.164, 0.204, 0.072, 0.048, hairC, 0.44, 1.28, 0.58, 0.10, -0.10, 0.03);
+    // 大眼睛（黑亮椭圆 + 双高光点 + 细眉毛）
+    [-1, 1].forEach(function (sg) {
+      var ex = sg * 0.064;
+      sphM(head, ex, 0.178, 0.166, 0.028, dark, 0.88, 1.18, 0.55, 0, 0, 0.0);
+      sphM(head, ex - 0.008, 0.188, 0.179, 0.0095, [1, 1, 1], 1, 1, 0.5, 0, 0, 0.65);
+      sphM(head, ex + 0.008, 0.169, 0.178, 0.0055, [1, 1, 1], 1, 1, 0.5, 0, 0, 0.65);
+      // 眉毛
+      boxM(head, ex, 0.218, 0.164, 0.040, 0.009, 0.012, hairC, 0.1, -sg * 0.10, 0.02);
+      // 腮红
+      sphM(head, sg * 0.112, 0.138, 0.140, 0.030, blush, 1.15, 0.72, 0.38, 0, sg * 0.35, 0.04);
+    });
+    // 小翘鼻与微笑小嘴
+    sphM(head, 0, 0.154, 0.175, 0.012, skinShade, 1, 0.9, 0.9, 0, 0, 0.02);
+    // 连贯细弧微笑唇（中间细唇线连接两侧微扬嘴角，形成一条自然弯线）
+    boxM(head, 0, 0.120, 0.167, 0.030, 0.0055, 0.006, lip, 0, 0, 0.04);
+    boxM(head, -0.018, 0.123, 0.165, 0.012, 0.0052, 0.006, lip, 0,  0.36, 0.04);
+    boxM(head,  0.018, 0.123, 0.165, 0.012, 0.0052, 0.006, lip, 0, -0.36, 0.04);
 
-    // 3) 手臂（关节原点 = 肩点，手臂向 -Y 自然垂下；脸朝 +Z，因此 rx<0 向前抬臂）
+    // ---------- 3) 手臂：圆润肩袖 + 奶白袖口 + 圆手（手心精确在 (0,-0.255,0)，不焊死灯笼方便做动作） ----------
     function buildArm(isRight) {
       var arr = [];
-      cyl(arr, -0.235, 0.052, 0.058, 0.235, col, 12, 0, 0); // 修长小袖子
-      tor(arr, -0.22, 0.052, 0.012, gold, 0.08); // 金袖口
-      sph(arr, 0, -0.255, 0, 0.05, skin, 0, 0.02, 10, 8); // 小圆手
-      if (isRight) {
-        // 手提发光小红灯笼（挂在右手下方偏前，圆手正好握提竿）
-        G.appendTransformed(arr, G.buildCylinderGeo(0, -0.305, 0, 0.006, 0.006, 0.06, gold, 0, 6, 0), G.m4Translate(0, 0, 0.06));
-        sph(arr, 0, -0.35, 0.06, 0.085, [1.0, 0.26, 0.13], 20, 0.22, 14, 10, 0.88);
-        cyl(arr, -0.268, 0.034, 0.034, 0.024, gold, 8, 0, 0.06);
-        cyl(arr, -0.435, 0.03, 0.03, 0.022, gold, 8, 0, 0.06);
-        sph(arr, 0, -0.45, 0.06, 0.02, gold, 0, 0.2, 8, 6);
-      }
+      sphM(arr, isRight ? -0.016 : 0.016, -0.014, 0, 0.064, col, 1, 1, 0.96, 0, 0, 0.03);
+      sphM(arr, 0, -0.018, 0, 0.059, col, 1, 1, 0.96, 0, 0, 0.03);
+      cylM(arr, 0, -0.230, 0, 0.049, 0.057, 0.214, col, 16, 0, 0, 0.03);
+      torM(arr, 0, -0.226, 0, 0.049, 0.011, cream, 1, 1, 0.03);
+      sphM(arr, 0, -0.255, 0, 0.045, skin, 0.95, 1.08, 1.0, 0, 0, 0.03);
       return arr;
     }
     var armL = buildArm(false), armR = buildArm(true);
 
-    // 4) 双腿（关节原点 = 髋侧，向下垂至脚底 y≈0；rx<0 向前迈步）
+    // ---------- 4) 双腿：修身长裤 + 圆头短靴 + 防滑米白鞋底 ----------
     function buildLeg() {
       var arr = [];
-      cyl(arr, -0.135, 0.062, 0.058, 0.135, col, 10, 0, 0);
-      sph(arr, 0, -0.142, 0.022, 0.068, dark, 0, 0, 10, 8, 0.8); // 小靴子
-      G.appendTransformed(arr, G.buildBoxGeo(0, 0, 0, 0.11, 0.022, 0.15, gold, 0, [1, 1, 1], 0.05), G.m4Translate(0, -0.162, 0.024));
+      cylM(arr, 0, -0.118, 0, 0.048, 0.058, 0.118, pantC, 14, 0, 0, 0.02);
+      // 靴子鞋身
+      cylM(arr, 0, -0.145, 0.004, 0.050, 0.050, 0.032, shoeC, 14, 0, 0, 0.02);
+      // 圆鞋头向 +Z 前伸
+      sphM(arr, 0, -0.141, 0.026, 0.051, shoeC, 0.98, 0.80, 1.32, 0, 0, 0.02);
+      // 米白鞋底（贴地不悬空）
+      sphM(arr, 0, -0.161, 0.018, 0.053, soleC, 0.98, 0.24, 1.32, 0, 0, 0.02);
+      // 鞋面细绑带两道
+      boxM(arr, 0, -0.118, 0.048, 0.052, 0.008, 0.012, cream, 0.3, 0, 0.02);
       return arr;
     }
     var legL = buildLeg(), legR = buildLeg();
@@ -12884,8 +13161,8 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
       if (cc && cc.forward && Math.hypot(cc.forward[0], cc.forward[2]) > 1e-3) { fx0 = cc.forward[0]; fz0 = cc.forward[2]; }
       P.yaw = Math.atan2(fx0, fz0);
       st.ry = P.yaw;
-      P.pitch = 0.32;
-      P.dist = 5.4; P.anchor = null; P.eCur = null;
+      P.pitch = 0.34;
+      P.dist = TP_DIST_FIXED; P.anchor = null; P.eCur = null;
       global.__festTpActive = true;
       toastMsg('🎮 第三人称跟随：镜头跟在人物身后 · 距离锁定不可缩放 · 滑屏转方向');
     } else {
@@ -12910,7 +13187,7 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
   }
 
   // 由基底 updateCamera 每帧调用；返回非 null 时接管 view/proj/cam.forward
-  var TP_DIST_FIXED = 5.4; // 第三人称固定距离（绝对禁止缩放，防遮挡只调仰角不改变距离）
+  var TP_DIST_FIXED = 10.5; // 第三人称固定距离（绝对禁止缩放，防遮挡只调仰角不改变距离）
   function camHook(cam, dtIgnored) {
     P._camRef = cam;
     if (P.mode !== 'tp') { P.lastWallSec = 0; return null; }
@@ -13451,7 +13728,7 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
   }
 
   /* ---------------- 小镇固定布局数据 ---------------- */
-  var TP_FIXED_DIST = 5.4;   // 第三人称固定相机距离（禁止任何缩放）
+  var TP_FIXED_DIST = 10.5;   // 第三人称固定相机距离（禁止任何缩放）
   var WALK_R_CENTER = 12.3;  // 中心星愿广场可行走半径
   var WALK_HALF_ST = 8.85;   // 十字大街可行走半宽
   var WALK_END = 32.2;       // 四条大街可行走尽头坐标
