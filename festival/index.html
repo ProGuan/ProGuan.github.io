@@ -13510,7 +13510,8 @@ body.town-coin-raining .town-coin-drop:active { filter: brightness(1.25); }
   var TP_DIST_FIXED = 10.5; // 第三人称固定距离（绝对禁止缩放，防遮挡只调仰角不改变距离）
   function camHook(cam, dtIgnored) {
     P._camRef = cam;
-    if (P.mode !== 'tp') { P.lastWallSec = 0; return null; }
+    var skyLook = (global.FestTown && global.FestTown.getSkyLookLift) ? global.FestTown.getSkyLookLift() : 0;
+    if (P.mode !== 'tp' && skyLook <= 0.005) { P.lastWallSec = 0; return null; }
     var wall = nowMs() / 1000;
     var dt = P.lastWallSec ? clamp(wall - P.lastWallSec, 0.004, 0.5) : 0.016;
     P.lastWallSec = wall;
@@ -13549,7 +13550,7 @@ body.town-coin-raining .town-coin-drop:active { filter: brightness(1.25); }
       Math.max(baseY + 0.28, P.anchor[1] + 0.14 + vD),
       P.anchor[2] - cosY * hD
     ];
-    var tgt = [P.anchor[0], P.anchor[1] + 0.14, P.anchor[2]];
+    var tgt = [P.anchor[0], P.anchor[1] + 0.14 + skyLook * 3.85, P.anchor[2]];
     P.eye = eye; P.tgt = tgt; P.dist = TP_DIST_FIXED; P.hCur = hD;
 
     // 同步引擎方位参数供切回全景平滑衔接
@@ -15972,6 +15973,7 @@ body.town-coin-raining .town-coin-drop:active { filter: brightness(1.25); }
       keep.push(pt);
     }
     worldParts = keep;
+    updateAndDrawFwShow(ctx, GY, nowM);
     if (typeof tickPairLinksGlow === 'function') tickPairLinksGlow(ctx);
   }
 
@@ -16160,15 +16162,362 @@ body.town-coin-raining .town-coin-drop:active { filter: brightness(1.25); }
       try { global.FestMMO.setBubbleFor(uid, text, ms || 6500); } catch (e) {}
     }
   }
+  /* ================= 专属定制烟花秀系统（4 款真造型 + 镜头仰望 + 全街同步） ================= */
+  var fwRockets = [];       // 升空中的烟花火箭
+  var fwParts = [];         // 专属烟花大粒子池（与 worldParts 独立，容量充足不互挤）
+  var activeFwShows = [];   // 正在进行的烟花秀场 { theme, start, until, lastShot, serial, liftScale }
+  var fwLastNetTheme = {};  // 同主题网络去重节流
+  var fwLastSndAt = { boom: 0, whistle: 0 };
+  var cachedSelfNick = '';
+
+  var FW_THEME_INFO = {
+    gold:    { short: '黄金财神雨', name: '🌟 黄金财神雨', col: [1.0, 0.82, 0.24], desc: '金色垂柳瀑布 · 流金元宝雨' },
+    pink:    { short: '粉樱浪漫雨', name: '🌸 粉樱浪漫雨', col: [1.0, 0.44, 0.68], desc: '巨型立体爱心 · 粉樱花瓣雨' },
+    blue:    { short: '蓝冰星河雨', name: '💎 蓝冰星河雨', col: [0.28, 0.76, 1.0], desc: '冰晶六角雪花 · 极光星河' },
+    rainbow: { short: '七彩霓虹雨', name: '🌈 七彩霓虹雨', col: [0.65, 0.95, 0.35], desc: '七彩霓虹同心环 · 五色齐射' },
+    basic:   { short: '烟花', name: '🎆 烟花', col: [1.0, 0.8, 0.3], desc: '彩色烟花' }
+  };
+
+  function fwSound(kind) {
+    try {
+      if (global.__fireworkSoundOn === false) return;
+      var now = nowMs();
+      if (kind === 'boom') {
+        if (now - fwLastSndAt.boom < 300) return;
+        fwLastSndAt.boom = now;
+        if (typeof Sound !== 'undefined' && Sound && Sound.fireworkBoom) Sound.fireworkBoom();
+      } else if (kind === 'whistle') {
+        if (now - fwLastSndAt.whistle < 420) return;
+        fwLastSndAt.whistle = now;
+        if (typeof Sound !== 'undefined' && Sound && Sound.fireworkWhistle) Sound.fireworkWhistle();
+      }
+    } catch (eS) {}
+  }
+
+  function myNickForFx() {
+    if (cachedSelfNick) return cachedSelfNick;
+    try {
+      var cands = ['.user-nick', '#nickBadge', '#userNickText'];
+      for (var i = 0; i < cands.length; i++) {
+        var el = doc.querySelector(cands[i]);
+        if (el && el.textContent && el.textContent.trim().length > 1) { cachedSelfNick = el.textContent.trim().slice(0, 14); break; }
+      }
+    } catch (eN) {}
+    return cachedSelfNick || '街友';
+  }
+
+  // 平滑系数 0..1，供 08_play3d camHook 在烟花秀期间平滑仰望夜空、结束自动恢复
+  function getSkyLookLift() {
+    var now = nowMs(), best = 0;
+    for (var i = activeFwShows.length - 1; i >= 0; i--) {
+      var s = activeFwShows[i];
+      if (now >= s.until + 1300) { activeFwShows.splice(i, 1); continue; }
+      var ls = s.liftScale != null ? s.liftScale : 1.0;
+      var v = 0;
+      if (now < s.start + 950) {
+        var u1 = clamp((now - s.start) / 950, 0, 1);
+        v = u1 * u1 * (3 - 2 * u1);
+      } else if (now <= s.until - 900) {
+        v = 1;
+      } else {
+        var u2 = clamp((now - (s.until - 900)) / 1400, 0, 1);
+        v = 1 - u2 * u2 * (3 - 2 * u2);
+      }
+      if (v * ls > best) best = v * ls;
+    }
+    return best;
+  }
+
+  function pushFwPart(p) {
+    if (fwParts.length > 4200) {
+      // 优先淘汰最旧的余烬光点，保留主造型粒子
+      var cut = 0;
+      for (var i = 0; i < 200 && i < fwParts.length; i++) { if (fwParts[i].kind === 'ember') { cut = i; break; } }
+      if (cut === 0) cut = 0;
+      fwParts.splice(cut, 1);
+    }
+    fwParts.push(p);
+  }
+
+  // 计算一个保证在当前镜头视野内、屋顶之上、视线无遮挡的三维爆点
+  function computeVisibleBurstPos(opt) {
+    opt = opt || {};
+    var GY = baseGY();
+    var st = getMMOSt();
+    var yaw = 0, eye = null;
+    if (global.FestPlay && global.FestPlay._internal) {
+      yaw = global.FestPlay._internal.yaw || 0;
+      eye = global.FestPlay._internal.eye;
+    }
+    var px = st ? st.x : 0, pz = st ? st.z : 0;
+    if (!eye) eye = [px - Math.sin(yaw) * 10, GY + 4.4, pz - Math.cos(yaw) * 10];
+    // 若玩家离指定中心较近，允许中心偏移参考；但始终以观看者视线方向校准，确保每个人都看得见
+    var dAng = (Math.random() - 0.5) * 0.125; // 水平偏角收窄在 ±3.6° 内，左右完整入画不裁边
+    var theta = (0.10 + Math.random() * 0.14);
+    var Dh = 34 + Math.random() * 14; // 水平距离 34~48m
+    for (var tries = 0; tries < 10; tries++) {
+      var ang = yaw + dAng;
+      var wx = eye[0] + Math.sin(ang) * Dh, wz = eye[2] + Math.cos(ang) * Dh;
+      var wy = eye[1] + Dh * Math.tan(theta);
+      if (wy < GY + 11.8) wy = GY + 11.8 + Math.random() * 2.0;
+      // 高度上限确保仰角不超过 0.30rad（屏幕上半部中央，不顶最上沿按钮）
+      if (wy > eye[1] + Dh * Math.tan(0.30)) wy = eye[1] + Dh * Math.tan(0.30);
+      var clearOK = true;
+      try { if (typeof isTownSightClear === 'function') clearOK = isTownSightClear(eye[0], eye[1], eye[2], wx, wy, wz); } catch (eC) { clearOK = true; }
+      if (clearOK) return [wx, wy, wz];
+      dAng += (tries % 2 === 0 ? 1 : -1) * 0.035;
+      theta = Math.min(0.42, theta + 0.02);
+      Dh += 4;
+    }
+    var angF = yaw + dAng;
+    return [eye[0] + Math.sin(angF) * (Dh + 12), Math.max(GY + 13, eye[1] + (Dh + 12) * Math.tan(Math.min(0.46, theta + 0.05))), eye[2] + Math.cos(angF) * (Dh + 12)];
+  }
+
+  function launchOneFwRocket(theme, forceBig) {
+    var st = getMMOSt();
+    var px = st ? st.x : 0, pz = st ? st.z : 0;
+    var GY = baseGY();
+    var yaw = 0;
+    if (global.FestPlay && global.FestPlay._internal) yaw = global.FestPlay._internal.yaw || 0;
+    var tp = computeVisibleBurstPos({ wideSpread: !!forceBig });
+    var info = FW_THEME_INFO[theme] || FW_THEME_INFO.basic;
+    var rcol = (theme === 'rainbow') ? [[1,0.25,0.2],[1,0.85,0.2],[0.25,1,0.4],[0.25,0.75,1],[0.85,0.35,1]][Math.floor(Math.random()*5)] : info.col;
+    fwRockets.push({
+      x0: px + Math.sin(yaw) * 2.6 + (Math.random() - 0.5) * 2.5,
+      y0: GY + 0.4,
+      z0: pz + Math.cos(yaw) * 2.6 + (Math.random() - 0.5) * 2.5,
+      tx: tp[0], ty: tp[1], tz: tp[2],
+      born: nowMs(), dur: 920 + Math.random() * 420,
+      theme: theme, col: rcol, lastTrail: 0
+    });
+    fwSound('whistle');
+  }
+
+  function explodeThemeShell(theme, x, y, z) {
+    var now = nowMs();
+    fwSound('boom');
+    var info = FW_THEME_INFO[theme] || FW_THEME_INFO.basic;
+
+    if (theme === 'gold') {
+      // 🌟 黄金财神雨：巨型纯金牡丹球 + 金色垂柳瀑布流光 + 中国红碎金点缀
+      var goldCols = [[1.0, 0.84, 0.22], [1.0, 0.92, 0.52], [1.0, 0.74, 0.14], [1.0, 0.24, 0.16]];
+      for (var i = 0; i < 210; i++) {
+        var a = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
+        var sp = 12.5 + Math.random() * 5.0;
+        var isRed = (i % 13 === 0);
+        pushFwPart({
+          kind: 'phys', x: x, y: y, z: z,
+          vx: Math.sin(ph) * Math.cos(a) * sp, vy: Math.cos(ph) * sp, vz: Math.sin(ph) * Math.sin(a) * sp,
+          drag: 1.5, grav: 2.4, trail: !isRed, lastTrailT: 0,
+          born: now, life: 2.4 + Math.random() * 0.6,
+          size: isRed ? 0.34 : 0.42, col: isRed ? goldCols[3] : goldCols[i % 3]
+        });
+      }
+      // 垂柳金瀑：下半球拉出 96 条缓慢垂落的金色流光丝
+      for (var w = 0; w < 44; w++) {
+        var wa = w / 44 * Math.PI * 2, we = -0.08 - (w % 7) * 0.11;
+        var wsp = 8.0 + (w % 5) * 1.1;
+        pushFwPart({
+          kind: 'phys', x: x, y: y - 0.4, z: z,
+          vx: Math.cos(wa) * Math.cos(we) * wsp, vy: Math.sin(we) * wsp, vz: Math.sin(wa) * Math.cos(we) * wsp,
+          drag: 1.05, grav: 3.2, trail: true, lastTrailT: 0,
+          born: now + 120, life: 3.1 + Math.random() * 0.4, size: 0.50,
+          col: w % 2 === 0 ? [1.0, 0.86, 0.30] : [1.0, 0.72, 0.18]
+        });
+      }
+      return;
+    }
+
+    if (theme === 'pink') {
+      // 🌸 粉樱浪漫雨：面向镜头的标准立体大爱心 + 粉色花蕊填充 + 旋转花瓣雨
+      var yaw = (global.FestPlay && global.FestPlay._internal) ? (global.FestPlay._internal.yaw || 0) : 0;
+      var ux = Math.cos(yaw), uz = -Math.sin(yaw); // 屏幕右方向（爱心左右对称无需正负严格）
+      var sc = 0.29 + Math.random() * 0.03;        // 爱心宽约 9.5m，独立清晰不相互遮挡
+      var pinks = [[1.0, 0.38, 0.64], [1.0, 0.56, 0.76], [1.0, 0.72, 0.86], [1.0, 0.90, 0.96]];
+      var nEdge = 96;
+      for (var k = 0; k < nEdge; k++) {
+        var u = k / nEdge * Math.PI * 2;
+        var hx = 16 * Math.pow(Math.sin(u), 3);
+        var hy = 13 * Math.cos(u) - 5 * Math.cos(2 * u) - 2 * Math.cos(3 * u) - Math.cos(4 * u);
+        var ox = (ux * hx) * sc, oz = (uz * hx) * sc, oy = (hy + 2.5) * sc;
+        pushFwPart({
+          kind: 'shape', cx: x, cy: y, cz: z, ox: ox, oy: oy, oz: oz,
+          born: now, life: 3.0 + Math.random() * 0.3, size: 0.52, col: pinks[k % 3], twinkle: 0.18
+        });
+      }
+      // 爱心内部柔光填充
+      for (var f = 0; f < 80; f++) {
+        var u2 = Math.random() * Math.PI * 2, rr = Math.sqrt(Math.random()) * 0.86;
+        var hx2 = 16 * Math.pow(Math.sin(u2), 3) * rr;
+        var hy2 = (13 * Math.cos(u2) - 5 * Math.cos(2 * u2) - 2 * Math.cos(3 * u2) - Math.cos(4 * u2)) * rr;
+        pushFwPart({
+          kind: 'shape', cx: x, cy: y, cz: z,
+          ox: ux * hx2 * sc + (Math.random() - 0.5) * 0.6, oy: (hy2 + 2.5) * sc, oz: uz * hx2 * sc + (Math.random() - 0.5) * 0.6,
+          born: now + 90, life: 2.8 + Math.random() * 0.4, size: 0.30, col: pinks[3], twinkle: 0.3
+        });
+      }
+      // 粉樱花瓣缓飘散落
+      for (var p = 0; p < 70; p++) {
+        var pa = Math.random() * Math.PI * 2, pr = 2 + Math.random() * 11;
+        pushFwPart({
+          kind: 'petal', x: x + Math.cos(pa) * pr, y: y - 2 + (Math.random() - 0.5) * 6, z: z + Math.sin(pa) * pr,
+          phase: Math.random() * 6.28, born: now + Math.random() * 500, life: 4.0 + Math.random() * 1.2, size: 0.42,
+          col: p % 2 === 0 ? [1.0, 0.50, 0.72] : [1.0, 0.74, 0.86]
+        });
+      }
+      return;
+    }
+
+    if (theme === 'blue') {
+      // 💎 蓝冰星河雨：标准六角冰晶雪花（6 主芒 + 12 分叉冰枝）+ 双层冰蓝光环 + 极光星闪
+      var yawB = (global.FestPlay && global.FestPlay._internal) ? (global.FestPlay._internal.yaw || 0) : 0;
+      var bx = Math.cos(yawB), bz = -Math.sin(yawB);
+      var rMain = 4.9 + Math.random() * 0.5;
+      var blues = [[0.26, 0.78, 1.0], [0.45, 0.94, 1.0], [0.24, 1.0, 0.86], [0.84, 0.97, 1.0]];
+      for (var arm = 0; arm < 6; arm++) {
+        var aa = arm / 6 * Math.PI * 2 + Math.PI / 6;
+        for (var s = 1; s <= 15; s++) {
+          var d = rMain * (s / 15);
+          pushFwPart({
+            kind: 'shape', cx: x, cy: y, cz: z,
+            ox: bx * Math.cos(aa) * d, oy: Math.sin(aa) * d, oz: bz * Math.cos(aa) * d,
+            born: now, life: 3.1, size: s % 5 === 0 ? 0.54 : 0.38, col: s > 11 ? blues[3] : blues[arm % 2], twinkle: 0.22
+          });
+        }
+        // 两条对称小冰枝（六角雪花的树枝状分岔）
+        var branchBase = rMain * 0.52;
+        for (var side = -1; side <= 1; side += 2) {
+          var ba = aa + side * (Math.PI / 3.4);
+          for (var b2 = 1; b2 <= 6; b2++) {
+            var bd = (rMain * 0.34) * (b2 / 6);
+            var oxB = bx * (Math.cos(aa) * branchBase + Math.cos(ba) * bd);
+            var oyB = Math.sin(aa) * branchBase + Math.sin(ba) * bd;
+            pushFwPart({
+              kind: 'shape', cx: x, cy: y, cz: z, ox: oxB, oy: oyB, oz: bz * (Math.cos(aa) * branchBase + Math.cos(ba) * bd),
+              born: now + 40, life: 3.0, size: 0.33, col: blues[2], twinkle: 0.22
+            });
+          }
+        }
+      }
+      // 外圈冰蓝同心光环（60 颗）+ 星闪
+      for (var c = 0; c < 60; c++) {
+        var ca = c / 60 * Math.PI * 2;
+        pushFwPart({
+          kind: 'shape', cx: x, cy: y, cz: z,
+          ox: bx * Math.cos(ca) * (rMain * 1.22), oy: Math.sin(ca) * (rMain * 1.22), oz: bz * Math.cos(ca) * (rMain * 1.22),
+          born: now + 160, life: 2.8, size: 0.34, col: blues[3], twinkle: 0.35
+        });
+      }
+      for (var st3 = 0; st3 < 14; st3++) {
+        var sa = Math.random() * Math.PI * 2, sr = 12 + Math.random() * 8;
+        pushFwPart({
+          kind: 'phys', x: x, y: y, z: z,
+          vx: Math.cos(sa) * sr * 0.6, vy: (Math.random() - 0.3) * 4, vz: Math.sin(sa) * sr * 0.6,
+          drag: 1.6, grav: 0.8, born: now + 200, life: 2.4, size: 0.36, col: blues[3], twinkle: 0.6
+        });
+      }
+      return;
+    }
+
+    if (theme === 'rainbow') {
+      // 🌈 七彩霓虹雨：7 层颜色分明的巨型同心彩虹环 + 立体球心彩星
+      var yawR = (global.FestPlay && global.FestPlay._internal) ? (global.FestPlay._internal.yaw || 0) : 0;
+      var rx = Math.cos(yawR), rz = -Math.sin(yawR);
+      var rainbow7 = [[1,0.20,0.20],[1,0.56,0.10],[1,0.90,0.12],[0.22,1,0.34],[0.14,0.76,1],[0.38,0.36,1],[0.92,0.30,1]];
+      for (var ring = 0; ring < 7; ring++) {
+        var rad = 1.0 + ring * 0.62;
+        var nRing = 18 + ring * 5;
+        for (var q = 0; q < nRing; q++) {
+          var qa = q / nRing * Math.PI * 2;
+          pushFwPart({
+            kind: 'shape', cx: x, cy: y, cz: z,
+            ox: rx * Math.cos(qa) * rad, oy: Math.sin(qa) * rad, oz: rz * Math.cos(qa) * rad,
+            born: now + ring * 30, life: 3.2, size: 0.46, col: rainbow7[ring], twinkle: 0.10, rainbowPart: true
+          });
+        }
+      }
+      // 极少量外围七彩星尘点缀（不遮挡彩虹环轮廓）
+      for (var rb = 0; rb < 22; rb++) {
+        var ra = Math.random() * Math.PI * 2, rph = Math.acos(2 * Math.random() - 1), rsp = 10 + Math.random() * 7;
+        pushFwPart({
+          kind: 'phys', x: x, y: y, z: z,
+          vx: Math.sin(rph) * Math.cos(ra) * rsp, vy: Math.cos(rph) * rsp, vz: Math.sin(rph) * Math.sin(ra) * rsp,
+          drag: 1.6, grav: 1.6, born: now + 60, life: 2.4, size: 0.26, col: rainbow7[rb % 7], twinkle: 0.3
+        });
+      }
+      return;
+    }
+
+    // basic：普通免费烟花（小颗随机杂色圆球散点，与专属烟花一眼区分）
+    var bcols = [[1, 0.35, 0.35], [1, 0.8, 0.3], [0.35, 0.8, 1], [0.5, 1, 0.45], [1, 0.5, 0.9]];
+    for (var b = 0; b < 64; b++) {
+      var ba2 = Math.random() * Math.PI * 2, bp = Math.acos(2 * Math.random() - 1), bsp = 5.5 + Math.random() * 4.0;
+      var bc = bcols[b % 5];
+      pushFwPart({
+        kind: 'phys', x: x, y: y, z: z,
+        vx: Math.sin(bp) * Math.cos(ba2) * bsp, vy: Math.cos(bp) * bsp, vz: Math.sin(bp) * Math.sin(ba2) * bsp,
+        drag: 1.3, grav: 2.6, born: now, life: 1.9, size: 0.34, col: bc
+      });
+    }
+  }
+
+  function startThemeFireworkShow(theme, sec, opt) {
+    opt = opt || {};
+    if (!FW_THEME_INFO[theme]) theme = 'basic';
+    if (opt.single) {
+      var liftS = opt.liftScale != null ? opt.liftScale : 1.0;
+      activeFwShows.push({ theme: theme, start: nowMs(), until: nowMs() + 3200, lastShot: nowMs(), serial: 1, liftScale: liftS, singleOnce: true });
+      launchOneFwRocket(theme, false);
+      return;
+    }
+    sec = Number(sec) || 8;
+    var now = nowMs();
+    var durMs = sec * 1000;
+    var liftScale = opt.liftScale != null ? opt.liftScale : (theme === 'basic' ? 0.72 : 1.0);
+    // 同主题且仍在进行中的秀，直接延长结束时间即可（避免叠加重复弹幕）
+    var found = false;
+    for (var i = 0; i < activeFwShows.length; i++) {
+      var s = activeFwShows[i];
+      if (s.theme === theme && now < s.until) {
+        s.until = Math.max(s.until, now + durMs);
+        s.liftScale = liftScale;
+        found = true;
+        break;
+      }
+    }
+    if (!found) {
+      var st = getMMOSt();
+      var ser = (st ? st.serial : 0) || 1;
+      activeFwShows.push({
+        theme: theme, start: now, until: now + durMs, lastShot: now - 400,
+        serial: ser, lastSer: (st ? st.serial : 0) || 0, liftScale: liftScale
+      });
+      // 开场双发拉开层次，后续间隔发射保证每朵造型都看得清清楚楚
+      launchOneFwRocket(theme, theme !== 'basic');
+      if (theme !== 'basic') launchOneFwRocket(theme, true);
+    }
+    if (opt.why) banner(opt.why);
+  }
+
+  // 普通烟花入口：联机房间内也能清晰看见烟花在视野里绽放（与专属主题烟花造型截然不同）
   function localFireworks(sec) {
+    var stM = getMMOSt();
+    if (stM && stM.inRoom) {
+      startThemeFireworkShow('basic', sec || 5, { liftScale: 0.72 });
+      try {
+        if (global.__treeApp && global.__treeApp.shareApi && global.__treeApp.shareApi.startFireworks) {
+          global.__treeApp.shareApi.startFireworks(sec || 5);
+        }
+      } catch (e0) {}
+      return true;
+    }
     try {
       if (global.__treeApp && global.__treeApp.shareApi && global.__treeApp.shareApi.startFireworks) {
         global.__treeApp.shareApi.startFireworks(sec || 6);
         return true;
       }
     } catch (e) {}
-    // 兜底：在头顶放多轮 3D 粒子烟花
-    var st = getMMOSt();
+    var st = stM;
     if (!st) return false;
     var t0 = nowMs(), times = 0;
     var tm = setInterval(function () {
@@ -16179,6 +16528,112 @@ body.town-coin-raining .town-coin-drop:active { filter: brightness(1.25); }
     }, 700);
     return true;
   }
+
+  // 每帧由 renderTownGlow 驱动：调度连发、推进火箭、绘制全部专属烟花粒子
+  function updateAndDrawFwShow(ctx, GY, nowM) {
+    if (!ctx || !ctx.pushSprite || !ctx.glowBatch) return;
+    var ps = ctx.pushSprite, gb = ctx.glowBatch;
+    var st = getMMOSt();
+    // 非联机房间不继续发射（本地提前放的也安全衰减）
+    var inRoom = !!(st && st.inRoom);
+    if (!inRoom) activeFwShows = [];
+
+    // 1) 烟花秀按真实时间间隔发射烟花弹（约 3.2~4.5 发/秒连绵不断）
+    for (var si = activeFwShows.length - 1; si >= 0; si--) {
+      var sh = activeFwShows[si];
+      if (!inRoom || nowM >= sh.until + 120) { activeFwShows.splice(si, 1); continue; }
+      if (sh.singleOnce) continue;
+      var interval = sh.theme === 'basic' ? 430 : (sh.theme === 'gold' ? 470 : 640);
+      if (nowM - sh.lastShot >= interval && sh.until - nowM > 500) {
+        sh.lastShot = nowM;
+        launchOneFwRocket(sh.theme, sh.theme !== 'basic');
+        // 七彩霓虹雨每 4 波额外来一次 5 色扇形齐射（超级热闹）
+        if (sh.theme === 'rainbow' && Math.random() < 0.28) {
+          launchOneFwRocket('rainbow', true);
+          launchOneFwRocket('rainbow', true);
+        }
+      }
+    }
+
+    // 2) 推进升空火箭弹并画上升金色尾迹
+    for (var ri = fwRockets.length - 1; ri >= 0; ri--) {
+      var r = fwRockets[ri], t = (nowM - r.born) / r.dur;
+      if (t >= 1) {
+        fwRockets.splice(ri, 1);
+        explodeThemeShell(r.theme, r.tx, r.ty, r.tz);
+        continue;
+      }
+      var te = t * t * (3 - 2 * t) * 0.35 + t * 0.65; // 缓出加速混合
+      var rx = r.x0 + (r.tx - r.x0) * te, rz = r.z0 + (r.tz - r.z0) * te;
+      var ry = r.y0 + (r.ty - r.y0) * te + Math.sin(t * Math.PI) * 1.4;
+      ps(gb, rx, ry, rz, 0.65, 1.0, 0.88, 0.48, 0.85);
+      if (nowM - r.lastTrail > 36) {
+        r.lastTrail = nowM;
+        pushFwPart({
+          kind: 'ember', x: rx + (Math.random() - 0.5) * 0.25, y: ry + (Math.random() - 0.5) * 0.25, z: rz + (Math.random() - 0.5) * 0.25,
+          born: nowM, life: 0.55, size: 0.32, col: r.col, twinkle: 0
+        });
+      }
+    }
+
+    // 3) 更新并绘制烟花粒子
+    var keep = [];
+    for (var pi = 0; pi < fwParts.length; pi++) {
+      var p = fwParts[pi];
+      var age = (nowM - p.born) / 1000;
+      if (age < 0) { keep.push(p); continue; }
+      if (age >= p.life) continue;
+      var px = 0, py = 0, pz = 0, alphaK = 1, sz = p.size;
+
+      if (p.kind === 'phys') {
+        var dt = p._lastT ? Math.min(0.08, (nowM - p._lastT) / 1000) : 0.016;
+        p._lastT = nowM;
+        var damp = Math.exp(-(p.drag || 1.3) * dt);
+        p.vx *= damp; p.vz *= damp; p.vy = p.vy * damp - (p.grav || 2.0) * dt;
+        p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+        px = p.x; py = p.y; pz = p.z;
+        var lk = 1 - age / p.life;
+        alphaK = clamp(lk * 1.6, 0, 1);
+        // 金色垂柳流光拉尾：沿途洒下静止渐隐的金色余烬，形成瀑布金线
+        if (p.trail && nowM - (p.lastTrailT || 0) > 110 && age < p.life * 0.68) {
+          p.lastTrailT = nowM;
+          pushFwPart({
+            kind: 'ember', x: px, y: py, z: pz, born: nowM, life: 0.40 + Math.random() * 0.15,
+            size: sz * 0.72, col: p.col, twinkle: 0.3
+          });
+        }
+      } else if (p.kind === 'shape') {
+        var kf = clamp(age / 0.56, 0, 1);
+        var ease = 1 - Math.pow(1 - kf, 3); // easeOutCubic 快速展开定型
+        var drop = 0.20 * age * age;        // 定型后整体极缓慢下沉
+        var br = Math.sin(age * 3.2 + p.ox) * 0.06 * age;
+        px = p.cx + p.ox * (ease + br * 0.2);
+        py = p.cy + p.oy * ease - drop;
+        pz = p.cz + p.oz * (ease + br * 0.2);
+        var grow = age < 0.25 ? (0.45 + 0.55 * (age / 0.25)) : (1.0 + 0.12 * Math.sin(age * 4));
+        sz = p.size * grow;
+        alphaK = clamp((p.life - age) / (p.life * 0.28), 0, 1);
+      } else if (p.kind === 'petal') {
+        var dx = Math.sin(age * 1.6 + p.phase) * 1.4, dz = Math.cos(age * 1.3 + p.phase) * 1.4;
+        px = p.x + dx; py = p.y - age * 1.05 + Math.sin(age * 2 + p.phase) * 0.2; pz = p.z + dz;
+        alphaK = clamp((1 - age / p.life) * 1.5, 0, 1);
+        sz = p.size * (0.85 + 0.15 * Math.sin(age * 5 + p.phase));
+      } else { // ember：原地定格渐隐闪烁余烬
+        px = p.x; py = p.y; pz = p.z;
+        alphaK = clamp(1 - age / p.life, 0, 1);
+      }
+
+      // 闪烁星钻效果
+      var tw = p.twinkle || 0;
+      var twF = tw > 0 ? (1 - tw + tw * (0.5 + 0.5 * Math.sin(nowM * 0.032 + px * 2.1 + py))) : 1;
+      // 爆炸初绽亮度提升（加色发光叠加更炫目）
+      var brightBoost = age < 0.2 ? 1.2 : 0.95;
+      ps(gb, px, py, pz, sz, p.col[0], p.col[1], p.col[2], Math.min(1, clamp(alphaK * twF, 0, 1) * (p.kind === 'shape' ? 0.78 : 0.62) * (p.rainbowPart ? 1.12 : 1)));
+      keep.push(p);
+    }
+    fwParts = keep;
+  }
+
   function localSkyLanterns(n) {
     var st = getMMOSt();
     if (!st || !st.skyLanterns) return;
@@ -16460,6 +16915,16 @@ body.town-coin-raining .town-coin-drop:active { filter: brightness(1.25); }
     } else if (k === 'fxrain') {
       localFireworks(Number(m.sec) || 6);
       if (m.why) banner(m.why);
+    } else if (k === 'fwshow') {
+      if (isMe) cachedSelfNick = nick || cachedSelfNick;
+      var thm = String(m.theme || 'gold');
+      if (!FW_THEME_INFO[thm] || thm === 'basic') thm = 'gold';
+      var nwMs = nowMs();
+      if (nwMs - (fwLastNetTheme[thm] || 0) < 2400) { if (m.why) banner(m.why); }
+      else {
+        fwLastNetTheme[thm] = nwMs;
+        startThemeFireworkShow(thm, Number(m.sec) || 9, { why: m.why || ('🎆 ' + (isMe ? '你' : nick) + ' 的专属烟花秀 · ' + FW_THEME_INFO[thm].short) });
+      }
     } else if (k === 'lanterns') {
       localSkyLanterns(Number(m.n) || 5);
     } else if (k === 'coinrain') {
@@ -19405,12 +19870,12 @@ body.town-coin-raining .town-coin-drop:active { filter: brightness(1.25); }
         '<div class="town-result-box" id="luckyBagRes"></div>' +
       '</div>' +
       '<div class="town-card-box">' +
-        '<b>🎆 定制你的专属烟花秀（18 星币）</b><p class="town-muted small">选一款烟花主题，立即在全街夜空绽放，并向全房间广播你的祝福弹幕横幅！</p>' +
+        '<b>🎆 定制你的专属烟花秀（18 星币）</b><p class="town-muted small">每款都有<b>专属巨型烟花造型</b>，镜头自动仰望夜空连放 9 秒，全房间街友同步共赏并广播你的名字祝福！（普通烟花只是小圆球，专属烟花是下面这四款大造型）</p>' +
         '<div class="town-grid-2">' +
-          '<button type="button" class="town-btn-card hot" data-fxtheme="gold"><b>🌟 黄金财神雨</b><small>金光漫天 · 财源滚滚</small></button>' +
-          '<button type="button" class="town-btn-card" data-fxtheme="pink"><b>🌸 粉樱浪漫雨</b><small>粉色星海 · 甜甜蜜蜜</small></button>' +
-          '<button type="button" class="town-btn-card alt" data-fxtheme="blue"><b>💎 蓝冰星河雨</b><small>冰川极光 · 梦幻夜空</small></button>' +
-          '<button type="button" class="town-btn-card" data-fxtheme="rainbow"><b>🌈 七彩霓虹雨</b><small>彩虹齐放 · 万事胜意</small></button>' +
+          '<button type="button" class="town-btn-card hot" data-fxtheme="gold"><b>🌟 黄金财神雨</b><small>金色垂柳瀑布 · 流金溢彩</small></button>' +
+          '<button type="button" class="town-btn-card" data-fxtheme="pink"><b>🌸 粉樱浪漫雨</b><small>巨型立体爱心 · 粉色花瓣雨</small></button>' +
+          '<button type="button" class="town-btn-card alt" data-fxtheme="blue"><b>💎 蓝冰星河雨</b><small>冰晶六角雪花 · 极光星闪</small></button>' +
+          '<button type="button" class="town-btn-card" data-fxtheme="rainbow"><b>🌈 七彩霓虹雨</b><small>七彩霓虹同心环 · 五色齐射</small></button>' +
         '</div>' +
       '</div>' +
       '<div class="town-card-box">' +
@@ -19451,30 +19916,18 @@ body.town-coin-raining .town-coin-drop:active { filter: brightness(1.25); }
       bodyEl.querySelectorAll('[data-fxtheme]').forEach(function (b) {
         b.addEventListener('click', function () {
           var theme = b.getAttribute('data-fxtheme');
-          if (!spendCoins(18, '定制烟花秀 ' + theme)) return;
-          var themeInfo = {
-            gold: { name: '🌟 黄金财神雨', col: [1.0, 0.82, 0.25] },
-            pink: { name: '🌸 粉樱浪漫雨', col: [1.0, 0.40, 0.66] },
-            blue: { name: '💎 蓝冰星河雨', col: [0.32, 0.76, 1.0] },
-            rainbow: { name: '🌈 七彩霓虹雨', col: [0.6, 1.0, 0.45] }
-          }[theme] || { name: '烟花秀', col: [1, 0.8, 0.3] };
-          netSend({ k: 'fxrain', sec: 7, why: themeInfo.name + ' 点亮全街夜空！', op: makeOp() });
-          // 在小镇上空绽放对应主题色的专属 3D 粒子烟火
-          var stM = getMMOSt();
-          var ox = stM ? stM.x : 0, oz = stM ? stM.z : 0;
-          for (var bi = 0; bi < 6; bi++) {
-            (function (bIdx) {
-              var sid = setTimeout(function () {
-                var cols = theme === 'rainbow' ? [[1,0.3,0.3],[1,0.8,0.2],[0.3,1,0.5],[0.3,0.7,1],[0.8,0.4,1]] : [themeInfo.col];
-                spawnWorldBurst(ox + (Math.random() - 0.5) * 20, baseGY() + 8 + Math.random() * 5, oz + (Math.random() - 0.5) * 20 - 6, cols[bIdx % cols.length], 52, { speed: 7.0, life: 2.2, grav: 1.8, size: 0.42 });
-              }, bIdx * 550);
-              addUITimer(sid);
-            })(bi);
-          }
-          // 独立定时器放完不要随关弹窗被清理：额外用不挂 uiTimers 的一次性 burst
-          spawnWorldBurst(ox, baseGY() + 10, oz - 8, themeInfo.col, 60, { speed: 8, life: 2.4, grav: 1.8, size: 0.45 });
+          var themeInfo = FW_THEME_INFO[theme] || FW_THEME_INFO.gold;
+          if (!spendCoins(18, '定制烟花秀 ' + themeInfo.short)) return;
+          var meNick = myNickForFx();
+          var whyText = '🎆 ' + meNick + ' 的专属烟花秀 · ' + themeInfo.name + '！';
+          var nw = nowMs();
+          // 本地立即开演（零延迟即时反馈），并通过网络广播全房间共赏
+          fwLastNetTheme[theme] = nw;
+          startThemeFireworkShow(theme, 9, { why: whyText });
+          try { if (global.FestMMO && global.FestMMO.sayLocalFxBubble) {} } catch (eB) {}
+          netSend({ k: 'fwshow', theme: theme, sec: 9, why: whyText, op: makeOp() });
           closeModal();
-          banner(themeInfo.name + ' 正在绽放！');
+          toast(themeInfo.name + ' 正在全街夜空绽放！抬头看～');
         });
       });
       $('buyCoinRainBtn').addEventListener('click', function () {
@@ -20111,6 +20564,9 @@ body.town-coin-raining .town-coin-drop:active { filter: brightness(1.25); }
       if (st && !st.inRoom) { hideTownLabels(); updateNearBtn(null, nowMs()); }
     },
     renderTownGlow: renderTownGlow,
+    getSkyLookLift: getSkyLookLift,
+    playFireworkShow: startThemeFireworkShow,
+    fwStatus: function () { return { parts: fwParts.length, rockets: fwRockets.length, lift: getSkyLookLift() }; },
     onNetMsg: onNetMsg,
     getMyCos: getMyCos,
     getMyTitle: getMyTitle,
