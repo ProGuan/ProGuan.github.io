@@ -1949,12 +1949,11 @@ body.town-dock-open #playActDock { display: none !important; }
 /* 6. 星币福袋雨（纯星币虚拟货币红包图标，点击戳开抢星币） */
 .town-coin-rain-layer { position: fixed; inset: 0; pointer-events: none; z-index: 9400; overflow: hidden; }
 .town-coin-drop {
-  position: absolute; top: -52px; pointer-events: auto; cursor: pointer; user-select: none;
-  font-size: 30px; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.45));
-  animation-name: townCoinFall; animation-timing-function: linear; animation-fill-mode: forwards;
+  position: fixed; pointer-events: auto; cursor: pointer; user-select: none;
+  font-size: 34px; animation: none !important;
 }
 .town-coin-drop:active { transform: scale(1.3); }
-@keyframes townCoinFall { 0% { transform: translateY(0) rotate(-12deg); opacity: 1; } 92% { opacity: 1; } 100% { transform: translateY(105vh) rotate(16deg); opacity: 0; } }
+
 
 /* 弹窗打开时也隐藏顶部逛街按钮避免抢视线（选择保留可见但弹窗遮罩 z 9800 已盖住它） */
 
@@ -2050,6 +2049,106 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
   .chat-dock { width: min(64vw, 246px) !important; }
   .cd-line { font-size: 11.5px !important; }
 }
+
+
+/* v32 大城扩展样式：大城标签、广场标签、福袋雨、32 店新玩法、导览 */
+.tl-lm-pill {
+  position: absolute; pointer-events: auto; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  padding: 5px 11px; border-radius: 999px;
+  background: linear-gradient(135deg, rgba(18, 92, 112, 0.92), rgba(28, 54, 98, 0.94));
+  border: 1.5px solid rgba(130, 236, 255, 0.88);
+  color: #e8fcff; font-size: 12px; font-weight: 800; white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), 0 0 12px rgba(110, 220, 255, 0.28);
+  transform: translate(-50%, -50%); user-select: none;
+}
+.tl-lm-pill:active { transform: translate(-50%, -50%) scale(0.94); }
+.tl-lm { font-weight: 800; letter-spacing: 0.5px; }
+
+/* 星币福袋雨样式（JS 内联样式为主，此处提供层叠保护与拾取光标） */
+.town-coin-rain-layer { pointer-events: none !important; }
+.town-coin-rain-layer .town-coin-drop,
+.town-coin-rain-layer .town-falling-coin {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 62px !important;
+  height: 70px !important;
+  animation: none !important;
+  pointer-events: auto !important;
+  touch-action: none !important;
+  cursor: pointer !important;
+}
+body.town-coin-raining .town-coin-drop:active { filter: brightness(1.25); }
+
+/* 新玩法卡片与交互控件 */
+.ext-center { text-align: center; }
+.ext-reflex-pad { transition: background 0.08s ease-out, transform 0.08s ease-out; }
+.ext-reflex-pad:active { transform: scale(0.96); }
+.ext-num-card {
+  width: 52px; height: 66px; border-radius: 12px; font-size: 25px; font-weight: 900;
+  color: #ffe9b5; background: linear-gradient(160deg, rgba(168, 34, 44, 0.92), rgba(92, 14, 24, 0.95));
+  border: 2px solid rgba(255, 210, 110, 0.65); cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0,0,0,.35); transition: all .14s ease-out; user-select: none;
+}
+.ext-num-card.on {
+  transform: translateY(-10px) scale(1.06);
+  background: linear-gradient(160deg, #f6c945, #d68a14); color: #3a1a00;
+  border-color: #fff3c4; box-shadow: 0 0 18px rgba(255, 206, 64, 0.7);
+}
+.ext-target-num {
+  display: inline-block; min-width: 96px; padding: 8px 22px; border-radius: 18px;
+  font-size: 42px; font-weight: 900; color: #ffd45e;
+  background: rgba(20, 10, 30, 0.55); border: 2px solid rgba(255, 210, 100, 0.5);
+  box-shadow: inset 0 0 18px rgba(255, 180, 40, 0.15);
+}
+.ext-lot-tube { font-size: 66px; line-height: 1.2; margin: 4px auto 8px; }
+.ext-gacha-machine { margin: 4px auto; width: 128px; }
+.ext-gacha-dome {
+  width: 96px; height: 96px; margin: 0 auto; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.45), rgba(160,100,255,.28) 55%, rgba(60,20,110,.7));
+  border: 3px solid rgba(255, 215, 110, 0.9); display: flex; align-items: center; justify-content: center;
+  font-size: 26px; letter-spacing: -6px; padding-left: 6px;
+  box-shadow: 0 6px 20px rgba(0,0,0,.4), inset 0 -10px 20px rgba(120,50,200,.35);
+}
+.ext-gacha-base {
+  margin: -6px auto 0; width: 112px; padding: 12px 0 10px; border-radius: 12px 12px 20px 20px;
+  background: linear-gradient(180deg, #d92b3a, #8d1422); border: 2px solid rgba(255,215,110,.85);
+  font-weight: 900; font-size: 13px; letter-spacing: 2px; color: #ffe9a8;
+}
+@keyframes extShakeAnim {
+  0%,100% { transform: rotate(0deg) translateY(0); }
+  20% { transform: rotate(-14deg) translateY(-4px); }
+  40% { transform: rotate(13deg) translateY(2px); }
+  60% { transform: rotate(-11deg) translateY(-3px); }
+  80% { transform: rotate(10deg) translateY(1px); }
+}
+.shake { animation: extShakeAnim 0.28s linear infinite; }
+.ext-price-big { font-size: 46px; font-weight: 900; color: #ffd452; text-shadow: 0 3px 14px rgba(255,170,30,.4); }
+.ext-price-big small { font-size: 15px; color: #ffe7ad; }
+.ext-rps-btn {
+  flex: 1; max-width: 96px; padding: 12px 0 8px; border-radius: 16px;
+  font-size: 36px; background: rgba(150, 38, 48, 0.85); color: #fff;
+  border: 2px solid rgba(255, 214, 120, 0.72); cursor: pointer; user-select: none;
+}
+.ext-rps-btn small { display: block; font-size: 12px; color: #ffe7ad; margin-top: 3px; font-weight: 700; }
+.ext-rps-btn:disabled { opacity: 0.45; }
+.ext-rps-btn:active { transform: scale(0.94); }
+.ext-drum-btn {
+  width: 136px; height: 136px; border-radius: 50%; font-size: 54px;
+  background: radial-gradient(circle at 50% 40%, #f8d898, #c48b3c 65%, #8b231c 100%);
+  border: 6px solid #a81f24; box-shadow: 0 8px 24px rgba(0,0,0,.5), 0 0 20px rgba(255,190,60,.4);
+  cursor: pointer; touch-action: manipulation; user-select: none;
+}
+.ext-drum-btn:active { transform: scale(0.93); }
+.ext-wish-tag {
+  padding: 6px 10px; margin-bottom: 6px; border-radius: 9px; font-size: 12px; color: #ffe6ef;
+  background: linear-gradient(90deg, rgba(200,50,90,.45), rgba(120,30,65,.3));
+  border-left: 3px solid #ff7ea5;
+}
+@keyframes extFerrisSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.ext-ferris-spin { display: inline-block; animation: extFerrisSlow 18s linear infinite; }
+.ext-ferris-spin.fast { animation-duration: 1.6s; }
 
 </style>
 </head>
@@ -13395,7 +13494,7 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
       // 把引擎全景目标相机对齐到当前第三人称方位，切回不突兀
       var az = P.yaw + Math.PI;
       if (global.__syncOrbitCamToTp) {
-        try { global.__syncOrbitCamToTp(az, getSt().inRoom ? 27 : 14.6, getSt().inRoom ? 3.6 : 2.85); } catch (e) {}
+        try { global.__syncOrbitCamToTp(az, getSt().inRoom ? 72 : 14.6, getSt().inRoom ? 3.6 : 2.85); } catch (e) {}
       }
     }
     doc.body.classList.toggle('play-tp', next === 'tp');
@@ -13952,7 +14051,9 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
   var TP_FIXED_DIST = 10.5;   // 第三人称固定相机距离（禁止任何缩放）
   var WALK_R_CENTER = 12.3;  // 中心星愿广场可行走半径
   var WALK_HALF_ST = 8.85;   // 十字大街可行走半宽
-  var WALK_END = 32.2;       // 四条大街可行走尽头坐标
+  var WALK_END = 96.0;       // 四条主大街可行走尽头坐标（外环大城全长 ±110m，面积扩大 14 倍）
+  var RING1 = 48.0, RING1_REACH = 88.0;   // 一环四条环城大街中心线 ±48m，横纵全贯通至二环 ±88m（5x5 大道网）
+  var RING2 = 80.0, RING2_REACH = 88.0;   // 二环外环四条大街中心线 ±80m
 
   // 8 大互动店铺：面朝中心大街（左列 ry=+PI/2 朝 +X，右列 ry=-PI/2 朝 -X）
   var SHOPS = [
@@ -13966,6 +14067,36 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
     { id: 'lucky', icon: '🧧', name: '福气杂货铺', sub: '每日福袋 · 烟花定制', x: 12.3, z: 24.5, ry: -Math.PI / 2, wall: [0.95, 0.82, 0.62], roof: [0.62, 0.12, 0.10], roof2: [0.82, 0.18, 0.12], sign: [0.80, 0.12, 0.10], awnA: [0.86, 0.14, 0.12], awnB: [1.0, 0.86, 0.28] }
   ];
 
+
+  // 外环新城与四大内环庭院新增 24 家主题互动店铺（全城共 32 家互动店铺）
+  var EXT_SHOPS_DATA = [
+    { id: 'court_burger', icon: '🍔', name: '国潮酥皮饼局', sub: '眼疾手快 · 现烤现抢', x: 35.5, z: -24.5, ry: -Math.PI/2, game: 'reflex', zone: 'court', zoneName: '东北醒狮庭院', wall: [0.95,0.86,0.74], roof: [0.72,0.16,0.18], roof2: [0.88,0.28,0.20], sign: [0.86,0.16,0.20], awnA: [0.92,0.22,0.24], awnB: [1.00,0.95,0.86] },
+    { id: 'court_tea', icon: '🍵', name: '围炉煮茶雅集', sub: '文曲星凑十 · 品茗论道', x: 24.5, z: -35.5, ry: 0, game: 'sum10', zone: 'court', zoneName: '东北醒狮庭院', wall: [0.90,0.88,0.96], roof: [0.26,0.32,0.66], roof2: [0.38,0.48,0.86], sign: [0.22,0.36,0.78], awnA: [0.28,0.42,0.86], awnB: [1.00,0.96,0.88] },
+    { id: 'court_snow', icon: '⛄', name: '雪人的棉花糖', sub: '冬日反应力挑战', x: -35.5, z: -24.5, ry: Math.PI/2, game: 'reflex', zone: 'court', zoneName: '西北冰雪庭院', wall: [0.84,0.94,0.90], roof: [0.12,0.46,0.42], roof2: [0.18,0.62,0.52], sign: [0.12,0.52,0.46], awnA: [0.18,0.58,0.50], awnB: [0.98,0.97,0.90] },
+    { id: 'court_cocoa', icon: '☕', name: '热红酒可可屋', sub: '暖冬祈福抽签', x: -24.5, z: -35.5, ry: 0, game: 'fortune', zone: 'court', zoneName: '西北冰雪庭院', wall: [0.96,0.86,0.90], roof: [0.78,0.26,0.44], roof2: [0.92,0.40,0.58], sign: [0.88,0.30,0.48], awnA: [0.90,0.34,0.52], awnB: [1.00,0.97,0.92] },
+    { id: 'court_fan', icon: '🪭', name: '金陵折扇坊', sub: '翻牌对对碰', x: 35.5, z: 24.5, ry: -Math.PI/2, game: 'memory', zone: 'court', zoneName: '东南锦鲤庭院', wall: [0.96,0.92,0.80], roof: [0.56,0.34,0.14], roof2: [0.76,0.50,0.20], sign: [0.66,0.40,0.12], awnA: [0.88,0.56,0.16], awnB: [1.00,0.96,0.86] },
+    { id: 'court_silk', icon: '🧵', name: '云锦丝绸庄', sub: '砍一刀赢神价', x: 24.5, z: 35.5, ry: Math.PI, game: 'bargain', zone: 'court', zoneName: '东南锦鲤庭院', wall: [0.86,0.92,0.98], roof: [0.18,0.42,0.68], roof2: [0.26,0.58,0.86], sign: [0.16,0.46,0.78], awnA: [0.20,0.50,0.86], awnB: [0.96,0.98,1.00] },
+    { id: 'court_hanfu', icon: '👘', name: '霓裳汉服体验馆', sub: '扭蛋一番赏 · 抽限定头饰', x: -35.5, z: 24.5, ry: Math.PI/2, game: 'gacha', zone: 'court', zoneName: '西南桃花庭院', wall: [0.95,0.86,0.74], roof: [0.72,0.16,0.18], roof2: [0.88,0.28,0.20], sign: [0.86,0.16,0.20], awnA: [0.92,0.22,0.24], awnB: [1.00,0.95,0.86] },
+    { id: 'court_candy', icon: '🍬', name: '桃花糖果铺', sub: '石头剪刀布擂台', x: -24.5, z: 35.5, ry: Math.PI, game: 'rps', zone: 'court', zoneName: '西南桃花庭院', wall: [0.90,0.88,0.96], roof: [0.26,0.32,0.66], roof2: [0.38,0.48,0.86], sign: [0.22,0.36,0.78], awnA: [0.28,0.42,0.86], awnB: [1.00,0.96,0.88] },
+    { id: 'e_ring1_a', icon: '🍢', name: '关东煮夜市摊', sub: '暖呼呼反应挑战', x: 60.3, z: -23.5, ry: -Math.PI/2, game: 'reflex', zone: 'e_ring', zoneName: '东环走廊', wall: [0.84,0.94,0.90], roof: [0.12,0.46,0.42], roof2: [0.18,0.62,0.52], sign: [0.12,0.52,0.46], awnA: [0.18,0.58,0.50], awnB: [0.98,0.97,0.90] },
+    { id: 'e_ring1_b', icon: '🎐', name: '风铃手作小铺', sub: '文曲星凑十挑战', x: 60.3, z: 23.5, ry: -Math.PI/2, game: 'sum10', zone: 'e_ring', zoneName: '东环走廊', wall: [0.96,0.86,0.90], roof: [0.78,0.26,0.44], roof2: [0.92,0.40,0.58], sign: [0.88,0.30,0.48], awnA: [0.90,0.34,0.52], awnB: [1.00,0.97,0.92] },
+    { id: 'e_ring2_a', icon: '🎮', name: '星河电玩城', sub: '猜拳连胜擂台', x: 67.7, z: -23.5, ry: Math.PI/2, game: 'rps', zone: 'e_ring', zoneName: '东环走廊', wall: [0.96,0.92,0.80], roof: [0.56,0.34,0.14], roof2: [0.76,0.50,0.20], sign: [0.66,0.40,0.12], awnA: [0.88,0.56,0.16], awnB: [1.00,0.96,0.86] },
+    { id: 'e_ring2_b', icon: '🧁', name: '云朵舒芙蕾', sub: '扭蛋一番赏', x: 67.7, z: 23.5, ry: Math.PI/2, game: 'gacha', zone: 'e_ring', zoneName: '东环走廊', wall: [0.86,0.92,0.98], roof: [0.18,0.42,0.68], roof2: [0.26,0.58,0.86], sign: [0.16,0.46,0.78], awnA: [0.20,0.50,0.86], awnB: [0.96,0.98,1.00] },
+    { id: 'w_ring1_a', icon: '🍜', name: '一碗阳春面', sub: '猜灯谜外的文曲星挑战', x: -60.3, z: -23.5, ry: Math.PI/2, game: 'sum10', zone: 'w_ring', zoneName: '西环走廊', wall: [0.95,0.86,0.74], roof: [0.72,0.16,0.18], roof2: [0.88,0.28,0.20], sign: [0.86,0.16,0.20], awnA: [0.92,0.22,0.24], awnB: [1.00,0.95,0.86] },
+    { id: 'w_ring1_b', icon: '🪁', name: '纸鸢风筝坊', sub: '翻牌记忆挑战', x: -60.3, z: 23.5, ry: Math.PI/2, game: 'memory', zone: 'w_ring', zoneName: '西环走廊', wall: [0.90,0.88,0.96], roof: [0.26,0.32,0.66], roof2: [0.38,0.48,0.86], sign: [0.22,0.36,0.78], awnA: [0.28,0.42,0.86], awnB: [1.00,0.96,0.88] },
+    { id: 'w_ring2_a', icon: '🏮', name: '孔明天灯坊', sub: '写心愿放天灯 · 全街共赏', x: -67.7, z: -23.5, ry: -Math.PI/2, game: 'lantern', zone: 'w_ring', zoneName: '西环走廊', wall: [0.84,0.94,0.90], roof: [0.12,0.46,0.42], roof2: [0.18,0.62,0.52], sign: [0.12,0.52,0.46], awnA: [0.18,0.58,0.50], awnB: [0.98,0.97,0.90] },
+    { id: 'w_ring2_b', icon: '🎲', name: '博戏棋社', sub: '石头剪刀布擂台', x: -67.7, z: 23.5, ry: -Math.PI/2, game: 'rps', zone: 'w_ring', zoneName: '西环走廊', wall: [0.96,0.86,0.90], roof: [0.78,0.26,0.44], roof2: [0.92,0.40,0.58], sign: [0.88,0.30,0.48], awnA: [0.90,0.34,0.52], awnB: [1.00,0.97,0.92] },
+    { id: 's_ring1_a', icon: '🍰', name: '锦鲤糕点铺', sub: '甜点反应大比拼', x: -23.5, z: 60.3, ry: Math.PI, game: 'reflex', zone: 's_ring', zoneName: '南环走廊', wall: [0.96,0.92,0.80], roof: [0.56,0.34,0.14], roof2: [0.76,0.50,0.20], sign: [0.66,0.40,0.12], awnA: [0.88,0.56,0.16], awnB: [1.00,0.96,0.86] },
+    { id: 's_ring1_b', icon: '💍', name: '流光饰品阁', sub: '扭蛋抽永久配饰', x: 23.5, z: 60.3, ry: Math.PI, game: 'gacha', zone: 's_ring', zoneName: '南环走廊', wall: [0.86,0.92,0.98], roof: [0.18,0.42,0.68], roof2: [0.26,0.58,0.86], sign: [0.16,0.46,0.78], awnA: [0.20,0.50,0.86], awnB: [0.96,0.98,1.00] },
+    { id: 's_ring2_a', icon: '🧧', name: '年货大礼包', sub: '年货砍价王', x: -23.5, z: 67.7, ry: 0, game: 'bargain', zone: 's_ring', zoneName: '南环走廊', wall: [0.95,0.86,0.74], roof: [0.72,0.16,0.18], roof2: [0.88,0.28,0.20], sign: [0.86,0.16,0.20], awnA: [0.92,0.22,0.24], awnB: [1.00,0.95,0.86] },
+    { id: 's_ring2_b', icon: '🍊', name: '大吉大利橘铺', sub: '新年祈福求签', x: 23.5, z: 67.7, ry: 0, game: 'fortune', zone: 's_ring', zoneName: '南环走廊', wall: [0.90,0.88,0.96], roof: [0.26,0.32,0.66], roof2: [0.38,0.48,0.86], sign: [0.22,0.36,0.78], awnA: [0.28,0.42,0.86], awnB: [1.00,0.96,0.88] },
+    { id: 'n_ring1_a', icon: '🧨', name: '爆竹烟花行', sub: '烟花福袋扭蛋机', x: -23.5, z: -60.3, ry: 0, game: 'gacha', zone: 'n_ring', zoneName: '北环走廊', wall: [0.84,0.94,0.90], roof: [0.12,0.46,0.42], roof2: [0.18,0.62,0.52], sign: [0.12,0.52,0.46], awnA: [0.18,0.58,0.50], awnB: [0.98,0.97,0.90] },
+    { id: 'n_ring1_b', icon: '🍵', name: '龙井茶庄', sub: '茶道凑十雅趣', x: 23.5, z: -60.3, ry: 0, game: 'sum10', zone: 'n_ring', zoneName: '北环走廊', wall: [0.96,0.86,0.90], roof: [0.78,0.26,0.44], roof2: [0.92,0.40,0.58], sign: [0.88,0.30,0.48], awnA: [0.90,0.34,0.52], awnB: [1.00,0.97,0.92] },
+    { id: 'n_ring2_a', icon: '🏺', name: '青花瓷艺馆', sub: '砍价淘国宝', x: -23.5, z: -67.7, ry: Math.PI, game: 'bargain', zone: 'n_ring', zoneName: '北环走廊', wall: [0.96,0.92,0.80], roof: [0.56,0.34,0.14], roof2: [0.76,0.50,0.20], sign: [0.66,0.40,0.12], awnA: [0.88,0.56,0.16], awnB: [1.00,0.96,0.86] },
+    { id: 'n_ring2_b', icon: '🎇', name: '天灯许愿铺', sub: '放飞心愿天灯', x: 23.5, z: -67.7, ry: Math.PI, game: 'lantern', zone: 'n_ring', zoneName: '北环走廊', wall: [0.86,0.92,0.98], roof: [0.18,0.42,0.68], roof2: [0.26,0.58,0.86], sign: [0.16,0.46,0.78], awnA: [0.20,0.50,0.86], awnB: [0.96,0.98,1.00] }
+  ];
+  EXT_SHOPS_DATA.forEach(function (s) { SHOPS.push(s); });
+
   // 店门正前方站位光圈点（玩家在店门前方可互动）
   SHOPS.forEach(function (s) {
     // 店正面局部 (0, 0, 2.6)，经 m4RotY(ry) 旋转后局部 +Z 映射到 (sin ry, 0, cos ry)
@@ -13974,8 +14105,8 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
     s.doorZ = s.z + s.fz * 3.3;
     s.signX = s.x + s.fx * 2.95;
     s.signZ = s.z + s.fz * 2.95;
-    // 世界 AABB 碰撞盒（ry 均为 ±PI/2，所以局部 w=7.0 沿世界 Z，d=5.2 沿世界 X）
-    s.hx = 2.65; s.hz = 3.55;
+    // 世界 AABB 碰撞盒：ry=±PI/2 时局部宽 7 沿世界 Z、深 5 沿世界 X；ry=0/PI 时反之
+    if (Math.abs(Math.sin(s.ry)) > 0.5) { s.hx = 2.65; s.hz = 3.55; } else { s.hx = 3.55; s.hz = 2.65; }
   });
 
   // 8 店铺之外的特色休闲点 & 四大广场地标 & 牌坊
@@ -13984,6 +14115,49 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
     { id: 'stage', icon: '🎤', name: '星光大舞台', sub: '登台演出 · 好友捧场赚人气', x: 8.4, z: -8.4, labelY: 4.1 },
     { id: 'party', icon: '💃', name: '广场舞派对池', sub: '全房间齐跳广场舞 · 双人互动', x: 8.4, z: 8.4, labelY: 3.2 },
     { id: 'map', icon: '🧭', name: '小镇导览台', sub: '实时地图 · 一键传送找人', x: -8.4, z: 8.4, labelY: 4.3 }
+  ];
+
+
+  // 四大内环开放主题庭院矩形（四边与主街/一环街完全贯通，无围墙可自由穿行）
+  var COURTS = [
+    { id: 'court_ne', x0: 6.5, x1: 41.0, z0: -41.0, z1: -6.5, name: '醒狮国潮庭院', short: '醒狮庭院' },
+    { id: 'court_nw', x0: -41.0, x1: -6.5, z0: -41.0, z1: -6.5, name: '冰雪星梦庭院', short: '冰雪庭院' },
+    { id: 'court_se', x0: 6.5, x1: 41.0, z0: 6.5, z1: 41.0, name: '锦鲤好运庭院', short: '锦鲤庭院' },
+    { id: 'court_sw', x0: -41.0, x1: -6.5, z0: 6.5, z1: 41.0, name: '桃花缘聚庭院', short: '桃花庭院' }
+  ];
+
+  // 全部圆形广场（用于可行走并集、铺装建模、小地图绘制）：一环枢纽+转角、二环枢纽+转角、外城四门广场
+  var CIRCLE_PLAZAS = [
+    { x: 0, z: -48, r: 13.5, name: '北一环十字广场' }, { x: 0, z: 48, r: 13.5, name: '南一环十字广场' },
+    { x: -48, z: 0, r: 13.5, name: '西一环十字广场' }, { x: 48, z: 0, r: 13.5, name: '东一环十字广场' },
+    { x: 48, z: -48, r: 13.0, name: '东北一环角广场' }, { x: -48, z: -48, r: 13.0, name: '西北一环角广场' },
+    { x: 48, z: 48, r: 13.0, name: '东南一环角广场' }, { x: -48, z: 48, r: 13.0, name: '西南一环角广场' },
+    { x: 0, z: -80, r: 14.5, name: '北二环枢纽广场' }, { x: 0, z: 80, r: 14.5, name: '南二环枢纽广场' },
+    { x: -80, z: 0, r: 14.5, name: '西二环枢纽广场' }, { x: 80, z: 0, r: 14.5, name: '东二环枢纽广场' },
+    { x: 80, z: -80, r: 16.5, name: '摩天轮狂欢广场' }, { x: -80, z: -80, r: 16.5, name: '星河灯塔广场' },
+    { x: 80, z: 80, r: 16.5, name: '万灯天街广场' }, { x: -80, z: 80, r: 16.5, name: '马戏狂欢广场' },
+    { x: 0, z: -96, r: 14.0, name: '北外城门广场' }, { x: 0, z: 96, r: 14.0, name: '南外城门广场' },
+    { x: -96, z: 0, r: 14.0, name: '西外城门广场' }, { x: 96, z: 0, r: 14.0, name: '东外城门广场' }
+  ];
+
+  // 8 大全新可玩主题地标（四大内环庭院中心 + 二环四大转角超级地标）
+  var PLAZA_SPOTS = [
+    { id: 'lion', icon: '🦁', name: '醒狮贺岁台', sub: '击鼓醒狮 · 全街同庆', x: 24, z: -24, labelY: 4.9, tpDx: -4.25, tpDz: -7.36, zone: 'court' },
+    { id: 'ice', icon: '❄️', name: '冰雪水晶塔', sub: '召唤星雪 · 冬日许愿', x: -24, z: -24, labelY: 7.6, tpDx: -4.88, tpDz: -6.96, zone: 'court' },
+    { id: 'koi', icon: '🐟', name: '锦鲤好运池', sub: '撒食喂鲤 · 跃龙门赢好运', x: 24, z: 24, labelY: 4.6, tpDx: 4.25, tpDz: -7.36, zone: 'court' },
+    { id: 'peach', icon: '🌸', name: '十里桃花林', sub: '系红绳祈福 · 写下心愿', x: -24, z: 24, labelY: 5.6, tpDx: -2.91, tpDz: -7.99, zone: 'court' },
+    { id: 'ferris', icon: '🎡', name: '星河摩天轮', sub: '云端观景 · 赢 66 星币大奖', x: 80, z: -80, labelY: 13.4, tpDx: -6.36, tpDz: 6.36, zone: 'outer' },
+    { id: 'beacon', icon: '🗼', name: '星河灯塔', sub: '点亮全街灯火烟花庆典', x: -80, z: -80, labelY: 11.2, tpDx: 6.36, tpDz: 6.36, zone: 'outer' },
+    { id: 'megaLantern', icon: '🏮', name: '万灯天街大灯', sub: '灯谜快答 · 三题连赢星币', x: 80, z: 80, labelY: 9.6, tpDx: -6.36, tpDz: -6.36, zone: 'outer' },
+    { id: 'circus', icon: '🎪', name: '马戏狂欢帐篷', sub: '限时戳气球赢彩头', x: -80, z: 80, labelY: 8.2, tpDx: 6.36, tpDz: -6.36, zone: 'outer' }
+  ];
+
+  // 外城四座终点大牌坊（立于尽头圆形广场北侧/外侧边缘，可合影穿行）
+  var OUTER_GATES = [
+    { x: 0, z: -105, ry: 0, title: '天下灯会', icon: '🏮' },
+    { x: 0, z: 105, ry: Math.PI, title: '星河不夜城', icon: '🌟' },
+    { x: 105, z: 0, ry: -Math.PI / 2, title: '万象更新门', icon: '🎆' },
+    { x: -105, z: 0, ry: Math.PI / 2, title: '长乐未央门', icon: '🧧' }
   ];
 
   var WEST_SPOTS = [
@@ -14012,6 +14186,22 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
         RIDDLE_LAMPS.push({ idx: idx, x: px, z: pz, lx: px, lz: lz, side: side, ly: 2.75 });
         idx++;
       });
+    }
+  })();
+
+
+  // 二环四条外环大街新增 16 盏对称宫灯（idx 12..27，避开主街中线与路口，挑臂朝街心）
+  (function () {
+    var coords = [];
+    [-30, -15, 15, 30].forEach(function (t) {
+      coords.push([t, -85.4, t, -84.55]); // 北二环人行道外侧
+      coords.push([t, 85.4, t, 84.55]);   // 南二环
+      coords.push([-85.4, t, -84.55, t]); // 西二环
+      coords.push([85.4, t, 84.55, t]);   // 东二环
+    });
+    for (var i = 0; i < coords.length; i++) {
+      var c = coords[i];
+      RIDDLE_LAMPS.push({ idx: RIDDLE_LAMPS.length, x: c[0], z: c[1], lx: c[2], lz: c[3], side: 1, ly: 2.75 });
     }
   })();
 
@@ -14083,6 +14273,52 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
     { x: -25.5, z: -4.5, where: '花街生活巷深处' }, { x: -29.5, z: 4.5, where: '西门花街牌坊下' },
     { x: -10.5, z: 0, where: '西街星愿广场口' }, { x: 10.5, z: 0, where: '东街星愿广场口' }
   ];
+
+
+  // 外环与庭院新增寻宝星盒候选点（全城共 56 个候选点，内城与外环分层刷新）
+  var EXT_BOX_SPOTS = [
+    { x: 20, z: -13, where: '醒狮庭院北角' },
+    { x: 13, z: -29, where: '醒狮庭院西侧' },
+    { x: 31, z: -31, where: '醒狮庭院东南角' },
+    { x: -20, z: -13, where: '冰雪庭院北角' },
+    { x: -13, z: -29, where: '冰雪庭院东侧' },
+    { x: -31, z: -31, where: '冰雪庭院西南角' },
+    { x: 20, z: 13, where: '锦鲤庭院南角' },
+    { x: 13, z: 29, where: '锦鲤庭院西侧' },
+    { x: 31, z: 31, where: '锦鲤庭院西北角' },
+    { x: -20, z: 13, where: '桃花庭院南角' },
+    { x: -13, z: 29, where: '桃花庭院东侧' },
+    { x: -31, z: 31, where: '桃花庭院东北角' },
+    { x: 46.5, z: -28, where: '一环东大街北段' },
+    { x: 51.5, z: 28, where: '一环东大街南段' },
+    { x: -46.5, z: -28, where: '一环西大街北段' },
+    { x: -51.5, z: 28, where: '一环西大街南段' },
+    { x: -28, z: 46.5, where: '一环南大街西段' },
+    { x: 28, z: 51.5, where: '一环南大街东段' },
+    { x: -28, z: -46.5, where: '一环北大街西段' },
+    { x: 28, z: -51.5, where: '一环北大街东段' },
+    { x: 78.5, z: -42, where: '二环东大街北段' },
+    { x: 81.5, z: 42, where: '二环东大街南段' },
+    { x: -78.5, z: -42, where: '二环西大街北段' },
+    { x: -81.5, z: 42, where: '二环西大街南段' },
+    { x: -42, z: 78.5, where: '二环南大街西段' },
+    { x: 42, z: 81.5, where: '二环南大街东段' },
+    { x: -42, z: -78.5, where: '二环北大街西段' },
+    { x: 42, z: -81.5, where: '二环北大街东段' },
+    { x: 5.5, z: -44, where: '北主街延伸路口' },
+    { x: -5.5, z: 44, where: '南主街延伸路口' },
+    { x: 44, z: -5.5, where: '东主街延伸路口' },
+    { x: -44, z: 5.5, where: '西主街延伸路口' },
+    { x: 5.5, z: -90, where: '北外城大道' },
+    { x: -5.5, z: 90, where: '南外城大道' },
+    { x: 90, z: -5.5, where: '东外城大道' },
+    { x: -90, z: 5.5, where: '西外城大道' },
+    { x: 56, z: -56, where: '东北一环外环广场口' },
+    { x: -56, z: -56, where: '西北一环外环广场口' },
+    { x: 56, z: 56, where: '东南一环外环广场口' },
+    { x: -56, z: 56, where: '西南一环外环广场口' }
+  ];
+  EXT_BOX_SPOTS.forEach(function (b) { BOX_SPOTS.push(b); });
 
   /* ---------------- 星币与资产持久化 ---------------- */
   var profile = lsGet('merryyy_town_profile_v1', null) || {};
@@ -14372,17 +14608,146 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
   addCylCol(6.3, -10.7, 0.42);
   addCylCol(10.5, -10.7, 0.42);
 
+  // 新增外城大牌坊柱碰撞、庭院地标底座碰撞与内城补充碰撞
+  OUTER_GATES.forEach(function (g) {
+    var colsX = [-7.2, -2.6, 2.6, 7.2];
+    for (var i = 0; i < colsX.length; i++) {
+      var wx = g.x + Math.cos(g.ry) * colsX[i], wz = g.z - Math.sin(g.ry) * colsX[i];
+      addCylCol(wx, wz, 0.62);
+    }
+  });
+  PLAZA_SPOTS.forEach(function (p) {
+    var rr = 1.75;
+    if (p.id === 'koi') rr = 2.35;
+    else if (p.id === 'ferris') rr = 3.1;
+    else if (p.id === 'circus') rr = 3.8;
+    addCylCol(p.x, p.z, rr);
+  });
+  [[-9.35, -11.7], [-9.35, -17.3], [11.6, 10.15]].forEach(function (o) { addCylCol(o[0], o[1], 0.32); });
+
+  function circleOverlapAny(x, z, r) {
+    for (var i = 0; i < CIRCLE_PLAZAS.length; i++) {
+      var cp = CIRCLE_PLAZAS[i];
+      if (Math.hypot(x - cp.x, z - cp.z) < cp.r + r) return true;
+    }
+    if (Math.hypot(x, z) < 13.6 + r) return true;
+    return false;
+  }
+  function rectOverlap(x0, x1, z0, z1, pad, arr) {
+    for (var i = 0; i < arr.length; i++) {
+      var b = arr[i];
+      if (x1 + pad > b.x0 && x0 - pad < b.x1 && z1 + pad > b.z0 && z0 - pad < b.z1) return true;
+    }
+    return false;
+  }
+  function boxHitsCyls(x0, x1, z0, z1, pad) {
+    for (var i = 0; i < CYLS.length; i++) {
+      var c = CYLS[i], cx = clamp(c.x, x0, x1), cz = clamp(c.z, z0, z1);
+      var dx = c.x - cx, dz = c.z - cz, rr = c.r + pad;
+      if (dx * dx + dz * dz < rr * rr) return true;
+    }
+    return false;
+  }
+  function spotInCourt(x, z, inset) {
+    for (var i = 0; i < COURTS.length; i++) {
+      var cr = COURTS[i];
+      if (x >= cr.x0 + inset && x <= cr.x1 - inset && z >= cr.z0 + inset && z <= cr.z1 - inset) return true;
+    }
+    return false;
+  }
+
+  // 庙会集市摊位 STALLS：庭院摊位 + 沿街景观摊位（自动筛选不挡路、不撞店、不压广场的位置）
+  var STALLS = [];
+  var STALL_COLS = [
+    { a: [0.88, 0.16, 0.18], b: [1.0, 0.94, 0.84], body: [0.56, 0.34, 0.20], ic: '🍡' },
+    { a: [0.18, 0.48, 0.82], b: [1.0, 0.96, 0.90], body: [0.48, 0.30, 0.20], ic: '🧋' },
+    { a: [0.94, 0.62, 0.14], b: [0.90, 0.18, 0.20], body: [0.52, 0.32, 0.20], ic: '🧧' },
+    { a: [0.20, 0.62, 0.50], b: [1.0, 0.96, 0.88], body: [0.50, 0.32, 0.20], ic: '🌸' }
+  ];
+  (function initStalls() {
+    var cand = [];
+    // 四大庭院内圈角位候选摊位（留出中心通往各店和街道的宽敞通道）
+    COURTS.forEach(function (cr) {
+      var mx = (cr.x0 + cr.x1) / 2, mz = (cr.z0 + cr.z1) / 2;
+      var sx = mx > 0 ? 1 : -1, sz = mz > 0 ? 1 : -1;
+      [[-sx * 12.0, -sz * 4.5], [-sx * 4.5, -sz * 12.0], [sx * 11.5, sz * 11.5], [-sx * 12.0, sz * 10.0], [sx * 10.0, -sz * 12.0]].forEach(function (o) {
+        cand.push({ x: mx + o[0], z: mz + o[1], rotY: (Math.abs(o[0]) > Math.abs(o[1]) ? (o[0] < 0 ? Math.PI / 2 : -Math.PI / 2) : (o[1] < 0 ? 0 : Math.PI)), inCourt: true });
+      });
+    });
+    // 主街延伸段与外环街人行道外缘景观小摊候选
+    [-1, 1].forEach(function (sgn) {
+      [40.5, 58.5, 68.5, 88.5].forEach(function (d) {
+        cand.push({ x: sgn * 10.6, z: d, rotY: sgn > 0 ? -Math.PI / 2 : Math.PI / 2 });
+        cand.push({ x: -sgn * 10.6, z: -d, rotY: sgn > 0 ? -Math.PI / 2 : Math.PI / 2 });
+        cand.push({ x: d, z: sgn * 10.6, rotY: sgn > 0 ? Math.PI : 0 });
+        cand.push({ x: -d, z: -sgn * 10.6, rotY: sgn > 0 ? Math.PI : 0 });
+      });
+    });
+    cand.forEach(function (c, ci) {
+      var hw = 1.25, hd = 1.05;
+      var ex = Math.abs(Math.sin(c.rotY)) > 0.5 ? hd : hw, ez = Math.abs(Math.sin(c.rotY)) > 0.5 ? hw : hd;
+      // 必须完整落在可行走区内（四角均在 inWalk 内）且不在主路中心通道上
+      var corners = [[c.x - ex, c.z - ez], [c.x + ex, c.z - ez], [c.x - ex, c.z + ez], [c.x + ex, c.z + ez]];
+      for (var k = 0; k < 4; k++) if (!inWalk(corners[k][0], corners[k][1])) return;
+      // 纯街段摊位不站在车道正中央：主街车道要求中心 |x|>=9.8 或 |z|>=9.8，且避开十字路口
+      if (!c.inCourt) {
+        if (Math.abs(c.x) < 9.6 && Math.abs(c.z) > 36 && Math.abs(c.z) < 44) return;
+        if (Math.abs(c.z) < 9.6 && Math.abs(c.x) > 36 && Math.abs(c.x) < 44) return;
+        if (circleOverlapAny(c.x, c.z, 1.6)) return;
+        // 摊位放在街沿 8.85 之外的路边空地（中心到对应街心线距离 >= 10.0m），保证车道畅通
+        var onMainX = Math.abs(c.x) < 12.5, onMainZ = Math.abs(c.z) < 12.5;
+        var onRing1X = Math.abs(Math.abs(c.x) - RING1) < 12.5, onRing1Z = Math.abs(Math.abs(c.z) - RING1) < 12.5;
+        var onRing2X = Math.abs(Math.abs(c.x) - RING2) < 12.5, onRing2Z = Math.abs(Math.abs(c.z) - RING2) < 12.5;
+        if (!(onMainX || onMainZ || onRing1X || onRing1Z || onRing2X || onRing2Z)) return;
+      } else {
+        // 庭院内摊位避开通往四个方向主街的中央十字通道（留宽 5.5m 走廊）
+        if (Math.abs(c.x) < 11.2 || Math.abs(c.z) < 11.2) return;
+      }
+      var laneArr = [-RING2, -RING1, 0, RING1, RING2];
+      for (var la = 0; la < laneArr.length; la++) {
+        if (Math.abs(c.x - laneArr[la]) < 10.3 || Math.abs(c.z - laneArr[la]) < 10.3) return;
+      }
+      if (rectOverlap(c.x - ex, c.x + ex, c.z - ez, c.z + ez, 2.0, AABBS)) return;
+      if (boxHitsCyls(c.x - ex, c.x + ex, c.z - ez, c.z + ez, 1.1)) return;
+      if (rectOverlap(c.x - ex, c.x + ex, c.z - ez, c.z + ez, 2.2, STALLS)) return;
+      for (var si = 0; si < SHOPS.length; si++) {
+        if (Math.hypot(c.x - SHOPS[si].doorX, c.z - SHOPS[si].doorZ) < 4.4) return;
+      }
+      for (var li = 0; li < RIDDLE_LAMPS.length; li++) {
+        if (Math.hypot(c.x - RIDDLE_LAMPS[li].x, c.z - RIDDLE_LAMPS[li].z) < 2.4) return;
+      }
+      var stDef = { x: c.x, z: c.z, ry: c.rotY, hx: ex, hz: ez, col: STALL_COLS[STALLS.length % 4] };
+      STALLS.push(stDef);
+      AABBS.push({ x0: c.x - ex, x1: c.x + ex, z0: c.z - ez, z1: c.z + ez });
+    });
+  })();
+
   function inWalk(x, z) {
     if (x * x + z * z <= WALK_R_CENTER * WALK_R_CENTER) return true;
     if (Math.abs(x) <= WALK_HALF_ST && Math.abs(z) <= WALK_END) return true;
     if (Math.abs(z) <= WALK_HALF_ST && Math.abs(x) <= WALK_END) return true;
+    if (Math.abs(Math.abs(x) - RING1) <= WALK_HALF_ST && Math.abs(z) <= RING1_REACH) return true;
+    if (Math.abs(Math.abs(z) - RING1) <= WALK_HALF_ST && Math.abs(x) <= RING1_REACH) return true;
+    if (Math.abs(Math.abs(x) - RING2) <= WALK_HALF_ST && Math.abs(z) <= RING2_REACH) return true;
+    if (Math.abs(Math.abs(z) - RING2) <= WALK_HALF_ST && Math.abs(x) <= RING2_REACH) return true;
+    for (var ci = 0; ci < COURTS.length; ci++) {
+      var cr = COURTS[ci];
+      if (x >= cr.x0 && x <= cr.x1 && z >= cr.z0 && z <= cr.z1) return true;
+    }
+    for (var pi = 0; pi < CIRCLE_PLAZAS.length; pi++) {
+      var cp = CIRCLE_PLAZAS[pi], dx = x - cp.x, dz = z - cp.z;
+      if (dx * dx + dz * dz <= cp.r * cp.r) return true;
+    }
     return false;
   }
 
   function pushOutCyl(p, cx, cz, R) {
-    var dx = p.x - cx, dz = p.z - cz, d = Math.hypot(dx, dz);
-    if (d < R && d > 1e-5) { p.x = cx + dx / d * R; p.z = cz + dz / d * R; return true; }
-    if (d <= 1e-5) { p.x = cx + R; return true; }
+    var dx = p.x - cx, dz = p.z - cz, d2 = dx * dx + dz * dz;
+    if (d2 < R * R) {
+      var d = Math.sqrt(d2);
+      if (d > 1e-5) { p.x = cx + dx / d * R; p.z = cz + dz / d * R; } else { p.x = cx + R; }
+      return true;
+    }
     return false;
   }
   function pushOutAABB(p, b, pad) {
@@ -14398,21 +14763,40 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
 
   function resolveTownCollision(oldX, oldZ, nx, nz) {
     var p = { x: nx, z: nz };
-    function relax() {
-      var pr = Math.min(0.36, 0.30);
+    function relax(obj) {
+      var pr = 0.30;
       for (var pass = 0; pass < 2; pass++) {
-        for (var i = 0; i < AABBS.length; i++) pushOutAABB(p, AABBS[i], pr);
-        for (var j = 0; j < CYLS.length; j++) pushOutCyl(p, CYLS[j].x, CYLS[j].z, CYLS[j].r + pr);
+        for (var i = 0; i < AABBS.length; i++) pushOutAABB(obj, AABBS[i], pr);
+        for (var j = 0; j < CYLS.length; j++) pushOutCyl(obj, CYLS[j].x, CYLS[j].z, CYLS[j].r + pr);
       }
     }
-    relax();
+    relax(p);
     if (!inWalk(p.x, p.z)) {
-      var px = { x: p.x, z: oldZ }; relax();
+      var px = { x: p.x, z: oldZ }; relax(px);
       if (inWalk(px.x, px.z)) { p = px; }
       else {
-        var pz = { x: oldX, z: p.z }; relax();
+        var pz = { x: oldX, z: p.z }; relax(pz);
         if (inWalk(pz.x, pz.z)) { p = pz; }
         else { p = { x: oldX, z: oldZ }; }
+      }
+    }
+    // 圆柱正撞滑动兜底：若几乎原地未动但期望移动明显，沿切向左右擦行绕开灯柱/圆台
+    var wantDx = nx - oldX, wantDz = nz - oldZ, wantD = Math.hypot(wantDx, wantDz);
+    if (wantD > 0.06) {
+      var movedD = Math.hypot(p.x - oldX, p.z - oldZ);
+      if (movedD < wantD * 0.32) {
+        var ux = wantDx / wantD, uz = wantDz / wantD;
+        var bestSlide = null, bestM = movedD;
+        [[0.22, 0.85], [-0.22, 0.85], [0.48, 0.42], [-0.48, 0.42]].forEach(function (off) {
+          var tx = oldX + (ux * off[1] - uz * off[0]) * Math.min(wantD * 2.2, 1.1);
+          var tz = oldZ + (uz * off[1] + ux * off[0]) * Math.min(wantD * 2.2, 1.1);
+          var q = { x: tx, z: tz };
+          relax(q);
+          if (!inWalk(q.x, q.z)) return;
+          var md = Math.hypot(q.x - oldX, q.z - oldZ);
+          if (md > bestM + 0.06) { bestM = md; bestSlide = q; }
+        });
+        if (bestSlide) p = bestSlide;
       }
     }
     return p;
@@ -14428,10 +14812,21 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
   // 小镇建筑视线遮挡检测（用于第三人称防穿墙抬俯角，绝不改距离）
   function isTownSightClear(ex, ey, ez, tx, ty, tz) {
     var gy = baseGY();
+    // 大圆台/雕塑底座遮挡检查（鼓台、水池、桃花坛等，独立只算一次）
+    for (var ck = 2; ck <= 11; ck++) {
+      var fT = ck / 13;
+      var bx = ex + (tx - ex) * fT, bz = ez + (tz - ez) * fT, by = ey + (ty - ey) * fT;
+      if (by >= gy + 2.0 || by <= gy) continue;
+      for (var cc = 0; cc < CYLS.length; cc++) {
+        var C = CYLS[cc];
+        if (C.r < 1.4) continue;
+        var ddx = bx - C.x, ddz = bz - C.z;
+        if (ddx * ddx + ddz * ddz < (C.r + 0.2) * (C.r + 0.2)) return false;
+      }
+    }
+    var dx = ex - tx, dz = ez - tz;
     for (var i = 0; i < AABBS.length; i++) {
       var b = AABBS[i];
-      var dx = ex - tx, dz = ez - tz;
-      // 快速排除：若视线两端都在盒外同一侧直接跳过
       if ((ex < b.x0 && tx < b.x0) || (ex > b.x1 && tx > b.x1) || (ez < b.z0 && tz < b.z0) || (ez > b.z1 && tz > b.z1)) continue;
       for (var k = 1; k <= 14; k++) {
         var t = k / 14;
@@ -14442,7 +14837,14 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
     return true;
   }
 
-
+  // 判断镜头落点本身是否安全（不在灯柱/圆台碰撞体内）
+  function isCamSpotClean(ex, ez) {
+    for (var j = 0; j < CYLS.length; j++) {
+      var C = CYLS[j], dx = ex - C.x, dz = ez - C.z;
+      if (dx * dx + dz * dz < (C.r + 0.6) * (C.r + 0.6)) return false;
+    }
+    return true;
+  }
 
   /* ---------------- 静态 3D 商业街小镇建模 ---------------- */
   var townVBO = null;
@@ -14563,6 +14965,179 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
     });
   }
 
+
+  // 新建集市庙会摊位模型（木柜台 + 条纹斜顶布棚 + 红灯笼 + 台面小商品）
+  function buildStallGeo(G, arr, st) {
+    var GY = baseGY();
+    var M = G.m4Mul(G.m4Translate(st.x, GY, st.z), G.m4RotY(st.ry));
+    var gold = [1.0, 0.80, 0.28], dark = [0.30, 0.18, 0.12], wood = st.col.body;
+    pushBoxMat(G, arr, M, 0, 0.04, 0, 2.9, 0.08, 2.5, [0.42, 0.42, 0.46], 0, 0);
+    pushBoxMat(G, arr, M, 0, 0.50, 0.30, 2.40, 0.84, 1.10, wood, 0, 0); // 柜台箱体
+    pushBoxMat(G, arr, M, 0, 0.94, 0.30, 2.52, 0.08, 1.22, gold, 6, 0.15); // 柜台金台面
+    // 台面糖果点心/水果小彩堆
+    var c1 = st.col.a, c2 = [1.0, 0.82, 0.25];
+    for (var k = -3; k <= 3; k++) {
+      pushSph(G, arr, k * 0.31, 1.10, 0.42 + (k % 2) * 0.18, 0.12, (k % 2 === 0 ? c1 : c2), 0, 0.08, 8, 6, 1, 1, 1, M);
+    }
+    // 四根立柱撑布棚
+    [[-1.22, -0.85], [1.22, -0.85], [-1.22, 0.92], [1.22, 0.92]].forEach(function (o, idx) {
+      var h = (o[1] < 0 ? 2.65 : 2.35);
+      pushCyl(G, arr, o[0], 0.08, o[1], 0.055, 0.05, h, dark, 0, 8, 0, M);
+    });
+    // 6 条交替色布棚斜板（后高前低）
+    for (var a = 0; a < 6; a++) {
+      var ax = (a - 2.5) * 0.50;
+      pushBoxMat(G, arr, M, ax, 2.56, 0.05, 0.51, 0.07, 2.15, (a % 2 === 0 ? st.col.a : st.col.b), 0, 0.04, 0.18, 0);
+    }
+    // 前沿小招牌横条
+    pushBoxMat(G, arr, M, 0, 2.32, 1.12, 2.95, 0.24, 0.08, st.col.a, 0, 0.25);
+    // 两侧红灯笼
+    buildLanternGeo(G, arr, -1.25, 2.18, 1.05, 0.17, [1.0, 0.22, 0.14], M);
+    buildLanternGeo(G, arr, 1.25, 2.18, 1.05, 0.17, [1.0, 0.22, 0.14], M);
+  }
+
+  // 8 大外环/庭院主题地标精细雕塑建模（不含动态摩天轮轮盘，轮盘在 renderTown 动态绘制）
+  function buildPlazaLandmarkGeo(G, arr, p) {
+    var GY = baseGY(), x = p.x, z = p.z;
+    var gold = [1.0, 0.80, 0.28], red = [0.84, 0.14, 0.16], dark = [0.28, 0.18, 0.14];
+    if (p.id === 'lion') {
+      // 醒狮贺岁台：双层朱红描金擂台 + 中央大鼓 + 一对威风金红醒狮
+      pushCyl(G, arr, x, GY, z, 2.15, 2.05, 0.28, [0.58, 0.12, 0.14], 0, 40, 0);
+      pushCyl(G, arr, x, GY + 0.28, z, 1.85, 1.78, 0.24, [0.78, 0.14, 0.18], 0, 40, 0.04);
+      pushTor(G, arr, x, GY + 0.52, z, 1.78, 0.045, gold, 0.3, 40);
+      // 中央大红鼓（平放）与鼓架
+      pushBox(G, arr, x, GY + 0.64, z, 1.3, 0.22, 1.3, dark, 0, 0);
+      pushCyl(G, arr, x, GY + 0.75, z, 0.72, 0.72, 0.62, red, 0, 24, 0.05);
+      pushCyl(G, arr, x, GY + 1.37, z, 0.75, 0.75, 0.07, [0.98, 0.86, 0.62], 0, 24, 0.08);
+      pushTor(G, arr, x, GY + 1.40, z, 0.73, 0.03, gold, 0.3, 24);
+      // 两侧小醒狮雕塑（圆脑壳 + 金角 + 红绒身）
+      [-1.22, 1.22].forEach(function (ox) {
+        pushSph(G, arr, x + ox, GY + 0.82, z + 0.45, 0.34, red, 0, 0.08, 12, 10, 1, 1, 1);
+        pushSph(G, arr, x + ox, GY + 1.24, z + 0.55, 0.32, gold, 0, 0.2, 12, 10, 1.1, 0.95, 1.1);
+        pushSph(G, arr, x + ox, GY + 1.58, z + 0.5, 0.11, [1.0, 0.3, 0.2], 0, 0.4, 8, 6);
+      });
+    } else if (p.id === 'ice') {
+      // 冰雪水晶塔：蓝白冰台 + 5 层渐变蓝冰晶 + 顶星 + 斜冰环
+      pushCyl(G, arr, x, GY, z, 1.95, 1.85, 0.32, [0.76, 0.88, 0.98], 0, 32, 0.2);
+      pushTor(G, arr, x, GY + 0.32, z, 1.86, 0.05, [0.4, 0.85, 1.0], 0.6, 32);
+      var cols = [[0.55, 0.86, 1.0], [0.45, 0.78, 1.0], [0.36, 0.70, 0.98], [0.62, 0.92, 1.0], [0.85, 0.96, 1.0]];
+      for (var lv = 0; lv < 5; lv++) {
+        var rb = 1.25 - lv * 0.22, rt = rb * 0.62, hh = 1.05 + lv * 0.08;
+        pushCyl(G, arr, x, GY + 0.32 + lv * 1.05, z, rb, rt, hh, cols[lv], 0, 6, 0.55);
+      }
+      pushCyl(G, arr, x, GY + 5.55, z, 0.42, 0.02, 1.45, [0.78, 0.95, 1.0], 0, 6, 0.9);
+      pushSph(G, arr, x, GY + 7.12, z, 0.28, [0.85, 0.96, 1.0], 0, 1.0, 12, 10);
+      pushTor(G, arr, x, GY + 4.2, z, 1.65, 0.045, [0.5, 0.9, 1.0], 0.7, 32, null, 0.42);
+      pushTor(G, arr, x, GY + 2.6, z, 1.85, 0.04, [0.4, 0.8, 1.0], 0.55, 32, null, -0.32);
+    } else if (p.id === 'koi') {
+      // 锦鲤好运池：青白石圆池 + 碧水 + 金红大锦鲤跃龙门 + 荷叶荷花
+      pushCyl(G, arr, x, GY, z, 2.35, 2.25, 0.36, [0.62, 0.64, 0.68], 0, 40, 0);
+      pushCyl(G, arr, x, GY + 0.36, z, 2.42, 2.30, 0.08, gold, 6, 40, 0.12);
+      pushCyl(G, arr, x, GY + 0.35, z, 2.14, 2.14, 0.04, [0.14, 0.56, 0.72], 24, 40, 0.12);
+      pushCyl(G, arr, x, GY + 0.39, z, 0.55, 0.45, 0.22, [0.44, 0.52, 0.58], 0, 16, 0);
+      // 跃起的金红鲤鱼（斜飞弧线姿态）
+      var M = G.m4Mul(G.m4Translate(x, GY + 1.05, z), G.m4RotZ(0.65));
+      pushSph(G, arr, 0, 0.35, 0, 0.38, [1.0, 0.46, 0.12], 0, 0.22, 14, 10, 0.85, 1.9, 0.85, M);
+      pushSph(G, arr, 0, -0.38, 0, 0.26, red, 0, 0.2, 10, 8, 0.7, 1.4, 0.35, M);
+      pushSph(G, arr, 0, 0.72, 0.18, 0.08, [0.1, 0.1, 0.1], 0, 0, 8, 6, 1, 1, 1, M);
+      // 水面荷叶粉荷
+      [[1.2, 0.6], [-1.1, 0.8], [0.4, -1.3]].forEach(function (o) {
+        pushCyl(G, arr, x + o[0], GY + 0.39, z + o[1], 0.34, 0.34, 0.03, [0.22, 0.62, 0.34], 0, 12, 0);
+        pushSph(G, arr, x + o[0], GY + 0.54, z + o[1], 0.13, [1.0, 0.56, 0.72], 0, 0.15, 10, 8);
+      });
+    } else if (p.id === 'peach') {
+      // 十里桃花树：花池圆台 + 粗干 + 繁茂粉花冠 + 满树红灯笼
+      pushCyl(G, arr, x, GY, z, 1.85, 1.78, 0.24, [0.52, 0.36, 0.38], 0, 32, 0);
+      pushTor(G, arr, x, GY + 0.25, z, 1.78, 0.045, [1.0, 0.62, 0.76], 0.35, 32);
+      pushCyl(G, arr, x, GY + 0.24, z, 0.50, 0.26, 2.75, [0.40, 0.24, 0.16], 0, 14, 0);
+      var pinks = [[1.0, 0.62, 0.74], [1.0, 0.74, 0.82], [0.98, 0.50, 0.66], [1.0, 0.86, 0.90]];
+      var blobs = [[0, 3.5, 0, 1.55], [-1.05, 3.0, 0.5, 1.15], [1.05, 3.1, -0.4, 1.2], [0.4, 2.95, 1.05, 1.1], [-0.45, 3.1, -1.05, 1.12], [0, 4.25, 0.2, 1.0]];
+      blobs.forEach(function (b, bi) {
+        pushSph(G, arr, x + b[0], GY + b[1], z + b[2], b[3], pinks[bi % 4], 23, 0.08, 14, 10);
+      });
+      for (var li = 0; li < 8; li++) {
+        var la = li / 8 * Math.PI * 2;
+        buildLanternGeo(G, arr, x + Math.cos(la) * 1.45, GY + 2.55, z + Math.sin(la) * 1.45, 0.18, [1.0, 0.2, 0.18], null);
+      }
+    } else if (p.id === 'ferris') {
+      // 星河摩天轮静态基座与 A 字支架（旋转轮盘在动态渲染中）
+      pushCyl(G, arr, x, GY, z, 3.1, 2.95, 0.26, [0.36, 0.26, 0.52], 0, 40, 0.05);
+      pushTor(G, arr, x, GY + 0.26, z, 2.95, 0.05, [0.7, 0.5, 1.0], 0.5, 40);
+      var M = G.m4Mul(G.m4Translate(x, GY + 0.26, z), G.m4RotY(-0.6));
+      [-0.45, 0.45].forEach(function (mz) {
+        pushBoxMat(G, arr, M, -1.35, 3.2, mz, 0.34, 6.8, 0.28, gold, 6, 0.2, 0, -0.40);
+        pushBoxMat(G, arr, M, 1.35, 3.2, mz, 0.34, 6.8, 0.28, gold, 6, 0.2, 0, 0.40);
+      });
+      pushCyl(G, arr, 0, 0, 0, 0.42, 0.42, 1.4, [1.0, 0.85, 0.35], 6, 20, 0.5, G.m4Mul(M, G.m4Mul(G.m4Translate(0, 6.4, 0.7), G.m4RotX(Math.PI / 2))));
+      pushSph(G, arr, x, GY + 13.3, z, 0.3, gold, 0, 0.8, 12, 10);
+      // 顶端星光尖顶饰杆
+      pushCyl(G, arr, x, GY + 13.3, z, 0.08, 0.01, 0.9, gold, 0, 8, 0.4);
+    } else if (p.id === 'beacon') {
+      // 星河灯塔：红白相间高塔 + 金环灯室 + 宝石塔尖
+      pushCyl(G, arr, x, GY, z, 2.1, 1.95, 0.38, [0.72, 0.74, 0.80], 0, 8, 0);
+      var segH = 1.35;
+      for (var si = 0; si < 5; si++) {
+        var rb2 = 1.42 - si * 0.15, rt2 = 1.27 - si * 0.15;
+        var sc = si % 2 === 0 ? [0.96, 0.95, 0.92] : red;
+        pushCyl(G, arr, x, GY + 0.38 + si * segH, z, rb2, rt2, segH, sc, 0, 16, 0.04);
+      }
+      pushCyl(G, arr, x, GY + 7.13, z, 1.12, 1.12, 0.24, gold, 6, 20, 0.25);
+      pushCyl(G, arr, x, GY + 7.37, z, 0.76, 0.76, 1.25, [1.0, 0.88, 0.42], 0, 16, 0.95);
+      pushCyl(G, arr, x, GY + 8.62, z, 1.02, 0.08, 0.95, red, 0, 16, 0.1);
+      pushSph(G, arr, x, GY + 9.72, z, 0.16, gold, 21, 0.7, 10, 8);
+    } else if (p.id === 'megaLantern') {
+      // 万灯天街大灯：白玉须弥座 + 四红柱亭架 + 巨型宫廷宫灯
+      pushCyl(G, arr, x, GY, z, 2.1, 2.0, 0.32, [0.86, 0.84, 0.88], 0, 32, 0);
+      [[-1.35, -1.35], [1.35, -1.35], [-1.35, 1.35], [1.35, 1.35]].forEach(function (o) {
+        pushCyl(G, arr, x + o[0], GY + 0.32, z + o[1], 0.16, 0.14, 5.2, red, 0, 12, 0.05);
+      });
+      buildPitchedRoof(G, arr, G.m4Translate(x, GY, z), 5.45, 4.2, 4.2, 1.15, [0.22, 0.32, 0.58], gold);
+      // 巨型红灯身（上下金盘 + 流苏）
+      pushCyl(G, arr, x, GY + 2.25, z, 1.35, 1.35, 0.22, gold, 6, 24, 0.3);
+      pushSph(G, arr, x, GY + 3.45, z, 1.62, [1.0, 0.20, 0.12], 0, 0.52, 20, 14, 1, 0.86, 1);
+      pushCyl(G, arr, x, GY + 4.66, z, 1.35, 1.35, 0.22, gold, 6, 24, 0.3);
+      pushCyl(G, arr, x, GY + 1.35, z, 0.22, 0.06, 0.90, [1.0, 0.72, 0.18], 0, 10, 0.45);
+    } else if (p.id === 'circus') {
+      // 马戏狂欢帐篷：八角红白围幔 + 大红尖顶 + 彩球与拱门
+      pushCyl(G, arr, x, GY, z, 3.8, 3.75, 0.16, [0.72, 0.20, 0.26], 0, 32, 0);
+      for (var w8 = 0; w8 < 8; w8++) {
+        var wa = w8 / 8 * Math.PI * 2;
+        var wx = x + Math.cos(wa) * 2.95, wz = z + Math.sin(wa) * 2.95;
+        var Mw = G.m4Mul(G.m4Translate(wx, GY, wz), G.m4RotY(-wa + Math.PI / 2));
+        pushBoxMat(G, arr, Mw, 0, 1.85, 0, 2.45, 3.5, 0.18, (w8 % 2 === 0 ? [0.88, 0.16, 0.20] : [0.98, 0.95, 0.90]), 0, 0.04);
+      }
+      pushCyl(G, arr, x, GY + 3.55, z, 4.15, 0.35, 3.2, red, 0, 8, 0.06);
+      pushCyl(G, arr, x, GY + 6.70, z, 0.45, 0.05, 0.85, [1.0, 0.82, 0.26], 0, 8, 0.5);
+      pushSph(G, arr, x, GY + 7.62, z, 0.22, [1.0, 0.85, 0.25], 0, 0.8, 10, 8);
+      // 门口两侧彩球堆
+      [[2.4, 3.2], [2.8, 2.7], [2.6, 3.7], [-2.4, 3.2], [-2.8, 2.7], [-2.6, 3.7]].forEach(function (o, oi) {
+        var cc = [[1, 0.8, 0.2], [0.3, 0.8, 1], [1, 0.4, 0.6]][oi % 3];
+        pushSph(G, arr, x + o[0], GY + 0.34, z + o[1], 0.30, cc, 0, 0.2, 10, 8);
+      });
+    }
+  }
+
+  function buildFerrisWheelLocal(G) {
+    var a = [], R = 5.2;
+    // 前后两道金色轮缘（立在 XY 平面，rx = PI/2）
+    pushTor(G, a, 0, 0, -0.38, R, 0.085, [1.0, 0.82, 0.32], 0.45, 48, null, Math.PI / 2);
+    pushTor(G, a, 0, 0, 0.38, R, 0.085, [1.0, 0.82, 0.32], 0.45, 48, null, Math.PI / 2);
+    pushTor(G, a, 0, 0, 0, R * 0.72, 0.04, [0.55, 0.75, 1.0], 0.45, 36, null, Math.PI / 2);
+    var podCols = [[1.0, 0.28, 0.36], [0.28, 0.68, 1.0], [1.0, 0.80, 0.24], [0.48, 0.95, 0.45], [0.82, 0.45, 1.0], [1.0, 0.55, 0.22]];
+    for (var i = 0; i < 12; i++) {
+      var ang = i / 12 * Math.PI * 2;
+      var m = G.m4RotZ(ang);
+      [-0.36, 0.36].forEach(function (mz) {
+        pushBoxMat(G, a, G.m4Mul(G.m4Translate(0, 0, mz), m), 0, R / 2, 0, 0.06, R, 0.05, [0.85, 0.88, 0.96], 0, 0.3);
+      });
+      var px = Math.sin(ang) * R, py = Math.cos(ang) * R;
+      pushSph(G, a, px, py, 0, 0.40, podCols[i % 6], 0, 0.62, 10, 8, 1, 1.1, 1);
+    }
+    pushCyl(G, a, 0, -0.65, 0, 0.48, 0.48, 1.3, [1.0, 0.84, 0.3], 6, 16, 0.4, G.m4RotX(Math.PI / 2));
+    pushSph(G, a, 0, 0, 0.68, 0.34, [1.0, 0.35, 0.5], 0, 0.9, 12, 10);
+    return a;
+  }
+
   function buildTownStaticGeo(G) {
     staticOptPass = true;
     try {
@@ -14571,71 +15146,142 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
     var GY = baseGY();
     var gold = [1.0, 0.80, 0.28];
 
-    // 1) 小镇超大统一底板（顶面 y=GY+0.012，pat=0 纯净石板色，永不融入夜空、无礼盒黑斑）
-    pushCyl(G, arr, 0, GY - 0.05, 0, 46.0, 46.0, 0.062, [0.20, 0.20, 0.27], 0, 96, 0);
-    // 中心星愿广场圆形广场铺装（比底板略亮，金环镶边）
-    pushCyl(G, arr, 0, GY + 0.008, 0, 13.4, 13.4, 0.006, [0.27, 0.25, 0.30], 0, 96, 0);
-    pushTor(G, arr, 0, GY + 0.020, 0, 13.25, 0.055, gold, 0.2, 96);
-    pushTor(G, arr, 0, GY + 0.021, 0, 9.6, 0.035, gold, 0.12, 80);
+    // 1) 不夜大城统一超大地基（半径 128m，覆盖全部外环街道与城外天际线）
+    pushCyl(G, arr, 0, GY - 0.06, 0, 172.0, 172.0, 0.064, [0.19, 0.19, 0.26], 0, 128, 0);
+    // 中心星愿广场圆形铺装与金环（保留原内城经典样式）
+    pushCyl(G, arr, 0, GY + 0.008, 0, 13.4, 13.4, 0.008, [0.27, 0.25, 0.30], 0, 80, 0);
+    pushTor(G, arr, 0, GY + 0.022, 0, 13.25, 0.055, gold, 0.2, 72);
+    pushTor(G, arr, 0, GY + 0.021, 0, 9.6, 0.035, gold, 0.12, 64);
 
-    // 十字大街路面（南北与东西微错 0.5mm 防 z-fighting，顶面在 GY+0.018 附近）
-    pushBox(G, arr, 0, GY + 0.006, 0, 18.2, 0.022, 65.0, [0.30, 0.29, 0.33], 0, 0);
-    pushBox(G, arr, 0, GY + 0.0065, 0, 65.0, 0.022, 18.2, [0.31, 0.29, 0.32], 0, 0);
-    // 南北大街车道石板中缝横线与金色人行道边线
-    for (var z = -31; z <= 31; z += 2.0) {
-      if (Math.abs(z) < 12.8) continue;
-      pushBox(G, arr, 0, GY + 0.018, z, 13.0, 0.004, 0.05, [0.22, 0.21, 0.25], 0, 0);
-      if (Math.abs(z) > 13.2) {
-        pushBox(G, arr, z, GY + 0.019, 0, 0.05, 0.004, 13.0, [0.22, 0.21, 0.25], 0, 0);
+    function isPureRoadPt(x, z) {
+      if (x * x + z * z < 14.4 * 14.4) return false;
+      for (var ci = 0; ci < COURTS.length; ci++) {
+        var cr = COURTS[ci];
+        if (x >= cr.x0 - 0.6 && x <= cr.x1 + 0.6 && z >= cr.z0 - 0.6 && z <= cr.z1 + 0.6) return false;
+      }
+      for (var pi = 0; pi < CIRCLE_PLAZAS.length; pi++) {
+        var cp = CIRCLE_PLAZAS[pi];
+        if ((x - cp.x) * (x - cp.x) + (z - cp.z) * (z - cp.z) < (cp.r + 0.7) * (cp.r + 0.7)) return false;
+      }
+      return true;
+    }
+    function paintStreet(cx, cz, w, len, alongZ, tint) {
+      pushBox(G, arr, cx, GY + 0.005, cz, alongZ ? w : len, 0.022, alongZ ? len : w, tint, 0, 0);
+      // 石板中缝横线与金色人行道边线（只画纯街段，自动绕开广场、路口与庭院）
+      var half = len / 2 - 1.5;
+      for (var t = -half; t <= half; t += 2.0) {
+        var sx = alongZ ? cx : cx + t, sz = alongZ ? cz + t : cz;
+        if (!isPureRoadPt(sx, sz)) continue;
+        pushBox(G, arr, sx, GY + 0.0175, sz, alongZ ? 13.2 : 0.05, 0.004, alongZ ? 0.05 : 13.2, [0.22, 0.21, 0.25], 0, 0);
+        [-6.8, 6.8].forEach(function (off) {
+          var gx = alongZ ? cx + off : sx, gz = alongZ ? sz : cz + off;
+          if (isPureRoadPt(gx, gz)) {
+            pushBox(G, arr, gx, GY + 0.020, gz, alongZ ? 0.08 : 1.55, 0.008, alongZ ? 1.55 : 0.08, gold, 6, 0.06);
+          }
+        });
       }
     }
-    [-6.6, 6.6].forEach(function (lx) {
-      pushBox(G, arr, lx, GY + 0.020, -22.0, 0.08, 0.012, 20.0, gold, 6, 0.05);
-      pushBox(G, arr, lx, GY + 0.020, 22.0, 0.08, 0.012, 20.0, gold, 6, 0.05);
-      pushBox(G, arr, -22.0, GY + 0.021, lx, 20.0, 0.012, 0.08, gold, 6, 0.05);
-      pushBox(G, arr, 22.0, GY + 0.021, lx, 20.0, 0.012, 0.08, gold, 6, 0.05);
+    // 十字主街贯穿全城 ±98m，一环 4 街 ±58m，二环 4 街 ±90m
+    paintStreet(0, 0, 18.2, 196.0, true, [0.30, 0.29, 0.33]);
+    paintStreet(0, 0, 18.2, 196.0, false, [0.31, 0.29, 0.32]);
+    [-RING1, RING1].forEach(function (c1) {
+      paintStreet(c1, 0, 18.2, 176.0, true, [0.29, 0.28, 0.33]);
+      paintStreet(0, c1, 18.2, 176.0, false, [0.30, 0.28, 0.32]);
+    });
+    [-RING2, RING2].forEach(function (c2) {
+      paintStreet(c2, 0, 18.2, 176.0, true, [0.29, 0.28, 0.33]);
+      paintStreet(0, c2, 18.2, 176.0, false, [0.30, 0.28, 0.32]);
     });
 
-    // 十字大街两侧复古路灯（每 5.2m 一盏，暖黄灯罩 + 金顶，带光晕）
+    // 四大内环开放庭院地面铺装（暖色大方砖 + 金边方框 + 中心花环）
+    COURTS.forEach(function (cr, ci) {
+      var cw = cr.x1 - cr.x0, cd = cr.z1 - cr.z0, ccx = (cr.x0 + cr.x1) / 2, ccz = (cr.z0 + cr.z1) / 2;
+      var baseCol = [[0.31, 0.27, 0.31], [0.26, 0.29, 0.35], [0.31, 0.27, 0.29], [0.32, 0.27, 0.32]][ci];
+      pushBox(G, arr, ccx, GY + 0.0055, ccz, cw, 0.024, cd, baseCol, 0, 0);
+      // 方框金边
+      pushBox(G, arr, ccx, GY + 0.020, cr.z0 + 1.2, cw - 2.2, 0.006, 0.10, gold, 6, 0.1);
+      pushBox(G, arr, ccx, GY + 0.020, cr.z1 - 1.2, cw - 2.2, 0.006, 0.10, gold, 6, 0.1);
+      pushBox(G, arr, cr.x0 + 1.2, GY + 0.020, ccz, 0.10, 0.006, cd - 2.2, gold, 6, 0.1);
+      pushBox(G, arr, cr.x1 - 1.2, GY + 0.020, ccz, 0.10, 0.006, cd - 2.2, gold, 6, 0.1);
+      // 庭院中心装饰拼花圆环（围绕地标外侧）
+      pushTor(G, arr, ccx, GY + 0.024, ccz, 4.3, 0.05, gold, 0.2, 48);
+      pushTor(G, arr, ccx, GY + 0.024, ccz, 5.3, 0.035, [1.0, 0.56, 0.68], 0.2, 48);
+    });
+
+    // 所有圆形广场铺装（圆盘 + 金环镶边，顶面略高于车行道防 z-fighting）
+    CIRCLE_PLAZAS.forEach(function (cp, pi) {
+      pushCyl(G, arr, cp.x, GY + 0.004, cp.z, cp.r, cp.r, 0.024, [0.31, 0.28, 0.34], 0, 56, 0);
+      pushTor(G, arr, cp.x, GY + 0.031, cp.z, cp.r - 0.35, 0.05, gold, 0.22, 56);
+      if (pi % 2 === 1 || cp.r >= 16) pushTor(G, arr, cp.x, GY + 0.031, cp.z, cp.r * 0.62, 0.035, [1.0, 0.68, 0.32], 0.18, 48);
+    });
+
+    // 复古路灯网（主街 + 一环 + 二环双侧自动避障排布）
+    streetLampGlows = [];
     var streetLampPos = [];
-    for (var lz = -29; lz <= 29; lz += 5.6) {
-      if (Math.abs(lz) < 11.5) continue;
-      [-8.15, 8.15].forEach(function (lx) { streetLampPos.push([lx, lz]); });
-      [-8.15, 8.15].forEach(function (lz2) { streetLampPos.push([lz, lz2]); });
+    function lampSpotOk(x, z) {
+      if (!inWalk(x, z)) return false;
+      if (Math.hypot(x, z) < 13.8) return false;
+      for (var ci = 0; ci < COURTS.length; ci++) {
+        var cr = COURTS[ci];
+        if (x > cr.x0 - 1.3 && x < cr.x1 + 1.3 && z > cr.z0 - 1.3 && z < cr.z1 + 1.3) return false;
+      }
+      for (var pi = 0; pi < CIRCLE_PLAZAS.length; pi++) {
+        var cp = CIRCLE_PLAZAS[pi];
+        if (Math.hypot(x - cp.x, z - cp.z) < cp.r + 1.3) return false;
+      }
+      if (rectOverlap(x - 0.4, x + 0.4, z - 0.4, z + 0.4, 0.35, AABBS)) return false;
+      for (var li = 0; li < RIDDLE_LAMPS.length; li++) {
+        if (Math.hypot(x - RIDDLE_LAMPS[li].x, z - RIDDLE_LAMPS[li].z) < 1.7) return false;
+      }
+      for (var ei = 0; ei < streetLampPos.length; ei++) {
+        if (Math.hypot(x - streetLampPos[ei][0], z - streetLampPos[ei][1]) < 4.3) return false;
+      }
+      return true;
     }
+    // 候选灯位：主街（原 ±8.15 位置），一环/二环沿街两侧
+    var candLamps = [];
+    for (var lz = -29; lz <= 94.5; lz += 5.6) {
+      if (Math.abs(lz) < 11.5) continue;
+      candLamps.push([8.15, lz], [-8.15, lz], [lz, 8.15], [lz, -8.15]);
+    }
+    [RING1, RING2].forEach(function (rl, rli) {
+      var maxT = rli === 0 ? 51 : 84;
+      var offs = [rl - 8.15, rl + 8.15, -rl - 8.15, -rl + 8.15];
+      for (var t = -maxT; t <= maxT + 0.1; t += 6.4) {
+        offs.forEach(function (off) {
+          // 沿南北向街（x = off, z = t）与沿东西向街（x = t, z = off）两侧候选
+          candLamps.push([off, t], [t, off]);
+        });
+      }
+    });
+    candLamps.forEach(function (lp) {
+      if (lampSpotOk(lp[0], lp[1])) streetLampPos.push(lp);
+    });
     streetLampPos.forEach(function (lp) {
       var x = lp[0], z = lp[1];
-      // 注意东西街路灯杆别挡住灯谜灯柱：灯谜灯柱在 z=±5.5，路灯在 z=±8.15 互不冲突
       pushCyl(G, arr, x, GY + 0.015, z, 0.20, 0.14, 0.30, [0.25, 0.24, 0.30], 0, 10, 0);
       pushCyl(G, arr, x, GY + 0.315, z, 0.065, 0.05, 3.10, [0.20, 0.20, 0.26], 0, 8, 0);
-      pushCyl(G, arr, x, GY + 3.40, z, 0.22, 0.13, 0.42, [1.0, 0.82, 0.42], 0, 10, 0.85); // 发光灯罩
-      pushCyl(G, arr, x, GY + 3.82, z, 0.26, 0.02, 0.22, gold, 6, 10, 0.15); // 灯帽
+      pushCyl(G, arr, x, GY + 3.40, z, 0.22, 0.13, 0.42, [1.0, 0.82, 0.42], 0, 10, 0.85);
+      pushCyl(G, arr, x, GY + 3.82, z, 0.26, 0.02, 0.22, gold, 6, 10, 0.15);
       addCylCol(x, z, 0.24);
       streetLampGlows.push([x, GY + 3.62, z]);
     });
-
     // 2) 8 大店铺
     SHOPS.forEach(function (s) { buildShopGeo(G, arr, s); });
 
     // 3) 四座街口大牌坊
     GATES.forEach(function (g) { buildGateGeo(G, arr, g); });
-    // 牌坊外街口收尾红灯笼矮墙（挡住视觉尽头的虚空，形成闭合小镇感）
-    var endCaps = [[0, -34.6, 0], [0, 34.6, Math.PI], [34.6, 0, -Math.PI / 2], [-34.6, 0, Math.PI / 2]];
-    endCaps.forEach(function (ec) {
-      var M = G.m4Mul(G.m4Translate(ec[0], GY, ec[1]), G.m4RotY(ec[2]));
-      pushBoxMat(G, arr, M, 0, 0.45, 0, 17.0, 0.85, 0.35, [0.66, 0.12, 0.14], 0, 0);
-      pushBoxMat(G, arr, M, 0, 0.90, 0, 17.2, 0.08, 0.42, gold, 6, 0.2);
-      for (var k = -7; k <= 7; k += 2) {
-        pushSph(G, arr, k, 1.05, 0, 0.16, [1.0, 0.22, 0.14], 20, 0.2, 10, 8, 1.1, 1, 1, M);
-      }
-    });
+    // 内城牌坊不再封路：四条主街穿门直通外环大城！外环四侧各有庙会集市摊位。
+    STALLS.forEach(function (st) { buildStallGeo(G, arr, st); });
 
     // 4) 东街灯谜长廊（12 根立柱挑臂挂大灯笼 + 地面灯谜编号光圈）
     RIDDLE_LAMPS.forEach(function (L) {
       pushCyl(G, arr, L.x, GY, L.z, 0.24, 0.20, 0.32, [0.40, 0.40, 0.46], 0, 12, 0);
       pushCyl(G, arr, L.x, GY + 0.32, L.z, 0.13, 0.11, 3.15, [0.76, 0.14, 0.15], 0, 12, 0);
       // 挑臂伸向街心
-      pushBox(G, arr, L.x, GY + 3.38, (L.z + L.lz) / 2, 0.10, 0.10, Math.abs(L.lz - L.z) + 0.25, gold, 6, 0.1);
+      var armL = Math.hypot(L.lx - L.x, L.lz - L.z) + 0.25;
+      var alongX = Math.abs(L.lx - L.x) > Math.abs(L.lz - L.z);
+      pushBox(G, arr, (L.x + L.lx) / 2, GY + 3.38, (L.z + L.lz) / 2, alongX ? armL : 0.10, 0.10, alongX ? 0.10 : armL, gold, 6, 0.1);
       // 灯架下小基座圆环
       pushTor(G, arr, L.lx, GY + 0.025, L.lz, 0.55, 0.03, gold, 0.2, 24);
     });
@@ -14770,35 +15416,61 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
       }
     })();
 
-    // 7) 四周小镇万家灯火背景民居群（四象限外侧天际线，不可进入不挡视线内街）
+    // 7) 外城四座大牌坊与 8 大全新主题地标雕塑
+    OUTER_GATES.forEach(function (g) { buildGateGeo(G, arr, g); });
+    PLAZA_SPOTS.forEach(function (p) { buildPlazaLandmarkGeo(G, arr, p); });
+
+    // 外环广场对角景观花坛灯柱点缀（只放在枢纽圆广场对角线，不挡主路直行）
+    CIRCLE_PLAZAS.forEach(function (cp, cpi) {
+      if (cp.r < 13.5 || cp.r > 14.6 || Math.abs(cp.x) < 1 && Math.abs(cp.z) < 1) return;
+      if (cpi >= 16) return; // 外城门广场留给大牌坊与广场空地
+      var d = cp.r * 0.68;
+      [[-d, -d], [d, -d], [-d, d], [d, d]].forEach(function (o) {
+        var fx = cp.x + o[0], fz = cp.z + o[1];
+        if (boxHitsCyls(fx - 0.7, fx + 0.7, fz - 0.7, fz + 0.7, 0.3)) return;
+        pushCyl(G, arr, fx, GY + 0.01, fz, 0.78, 0.86, 0.62, [0.62, 0.58, 0.62], 0, 14, 0);
+        pushSph(G, arr, fx, GY + 0.88, fz, 0.68, [0.26, 0.60, 0.30], 23, 0.05, 12, 10, 1, 0.75, 1);
+        buildLanternGeo(G, arr, fx, GY + 1.95, fz, 0.24, [1.0, 0.22, 0.14], null);
+        pushCyl(G, arr, fx, GY + 1.2, fz, 0.035, 0.03, 0.62, gold, 0, 6, 0.1);
+        addCylCol(fx, fz, 0.86);
+      });
+    });
+
+    // 8) 城外环形金顶红墙栏（半径 113.4m 闭合外城视觉边界，内圈可行走半径最大 110m，永不挡路）
     (function () {
-      var rng = seededRand(202601);
-      var wallCols = [[0.66, 0.60, 0.54], [0.58, 0.52, 0.48], [0.72, 0.64, 0.52], [0.52, 0.56, 0.62]];
-      var roofCols = [[0.24, 0.28, 0.38], [0.42, 0.18, 0.20], [0.20, 0.32, 0.42], [0.30, 0.24, 0.32]];
-      for (var qx = -1; qx <= 1; qx += 2) {
-        for (var qz = -1; qz <= 1; qz += 2) {
-          for (var ix = 0; ix < 4; ix++) {
-            for (var iz = 0; iz < 4; iz++) {
-              var bx = qx * (16.8 + ix * 5.6 + (rng() - 0.5) * 1.0);
-              var bz = qz * (16.8 + iz * 5.6 + (rng() - 0.5) * 1.0);
-              var hw = 3.4 + rng() * 1.2, hd = 3.4 + rng() * 1.2, hh = 3.4 + rng() * 3.6;
-              var wc = wallCols[(ix + iz) % 4], rc = roofCols[(ix * 2 + iz) % 4];
-              pushBox(G, arr, bx, GY + hh / 2, bz, hw, hh, hd, wc, 0, 0);
-              // 屋顶四棱台（用窄顶圆柱 4 边形模拟歇山顶）
-              var rgeo = G.buildCylinderGeo(0, 0, 0, Math.max(hw, hd) * 0.78, 0.25, 1.5, rc, 0, 4, 0);
-              var rm = G.m4Mul(G.m4Translate(bx, GY + hh, bz), G.m4RotY(Math.PI / 4));
-              G.appendTransformed(arr, rgeo, rm);
-              // 暖窗发光小窗（朝街心的两面）
-              var winN = Math.max(1, Math.floor(hh / 1.6));
-              for (var wn = 0; wn < winN; wn++) {
-                var wy = GY + 1.0 + wn * 1.55;
-                if (wy > GY + hh - 0.6) continue;
-                pushBox(G, arr, bx - Math.sign(bx) * (hw / 2 + 0.02), wy, bz - 0.6, 0.06, 0.62, 0.62, [1.0, 0.78, 0.38], 0, 0.55);
-                pushBox(G, arr, bx - Math.sign(bx) * (hw / 2 + 0.02), wy, bz + 0.7, 0.06, 0.62, 0.62, [1.0, 0.78, 0.38], 0, 0.55);
-                pushBox(G, arr, bx, wy, bz - Math.sign(bz) * (hd / 2 + 0.02), 0.62, 0.62, 0.06, [1.0, 0.78, 0.38], 0, 0.55);
-              }
-            }
-          }
+      var wallR = 127.5, N = 128;
+      for (var wi = 0; wi < N; wi++) {
+        var wa = wi / N * Math.PI * 2;
+        var wx = Math.cos(wa) * wallR, wz = Math.sin(wa) * wallR;
+        var Mw = G.m4Mul(G.m4Translate(wx, GY, wz), G.m4RotY(-wa));
+        pushBoxMat(G, arr, Mw, 0, 0.55, 0, 5.6, 1.05, 0.42, [0.62, 0.12, 0.14], 0, 0);
+        pushBoxMat(G, arr, Mw, 0, 1.12, 0, 5.7, 0.10, 0.52, gold, 6, 0.15);
+        if (wi % 5 === 0) buildLanternGeo(G, arr, wx * 0.992, GY + 1.85, wz * 0.992, 0.24, [1.0, 0.2, 0.14], null);
+      }
+    })();
+
+    // 9) 城外万家灯火城市天际线环（半径 120~140m 不可进入区，点亮整座不夜城背景）
+    (function () {
+      var rng = seededRand(20261227);
+      var wallCols = [[0.62, 0.56, 0.52], [0.54, 0.50, 0.48], [0.68, 0.60, 0.50], [0.48, 0.52, 0.62]];
+      var roofCols = [[0.22, 0.26, 0.36], [0.40, 0.16, 0.20], [0.20, 0.30, 0.42]];
+      for (var bi = 0; bi < 60; bi++) {
+        var ba = bi / 60 * Math.PI * 2 + (rng() - 0.5) * 0.02;
+        var br = 145.0 + (bi % 2) * 8.0 + rng() * 4.0;
+        var bx = Math.cos(ba) * br, bz = Math.sin(ba) * br;
+        var hw = 5.2 + rng() * 2.2, hd = 5.0 + rng() * 2.0, hh = 9.0 + rng() * 13.0;
+        var wc = wallCols[bi % 4], rc = roofCols[bi % 3];
+        pushBox(G, arr, bx, GY + hh / 2, bz, hw, hh, hd, wc, 0, 0);
+        var rgeo = G.buildCylinderGeo(0, 0, 0, Math.max(hw, hd) * 0.76, 0.25, 2.2, rc, 0, 4, 0);
+        var rm = G.m4Mul(G.m4Translate(bx, GY + hh, bz), G.m4RotY(Math.PI / 4));
+        G.appendTransformed(arr, rgeo, rm);
+        // 朝向城心的暖黄灯火窗
+        var faceM = G.m4Mul(G.m4Translate(bx, GY, bz), G.m4RotY(Math.atan2(-bx, -bz)));
+        var rows = Math.floor(hh / 2.2);
+        for (var wr = 0; wr < rows; wr++) {
+          [-1.4, 0, 1.4].forEach(function (ox) {
+            pushBoxMat(G, arr, faceM, ox, 1.5 + wr * 2.1, hd / 2 + 0.03, 0.72, 0.95, 0.06, [1.0, 0.78, 0.38], 0, 0.65);
+          });
         }
       }
     })();
@@ -14902,6 +15574,7 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
     }
     if (!dynVBOs.carousel) dynVBOs.carousel = ctx.createVBO(buildCarouselTopLocal(G));
     if (!dynVBOs.wheelDisc) dynVBOs.wheelDisc = ctx.createVBO(buildWheelDiscLocal(G));
+    if (!dynVBOs.ferrisWheel) dynVBOs.ferrisWheel = ctx.createVBO(buildFerrisWheelLocal(G));
     if (!dynVBOs.ringPrev) {
       var arp = [];
       pushTor(G, arp, 0, 0, 0, 0.25, 0.022, [0.28, 1.0, 0.55], 0.8, 30);
@@ -14989,6 +15662,7 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
     // 2) 灯谜 12 盏大灯笼（答对点亮变金灯）
     for (var li = 0; li < RIDDLE_LAMPS.length; li++) {
       var L = RIDDLE_LAMPS[li];
+      if (Math.hypot(st.x - L.lx, st.z - L.lz) > 95) continue;
       var topY = GY + L.ly;
       G.drawVBO(riddleLit[L.idx] ? lampLitVBO : lampUnlitVBO, G.m4Translate(L.lx, topY, L.lz), 0.14, null);
       if (riddleLit[L.idx]) {
@@ -15041,6 +15715,12 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
     // 立架在 (11.6, 10.15)，圆面朝 -X 朝向大街（局部 +Z 旋转到 -X → ry = -PI/2）
     var wm = G.m4Mul(G.m4Translate(11.6, GY + 1.85, 10.15), G.m4Mul(G.m4RotY(-Math.PI / 2), G.m4RotZ(wAng)));
     G.drawVBO(dynVBOs.wheelDisc, wm, 0.1, null);
+
+    // 4.5) 东北二环转角「星河摩天轮」大轮盘缓缓转动（12 颗发光观景舱）
+    if (dynVBOs.ferrisWheel && Math.hypot(st.x - 80, st.z - (-80)) < 140) {
+      var fm = G.m4Mul(G.m4Translate(80, GY + 6.66, -80), G.m4Mul(G.m4RotY(-0.6), G.m4RotZ(tnow * 0.26)));
+      G.drawVBO(dynVBOs.ferrisWheel, fm, 0.12, null);
+    }
 
     // 5) 娃娃机橱窗里的彩色玩偶与动态机械爪（在娃娃机店门口橱窗展台）
     (function () {
@@ -15147,6 +15827,7 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
     activeBoxes.forEach(function (b) {
       var key = b.round + '_' + b.bid;
       if (openedBoxMap[key]) return;
+      if (Math.hypot(st.x - b.x, st.z - b.z) > 95) return;
       var by = GY + 0.55 + Math.sin(tnow * 2.4 + b.bid) * 0.12;
       G.drawVBO(dynVBOs.starBox, G.m4Mul(G.m4Translate(b.x, by, b.z), G.m4Mul(G.m4RotY(tnow * 1.5 + b.bid), G.m4Scale(1, 1, 1))), 0.18, null);
     });
@@ -15353,6 +16034,7 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
     function distPrio(wx, wz) { return Math.hypot(st.x - wx, st.z - wz); }
 
     SHOPS.forEach(function (s) {
+      if (s.zone && distPrio(s.x, s.z) > 60) return;
       var html = '<span class="tl-main">' + s.icon + ' ' + esc(s.name) + '</span><span class="tl-sub">' + esc(s.sub) + '</span>';
       pushCand('shop_' + s.id, 'tl-shop', html, s.signX, GY + 3.62, s.signZ, 10 + distPrio(s.x, s.z) * 0.3, (function (id) {
         return function () { openShop(id); };
@@ -15366,6 +16048,20 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
       pushCand('lm_' + lm.id, 'tl-lm-pill', html, lm.x, GY + lm.labelY, lm.z, 22 + distPrio(lm.x, lm.z) * 0.35, (function (id) {
         return function () { openLandmark(id); };
       })(lm.id), 152, 30);
+    });
+    PLAZA_SPOTS.forEach(function (p) {
+      var d = distPrio(p.x, p.z);
+      if (d > 78) return;
+      var html = '<span class="tl-lm">' + p.icon + ' ' + esc(p.name) + '</span>';
+      pushCand('plaza_' + p.id, 'tl-lm-pill', html, p.x, GY + p.labelY, p.z, 16 + d * 0.3, (function (pp) {
+        return function () { openTownPlaza(pp, false); };
+      })(p), 152, 30);
+    });
+    OUTER_GATES.forEach(function (g, gi) {
+      var d = distPrio(g.x, g.z);
+      if (d > 80) return;
+      var bx = g.x + Math.sin(g.ry) * 0.48, bz = g.z + Math.cos(g.ry) * 0.48;
+      pushCand('ogate_' + gi, 'tl-gate', '<span>' + g.icon + ' ' + esc(g.title) + '</span>', bx, GY + 7.35, bz, 6 + gi * 0.1, function () { openTownHome('map'); }, 150, 32);
     });
     GATES.forEach(function (g, gi) {
       var gy = GY + 7.35;
@@ -15498,51 +16194,145 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
   function getMMOSt() { return (global.FestMMO && global.FestMMO._st) ? global.FestMMO._st : null; }
 
   // 星币福袋雨（虚拟货币福利雨，全房间各自点击自己屏幕上的福袋抢星币，不碰真钱红包！）
+  // 星币福袋雨（虚拟货币福利雨，全房间各自点击自己屏幕上的福袋抢星币，不碰真钱红包！）
+  // 彻底修复版：JS requestAnimationFrame 按真实时间戳驱动下落（不依赖 CSS animationend），
+  // 内联完整定位与触控样式（热区 54x62 好戳）、pointer/touch/mouse 三重事件+done 防重、
+  // 抢到即时加星币并飘 +N 金字、剩余时间不足自动接续、绝不因 body class 卡死后续场次。
+  var activeCoinRains = [];
   function dropCoinRain(durSec, count) {
-    if (doc.body.classList.contains('town-coin-raining')) return;
-    doc.body.classList.add('town-coin-raining');
+    durSec = Number(durSec) || 8;
+    count = Math.max(8, Number(count) || 22);
+    var nowM = nowMs();
+    for (var i = activeCoinRains.length - 1; i >= 0; i--) {
+      if (activeCoinRains[i].ended || activeCoinRains[i].until <= nowM - 3000) activeCoinRains.splice(i, 1);
+    }
+    var live = activeCoinRains.length ? activeCoinRains[activeCoinRains.length - 1] : null;
+    if (live && (live.until - nowM) > 3200) {
+      // 已有一场热闹的雨：加时并追加福袋，不另起图层遮挡
+      live.until = Math.min(nowM + 15000, live.until + Math.round(durSec * 1000 * 0.8));
+      live.spawnTotal = Math.min(live.spawned + 70, live.spawnTotal + Math.round(count * 0.8));
+      toast('🧧 星币福袋雨加时啦！接着戳福袋赢星币！');
+      return true;
+    }
+
+    var inst = {
+      born: nowM, until: nowM + durSec * 1000, durMs: durSec * 1000,
+      spawned: 0, spawnTotal: count, caught: 0, earned: 0, items: [], ended: false, lastDing: 0
+    };
+    activeCoinRains.push(inst);
     var layer = doc.createElement('div');
     layer.className = 'town-coin-rain-layer';
+    layer.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:9755;overflow:hidden;';
     doc.body.appendChild(layer);
-    var spawned = 0, caught = 0, earned = 0, ended = false;
+    inst.layer = layer;
     var bar = doc.createElement('div');
     bar.className = 'town-rain-tip';
+    bar.style.cssText = 'position:fixed;left:50%;bottom:184px;transform:translateX(-50%);z-index:9765;pointer-events:none;background:linear-gradient(135deg,rgba(190,26,34,0.95),rgba(118,10,26,0.95));color:#ffeaa6;border:1.5px solid rgba(255,214,106,0.92);border-radius:999px;padding:8px 15px;font-size:12.5px;font-weight:700;white-space:nowrap;box-shadow:0 6px 22px rgba(0,0,0,0.5),0 0 16px rgba(255,180,40,0.3);max-width:92vw;overflow:hidden;text-overflow:ellipsis;';
     layer.appendChild(bar);
-    function updTip() { bar.textContent = '🧧 星币福袋雨！快戳落下的福袋！已抢到 ' + caught + ' 个（+' + earned + ' 星币）'; }
-    updTip();
-    var iv = setInterval(function () {
-      if (ended) return;
-      if (spawned >= count) { clearInterval(iv); return; }
-      spawned++;
+    inst.bar = bar;
+    inst.updTip = function () {
+      bar.textContent = '🧧 星币福袋雨！快戳福袋 · 已抢 ' + inst.caught + ' 个（+' + inst.earned + ' 星币）';
+    };
+    inst.updTip();
+
+    function spawnOne(preFrac) {
       var el = doc.createElement('div');
-      el.className = 'town-falling-coin';
-      var val = [3, 5, 6, 8, 10][Math.floor(Math.random() * 5)];
+      el.className = 'town-coin-drop town-falling-coin';
+      var val = [4, 5, 6, 8, 10, 12, 16][Math.floor(Math.random() * 7)];
       el.textContent = '🧧';
-      el.style.left = (5 + Math.random() * 86) + 'vw';
-      el.style.animationDuration = (2.4 + Math.random() * 1.5) + 's';
-      var done = false;
-      function grab(e) {
-        if (e) { e.preventDefault(); e.stopPropagation(); }
-        if (done || ended) return;
-        done = true;
-        caught++; earned += val;
+      el.style.cssText = 'position:fixed!important;left:0;top:0;width:62px;height:70px;display:flex;align-items:center;justify-content:center;font-size:38px;line-height:1;border-radius:15px;background:linear-gradient(160deg,#ff5a4e,#c91420);border:2px solid rgba(255,222,112,0.96);box-shadow:0 6px 16px rgba(0,0,0,0.42),0 0 14px rgba(255,196,48,0.48);pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;animation:none!important;transition:none;will-change:transform;';
+      var vw = window.innerWidth || 390;
+      var xBase = (0.07 + Math.random() * 0.86) * vw;
+      var fallMs = (3.4 + Math.random() * 1.8) * 1000;
+      var initFrac = (typeof preFrac === 'number') ? preFrac : (Math.random() * 0.04);
+      var item = { el: el, x: xBase, born: nowMs() - fallMs * initFrac, fallMs: fallMs, val: val, done: false, phase: Math.random() * 6.28 };
+      var grab = function (e) {
+        if (e) { if (e.cancelable !== false && e.preventDefault) { try { e.preventDefault(); } catch (eP) {} } if (e.stopPropagation) e.stopPropagation(); }
+        if (item.done || inst.ended) return;
+        item.done = true;
+        inst.caught++; inst.earned += val;
         addCoins(val, '星币福袋雨');
+        inst.updTip();
+        var tD = nowMs();
+        if (tD - inst.lastDing > 95) { inst.lastDing = tD; playDing(); }
+        var winH = window.innerHeight || 700;
+        var prog = Math.min(1, (nowMs() - item.born) / item.fallMs);
+        var cy = -78 + prog * (winH + 130);
+        var cx = item.x - 31 + Math.sin(prog * 6.5 + item.phase) * 16;
         el.textContent = '+' + val;
-        el.classList.add('grabbed');
-        updTip();
-        setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 450);
-      }
-      el.addEventListener('pointerdown', grab);
-      el.addEventListener('animationend', function () { if (!done) { done = true; if (el.parentNode) el.parentNode.removeChild(el); } });
+        el.style.background = 'none'; el.style.border = 'none'; el.style.boxShadow = 'none';
+        el.style.fontSize = '28px'; el.style.fontWeight = '900'; el.style.color = '#ffe66d';
+        el.style.textShadow = '0 2px 6px rgba(0,0,0,0.85),0 0 12px rgba(255,190,40,0.85)';
+        el.style.pointerEvents = 'none';
+        el.style.transform = 'translate3d(' + Math.round(cx) + 'px,' + Math.round(cy - 44) + 'px,0) scale(1.25)';
+        el.style.transition = 'opacity 0.5s ease-out, transform 0.5s ease-out';
+        el.style.opacity = '0';
+        setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 520);
+      };
+      el.addEventListener('pointerdown', grab, { passive: false });
+      el.addEventListener('touchstart', grab, { passive: false });
+      el.addEventListener('mousedown', grab);
       layer.appendChild(el);
-    }, Math.max(200, (durSec * 1000) / count));
-    setTimeout(function () {
-      ended = true;
-      clearInterval(iv);
-      doc.body.classList.remove('town-coin-raining');
-      if (layer.parentNode) layer.parentNode.removeChild(layer);
-      banner('🧧 星币福袋雨结束！你一共抢到 ' + caught + ' 个福袋，收获 ' + earned + ' 星币！');
-    }, durSec * 1000 + 4200);
+      inst.items.push(item);
+      itInitPos(item);
+    }
+    function itInitPos(it) {
+      var prog = Math.min(0.95, Math.max(0, (nowMs() - it.born) / it.fallMs));
+      var winH = window.innerHeight || 700;
+      var y = -78 + prog * (winH + 130);
+      var x = it.x - 31 + Math.sin(prog * 6.5 + it.phase) * 16;
+      it.el.style.transform = 'translate3d(' + Math.round(x) + 'px,' + Math.round(y) + 'px,0)';
+    }
+    // 开场立刻预撒 8 个福袋在屏幕顶部到 1/5 高度错落分布，打开就能戳，绝不空屏干等
+    for (var pi0 = 0; pi0 < 8; pi0++) {
+      spawnOne(0.015 + (pi0 / 8) * 0.20);
+      inst.spawned++;
+    }
+    inst.updTip();
+
+    function tick() {
+      if (inst.ended) return;
+      var tN = nowMs(), winH = window.innerHeight || 700;
+      if (tN < inst.until && inst.spawned < inst.spawnTotal) {
+        var interval = Math.max(120, inst.durMs / inst.spawnTotal);
+        var due = Math.min(inst.spawnTotal, Math.floor((tN - inst.born) / interval) + 1);
+        var burst = 0;
+        while (inst.spawned < due && burst < 10) { spawnOne(); inst.spawned++; burst++; }
+      }
+      var keep = [];
+      for (var k = 0; k < inst.items.length; k++) {
+        var it = inst.items[k];
+        if (it.done) continue;
+        var prog = (tN - it.born) / it.fallMs;
+        if (prog >= 1) {
+          it.done = true;
+          if (it.el.parentNode) it.el.parentNode.removeChild(it.el);
+          continue;
+        }
+        var y = -78 + prog * (winH + 130);
+        var x = it.x - 31 + Math.sin(prog * 6.5 + it.phase) * 16;
+        var rot = Math.sin(prog * 5.2 + it.phase) * 14;
+        it.el.style.transform = 'translate3d(' + Math.round(x) + 'px,' + Math.round(y) + 'px,0) rotate(' + rot.toFixed(1) + 'deg)';
+        keep.push(it);
+      }
+      inst.items = keep;
+      if (tN >= inst.until + 4500 || (tN >= inst.until && inst.spawned >= inst.spawnTotal && inst.items.length === 0)) {
+        inst.ended = true;
+        if (!activeCoinRains.length) doc.body.classList.remove('town-coin-raining');
+        var ai = activeCoinRains.indexOf(inst);
+        if (ai >= 0) {
+          activeCoinRains.splice(ai, 1);
+          if (!activeCoinRains.length) doc.body.classList.remove('town-coin-raining');
+        }
+        if (layer.parentNode) layer.parentNode.removeChild(layer);
+        banner('🧧 星币福袋雨结束！你抢到 ' + inst.caught + ' 个福袋，收获 +' + inst.earned + ' 星币！');
+        return;
+      }
+      inst.raf = requestAnimationFrame(tick);
+    }
+    doc.body.classList.add('town-coin-raining');
+    inst.raf = requestAnimationFrame(tick);
+    return true;
   }
 
   /* ---------------- 星盒确定性场次与心愿池能量 ---------------- */
@@ -15561,7 +16351,10 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
     for (var j = pool.length - 1; j > 0; j--) {
       var k = Math.floor(rand() * (j + 1)), tmp = pool[j]; pool[j] = pool[k]; pool[k] = tmp;
     }
-    activeBoxes = pool.slice(0, 8).map(function (idx) {
+    var innerPool = [], outerPool = [];
+    pool.forEach(function (idx) { if (idx < 16) innerPool.push(idx); else outerPool.push(idx); });
+    var chosen = innerPool.slice(0, 5).concat(outerPool.slice(0, 9));
+    activeBoxes = chosen.map(function (idx) {
       var sp = BOX_SPOTS[idx];
       return { bid: idx, x: sp.x, z: sp.z, where: sp.where, round: r };
     });
@@ -15613,8 +16406,9 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
         // 达到 100 触发心愿成真庆典（只由广播发起者结算星币或全员各自触发一次同 op 庆典）
         wishEnergy = 20;
         banner('⛲ 星愿成真！心愿池能量满溢，星币福袋雨降临！');
+        try { closeModal(true); closeDock(); } catch (eW) {}
         localFireworks(8);
-        dropCoinRain(8, 20);
+        dropCoinRain(10, 34);
       }
     } else if (k === 'treat_tanghulu') {
       // 请全街吃糖葫芦：每人一份（包括发起人由本地立即分发走到这里）
@@ -15670,7 +16464,7 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
       localSkyLanterns(Number(m.n) || 5);
     } else if (k === 'coinrain') {
       banner('🧧 ' + (isMe ? '你' : nick) + ' 为大家唤来了星币福袋雨！');
-      dropCoinRain(8, 22);
+      dropCoinRain(9, 32);
     } else if (k === 'party') {
       partyUntil = nowMs() + (Number(m.dur) || 20000);
       partyStart = nowMs();
@@ -16121,6 +16915,10 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
         try { global.FestPlay.setMode('tp'); } catch (e) {}
       }
     }
+    try {
+      var fixed = resolveTownCollision(x, z, x, z);
+      if (fixed && inWalk(fixed.x, fixed.z) && Math.hypot(fixed.x - x, fixed.z - z) < 3.5) { x = fixed.x; z = fixed.z; }
+    } catch (eFix) {}
     stMMO.x = x; stMMO.z = z;
     stMMO.tx = x; stMMO.tz = z;
     stMMO.jumpY = 0; stMMO.vy = 0;
@@ -16128,13 +16926,43 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
     if (global.FestPlay) {
       var P = global.FestPlay._internal;
       if (P) {
-        if (camYaw != null) P.yaw = camYaw;
-        else if (ry != null) P.yaw = ry;
+        if (camYaw != null || ry != null) {
+          var wantY = (camYaw != null ? camYaw : ry);
+          var chosenY = wantY;
+          try {
+            var gyy = baseGY(), tyy = gyy + 1.0;
+            var deltas = [0, 10, -10, 20, -20, 32, -32, 45, -45, 60, -60];
+            for (var di = 0; di < deltas.length; di++) {
+              var cy2 = wantY + deltas[di] * Math.PI / 180;
+              var sY = Math.sin(cy2), cY = Math.cos(cy2);
+              var ok = true;
+              var eList = [0.34, 0.56, 0.85];
+              for (var ei2 = 0; ei2 < eList.length; ei2++) {
+                var ee = eList[ei2];
+                var ex2 = x - sY * Math.cos(ee) * TP_FIXED_DIST, ez2 = z - cY * Math.cos(ee) * TP_FIXED_DIST;
+                var ey2 = gyy + 0.14 + Math.sin(ee) * TP_FIXED_DIST;
+                var spotBackClean = function (bx2, bz2) {
+                  for (var ai2 = 0; ai2 < AABBS.length; ai2++) {
+                    var bb = AABBS[ai2];
+                    if (bx2 > bb.x0 - 1.5 && bx2 < bb.x1 + 1.5 && bz2 > bb.z0 - 1.5 && bz2 < bb.z1 + 1.5) return false;
+                  }
+                  return true;
+                };
+                if (isTownSightClear(ex2, ey2, ez2, x, tyy, z) && isCamSpotClean(ex2, ez2) && spotBackClean(ex2, ez2) && spotBackClean(ex2 - sY * 2.4, ez2 - cY * 2.4)) { ok = true; break; }
+                ok = false;
+              }
+              if (ok) { chosenY = cy2; break; }
+            }
+          } catch (eCY) {}
+          P.yaw = chosenY;
+          if (camYaw != null) stMMO.ry = chosenY;
+        }
         P.anchor = null; P.eCur = null;
         P.dist = 5.4;
       }
     }
     stMMO.tx = x; stMMO.tz = z;
+    try { sendPosImmediate(); } catch (eSP) {}
   }
 
   // 获取当前在线玩家列表（含 uid/nick/x/z/dist）
@@ -16171,14 +16999,51 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
     }).join('') + '</div>';
     var content = '';
     if (tab === 'map') {
-      content =
-        '<div class="town-map-wrap"><canvas id="townMapCanvas" width="440" height="440"></canvas></div>' +
-        '<div class="town-muted small">💡 点任意店铺/地标直接传送，点好友图标传送到 TA 身边！绿点是你。绿点是你。</div>' +
-        '<div class="town-sec-title">🏪 快捷直达（8 大店铺 · 4 大广场地标）</div>' +
-        '<div class="town-grid-2">' +
-        SHOPS.map(function (s) { return '<button type="button" class="town-btn-card" data-goshop="' + s.id + '"><b>' + s.icon + ' ' + s.name + '</b><small>' + s.sub + '</small></button>'; }).join('') +
-        LANDMARKS.map(function (l) { return '<button type="button" class="town-btn-card alt" data-golm="' + l.id + '"><b>' + l.icon + ' ' + l.name + '</b><small>' + l.sub + '</small></button>'; }).join('') +
-        '</div>';
+      var grp = window.__townMapGrp || 'all';
+      content = '<div class="town-map-wrap" style="display:block"><canvas id="townMapCanvas" width="640" height="640" style="width:100%;border-radius:14px;display:block;background:#0d1322"></canvas></div>' +
+        '<div style="display:flex;gap:8px;margin-top:8px;width:100%">' +
+          '<button type="button" class="town-mini-btn gold" data-mapview="full" style="flex:1;padding:9px 10px;font-size:13px">🏙 全城总览</button>' +
+          '<button type="button" class="town-mini-btn" data-mapview="near" style="flex:1;padding:9px 10px;font-size:13px">🔍 内城近景</button>' +
+        '</div>' +
+        '<p class="town-muted small" style="margin-top:6px">💡 点店铺色块、广场图标、好友金点，或直接点大街路面，都能瞬间传送/开玩！</p>';
+
+      var GRP_DEF = [
+        { k: 'all', name: '✨ 精选必去' },
+        { k: 'inner', name: '🏮 内城老店(8)' },
+        { k: 'court', name: '🏡 四大庭院(8)' },
+        { k: 'e_ring', name: '🍢 东环(4)' },
+        { k: 'w_ring', name: '🪁 西环(4)' },
+        { k: 's_ring', name: '🧧 南环(4)' },
+        { k: 'n_ring', name: '🧨 北环(4)' },
+        { k: 'plaza', name: '🎡 8大新广场' },
+        { k: 'near_land', name: '🎠 内城广场' }
+      ];
+      content += '<div class="town-card-box"><b>🚀 全城快捷直达（共 32 店 + 20 大广场地标）</b>' +
+        '<div class="town-chips" style="margin-top:8px">' +
+          GRP_DEF.map(function (g) { return '<button type="button" class="town-chip' + (grp === g.k ? ' active' : '') + '" data-tpgrp="' + g.k + '">' + g.name + '</button>'; }).join('') +
+        '</div><div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:7px">';
+
+      var itemsHtml = '';
+      function shopChip(s, tag) {
+        return '<button type="button" class="town-chip" data-goshop="' + s.id + '" style="font-size:12px;padding:7px 10px">' + s.icon + ' ' + esc(MAP_SHORT[s.id] || s.name) + (tag ? '<small style="opacity:.65;margin-left:3px">·' + tag + '</small>' : '') + '</button>';
+      }
+      if (grp === 'all') {
+        // 精选：8 大新广场 + 内城 8 老店 + 每庭院代表新店
+        PLAZA_SPOTS.forEach(function (p) { itemsHtml += '<button type="button" class="town-chip" data-gotplaza="' + p.id + '" style="font-size:12px;padding:7px 10px">' + p.icon + ' ' + esc(p.name.slice(0, 6)) + '</button>'; });
+        SHOPS.filter(function (s) { return !s.zone; }).forEach(function (s) { itemsHtml += shopChip(s, '内城'); });
+        SHOPS.filter(function (s) { return s.zone === 'court'; }).slice(0, 4).forEach(function (s) { itemsHtml += shopChip(s, '庭院'); });
+      } else if (grp === 'plaza') {
+        PLAZA_SPOTS.forEach(function (p) { itemsHtml += '<button type="button" class="town-chip" data-gotplaza="' + p.id + '" style="font-size:12px;padding:7px 10px">' + p.icon + ' ' + esc(p.name) + '</button>'; });
+      } else if (grp === 'near_land') {
+        LANDMARKS.forEach(function (lm) { itemsHtml += '<button type="button" class="town-chip" data-golm="' + lm.id + '" style="font-size:12px;padding:7px 10px">' + lm.icon + ' ' + esc(lm.name) + '</button>'; });
+      } else {
+        var zName = { inner: '内城', court: '庭院', e_ring: '东环', w_ring: '西环', s_ring: '南环', n_ring: '北环' }[grp] || '';
+        SHOPS.filter(function (s) {
+          if (grp === 'inner') return !s.zone;
+          return s.zone === grp;
+        }).forEach(function (s) { itemsHtml += shopChip(s, grp === 'court' ? s.zoneName.replace('庭院', '').slice(0, 3) : (s.game ? ({ reflex: '手速', sum10: '算术', fortune: '抽签', memory: '翻牌', bargain: '砍价', gacha: '扭蛋', rps: '猜拳', lantern: '天灯' }[s.game] || '') : '')); });
+      }
+      content += itemsHtml + '</div></div>';
     } else if (tab === 'social') {
       var friends = onlineFriends();
       content = '<div class="town-card-box">' +
@@ -16214,10 +17079,33 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
         btn.addEventListener('click', function () { openTownHome(btn.getAttribute('data-ttab')); });
       });
       if (tab === 'map') {
-        bindMapCanvas($('townMapCanvas'));
+        var cv = $('townMapCanvas');
+        cv.__fullView = (window.__townMapFull !== false);
+        bindMapCanvas(cv);
         bodyEl.querySelectorAll('[data-goshop]').forEach(function (b) { b.addEventListener('click', function () { openShop(b.getAttribute('data-goshop'), true); }); });
         bodyEl.querySelectorAll('[data-golm]').forEach(function (b) { b.addEventListener('click', function () { openLandmark(b.getAttribute('data-golm'), true); }); });
-        drawTownMap($('townMapCanvas'));
+        bodyEl.querySelectorAll('[data-gotplaza]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var pid = b.getAttribute('data-gotplaza');
+            PLAZA_SPOTS.forEach(function (p) { if (p.id === pid) openTownPlaza(p, true); });
+          });
+        });
+        bodyEl.querySelectorAll('[data-tpgrp]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            window.__townMapGrp = b.getAttribute('data-tpgrp');
+            openTownHome('map');
+          });
+        });
+        bodyEl.querySelectorAll('[data-mapview]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var isNear = b.getAttribute('data-mapview') === 'near';
+            window.__townMapFull = !isNear;
+            cv.__fullView = !isNear;
+            drawTownMap(cv);
+            playDing();
+          });
+        });
+        drawTownMap(cv);
       }
       if (tab === 'social') {
         bindSocialTab(bodyEl);
@@ -16237,21 +17125,24 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
 
   function renderHelpHtml() {
     return '<div class="town-help-list">' +
-      '<div class="town-card-box"><b>✨ 欢迎来到联机节日商业街小镇！</b><p class="town-muted small">地图扩大到原来的 6 倍：中心星愿广场保留烟花台和星愿树，南北两条大街共 8 家主题店铺，东街是灯谜灯会长廊，西街是旋转木马与花街生活巷，四个内街角还有许愿池、星光舞台、广场舞池和导览亭！</p></div>' +
+      '<div class="town-card-box"><b>✨ 欢迎来到「星河不夜城」联机大商业街！</b><p class="town-muted small">全城面积扩大到最初的近 <b>15 倍</b>（约 2.9 万平方米可逛区域）：内城经典十字街与星愿广场、东南西北四座牌坊直通外环；<b>一环街 + 二环外环街</b>纵横成网，四座开放主题庭院、20 个圆形广场、四座外城大牌坊与城外万家灯火天际线连成一片！</p></div>' +
+      '<div class="town-card-box"><b>🏪 32 家主题店铺 + 20 个广场地标</b><ul class="town-ul">' +
+        '<li><b>内城 8 老店</b>：糖葫芦熬糖、奶茶手摇、套圈、幸运大转盘、霓裳变装、抓娃娃、时光邮局、福气杂货铺（有福气红包雨！）</li>' +
+        '<li><b>四大庭院 8 新店</b>：东北醒狮庭院（酥皮饼/围炉茶）、西北冰雪庭院（棉花糖/热可可）、东南锦鲤庭院（折扇/云锦丝绸）、西南桃花庭院（汉服/糖果）</li>' +
+        '<li><b>一环二环走廊 16 新店</b>：关东煮、风铃、电玩城、阳春面、纸鸢、孔明天灯、博戏棋社、烟花行、青花瓷、龙井茶等，各有专属小游戏：手速反应、文曲星凑数、摇签祈福、翻牌对对碰、年货砍价、扭蛋机、猜拳擂台、放天灯！</li>' +
+        '<li><b>8 大新主题地标</b>：🦁醒狮贺岁台（击鼓）、❄️冰雪水晶塔（召唤星雪）、🐟锦鲤好运池（喂鲤抽好运）、🌸十里桃花林（系红绳许愿）、🎡星河摩天轮（缓缓转动的高空观景抽奖）、🗼星河灯塔（点亮全街烟花）、🏮万灯天街（三题快答）、🎪马戏狂欢帐篷（限时戳气球）！</li>' +
+      '</ul></div>' +
       '<div class="town-card-box"><b>🪙 星币怎么赚？（虚拟货币，不是真钱红包）</b><ul class="town-ul">' +
         '<li>每天首次进联机大厅领 <b>30 星币</b>逛街基金，新客送 <b>80 星币</b>启动金</li>' +
-        '<li>🍡 熬糖火候、🧋 手速摇茶、⭕ 套圈、🧸 抓娃娃、🎡 大转盘都能赢星币</li>' +
-        '<li>🏮 东街猜对灯谜点亮一盏 +15，12 盏全亮全街每人 +25！</li>' +
-        '<li>🎤 上舞台表演别人给你捧场你得星币；去给别人鼓掌打 Call 你也赚星币</li>' +
-        '<li>💌 邮局给好友捎话、祈福心愿墙写心愿被点赞都得星币</li>' +
-        '<li>✨ 街头每一轮隐藏 8 枚发光「星盒」，找到开启得 18~88 星币</li>' +
-        '<li>💃 发起全街广场舞派对、⛲ 许愿池心愿满额触发「星币福袋雨」大家抢星币</li>' +
+        '<li>32 家店铺小游戏都能赚星币；多数新店每天前几次免费玩，之后小额门票防刷</li>' +
+        '<li>🏮 全街 <b>28 盏灯谜宫灯</b>（内街 12 + 二环外街 16）：猜对一盏点亮 +15，点亮满 12 盏全街每人 +25！</li>' +
+        '<li>✨ 全街每一轮隐藏 <b>14 枚</b>发光「星盒」（内城 5 枚 + 外环庭院 9 枚，小地图附近会闪 ✨），单枚得 18~88 星币</li>' +
+        '<li>🧧 <b>星币福袋雨</b>：在「福气杂货铺」花 45 星币请全街一起戳福袋，或心愿池能量满 100 自动触发！福袋落下时<b>直接用手点福袋</b>，戳中一个立刻得 4~16 星币！</li>' +
       '</ul></div>' +
       '<div class="town-card-box"><b>🎮 第三人称与动作</b><ul class="town-ul">' +
-        '<li>镜头自动跟在人物身后，距离<b>固定 5.4 米不可缩放</b>（捏合/滚轮均不会缩放）</li>' +
-        '<li>左下摇杆走动，推方向时人物大转弯镜头自动跟到背后；单指滑屏可自由看四周</li>' +
-        '<li>右下角「动作」面板有 12 种真骨骼动作：拜年、挥手、跳舞、转圈、天灯、比心、鼓掌、拥抱、碰拳、干饭、喝奶茶、坐下</li>' +
-        '<li>穿上 3D 配饰（皇冠/兔耳/锦鲤帽/财神帽/魔法棒）全房间玩家都能实时看到</li>' +
+        '<li>镜头自动跟在人物身后，距离<b>固定（不可缩放、不开放旋转）</b>，推左下摇杆就能逛街（摇杆往上推人物就往屏幕前方走）</li>' +
+        '<li>点左下「动作」按钮可跳舞、比心、鼓掌、转圈、鞠躬，和朋友在街头一起整活</li>' +
+        '<li>🗺️ 点右上「导览 / 地图」可看全城总览与内城近景，点任意店铺、广场或路面瞬间传送！</li>' +
       '</ul></div>' +
     '</div>';
   }
@@ -16463,110 +17354,8 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
   }
 
   /* ---------------- 实时小地图 Canvas 绘制 ---------------- */
-  function drawTownMap(canvas) {
-    if (!canvas || !canvas.getContext) return;
-    var ctx = canvas.getContext('2d');
-    var W = canvas.width, H = canvas.height;
-    ctx.clearRect(0, 0, W, H);
-    // 深色地图底
-    ctx.fillStyle = '#0f1526';
-    ctx.fillRect(0, 0, W, H);
-    var scale = W / 76; // 覆盖 -38..38 米
-    function mx(x) { return W / 2 + x * scale; }
-    function mz(z) { return H / 2 + z * scale; }
-
-    // 可行走十字与广场底色
-    ctx.fillStyle = '#28314a';
-    ctx.beginPath(); ctx.arc(mx(0), mz(0), WALK_R_CENTER * scale, 0, Math.PI * 2); ctx.fill();
-    ctx.fillRect(mx(-WALK_HALF_ST), mz(-WALK_END), WALK_HALF_ST * 2 * scale, WALK_END * 2 * scale);
-    ctx.fillRect(mx(-WALK_END), mz(-WALK_HALF_ST), WALK_END * 2 * scale, WALK_HALF_ST * 2 * scale);
-
-    // 星愿树中心
-    ctx.beginPath(); ctx.arc(mx(0), mz(0), 4.0 * scale, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255, 205, 90, 0.22)'; ctx.fill();
-    ctx.fillStyle = '#ffd76e'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('✨星愿', mx(0), mz(0));
-    if (global.__SCENE_KIND === 'dragon_boat') ctx.fillText('🐉', mx(0), mz(0));
-
-    // 8 店铺块（可点击热区存起来）
-    canvas.__hotspots = [];
-    SHOPS.forEach(function (s) {
-      var px = mx(s.x), pz = mz(s.z), w = 50, h = 22;
-      ctx.fillStyle = s.id === 'lucky' || s.id === 'claw' ? 'rgba(186, 48, 78, 0.88)' : 'rgba(168, 40, 42, 0.86)';
-      ctx.strokeStyle = 'rgba(255, 214, 120, 0.85)'; ctx.lineWidth = 1.2;
-      roundRectPath(ctx, px - w / 2, pz - h / 2, w, h, 6); ctx.fill(); ctx.stroke();
-      var shortNames = { tanghulu: '糖葫芦', milktea: '奶茶', rings: '套圈', wheel: '转盘', dress: '变装', claw: '娃娃机', post: '邮局', lucky: '杂货' };
-      ctx.fillStyle = '#fff3d4'; ctx.font = 'bold 10.5px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(s.icon + ' ' + (shortNames[s.id] || s.name.slice(0, 2)), px, pz + 0.5);
-      canvas.__hotspots.push({ x0: px - 25, z0: pz - 12, w: 50, h: 24, cb: function () { openShop(s.id, true); } });
-    });
-    LANDMARKS.forEach(function (lm) {
-      var px = mx(lm.x), pz = mz(lm.z);
-      ctx.beginPath(); ctx.arc(px, pz, 12, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(40, 120, 160, 0.78)'; ctx.fill();
-      ctx.strokeStyle = '#7fd8ff'; ctx.stroke();
-      ctx.font = '14px sans-serif'; ctx.fillText(lm.icon, px, pz - 1);
-      ctx.font = '9px sans-serif'; ctx.fillStyle = '#dff6ff'; ctx.fillText(lm.name.slice(0, 3), px, pz + 19);
-      canvas.__hotspots.push({ x0: px - 16, z0: pz - 18, w: 32, h: 40, cb: function () { openLandmark(lm.id, true); } });
-    });
-    // 灯谜街 12 盏灯
-    RIDDLE_LAMPS.forEach(function (L) {
-      ctx.beginPath(); ctx.arc(mx(L.lx), mz(L.lz), 3.4, 0, Math.PI * 2);
-      ctx.fillStyle = riddleLit[L.idx] ? '#ffd24d' : '#ff5555';
-      ctx.fill();
-    });
-    ctx.fillStyle = 'rgba(255, 224, 150, 0.85)'; ctx.font = '10px sans-serif';
-    ctx.fillText('🏮灯谜长廊', mx(21), mz(0));
-    ctx.fillText('🌸花街生活巷', mx(-21), mz(0));
-
-    // 隐藏星盒（仅显示已发现的：距离自己 14m 内的小提示在地图上以闪烁金星标出）
-    var stMMO = getMMOSt();
-    activeBoxes.forEach(function (b) {
-      if (openedBoxMap[b.round + '_' + b.bid]) return;
-      var dNear = stMMO ? Math.hypot(stMMO.x - b.x, stMMO.z - b.z) : 999;
-      if (dNear <= 16) {
-        ctx.fillStyle = '#ffe45e'; ctx.font = '12px sans-serif';
-        ctx.fillText('✨', mx(b.x), mz(b.z));
-      }
-    });
-
-    // 好友位置与点击传送热区
-    if (stMMO && stMMO.peers) {
-      var nowM = nowMs();
-      Object.keys(stMMO.peers).forEach(function (uid) {
-        var p = stMMO.peers[uid];
-        if (!p || nowM - p.lastSeen > 12000) return;
-        var px = mx(p.x), pz = mz(p.z);
-        ctx.beginPath(); ctx.arc(px, pz, 6.5, 0, Math.PI * 2);
-        ctx.fillStyle = '#ffca3a'; ctx.fill();
-        ctx.strokeStyle = '#3a2200'; ctx.lineWidth = 1.5; ctx.stroke();
-        ctx.fillStyle = '#ffe8a0'; ctx.font = '10px sans-serif';
-        ctx.fillText(p.nick.slice(0, 4), px, pz - 12);
-        (function (pp, label) {
-          canvas.__hotspots.push({ x0: px - 14, z0: pz - 14, w: 28, h: 28, cb: function () { teleportPlayer(pp.x + 1.2, pp.z + 0.8); closeModal(); toast('🚀 传送到 ' + label + ' 身边啦！'); } });
-        })(p, p.nick || '好友');
-      });
-    }
-
-    // 我的位置（醒目的青白方向点 + 头顶视角扇形）
-    if (stMMO) {
-      var px2 = mx(stMMO.x), pz2 = mz(stMMO.z);
-      var ang = (global.FestPlay && global.FestPlay._internal && global.FestPlay._internal.mode === 'tp') ? global.FestPlay._internal.yaw : (stMMO.ry || 0);
-      ctx.beginPath();
-      ctx.moveTo(px2, pz2);
-      ctx.arc(px2, pz2, 26, Math.PI / 2 - ang - 0.48, Math.PI / 2 - ang + 0.48);
-      ctx.closePath();
-      ctx.fillStyle = 'rgba(110, 255, 190, 0.22)'; ctx.fill();
-
-      ctx.beginPath(); ctx.arc(px2, pz2, 7.5, 0, Math.PI * 2);
-      ctx.fillStyle = '#3ef2b0'; ctx.fill();
-      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke();
-      ctx.fillStyle = '#6effc4'; ctx.font = 'bold 11px sans-serif';
-      ctx.fillText('📍我', px2, pz2 + 16);
-    }
-  }
-
   function roundRectPath(ctx, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
     ctx.beginPath();
     ctx.moveTo(x + r, y);
     ctx.lineTo(x + w - r, y);
@@ -16578,6 +17367,181 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
     ctx.lineTo(x, y + r);
     ctx.quadraticCurveTo(x, y, x + r, y);
     ctx.closePath();
+  }
+  var MAP_SHORT = {
+    tanghulu: '糖葫芦', milktea: '奶茶', rings: '套圈', wheel: '转盘', dress: '变装', claw: '娃娃机', post: '邮局', lucky: '杂货',
+    court_burger: '酥皮饼', court_tea: '围炉茶', court_snow: '棉花糖', court_cocoa: '可可屋', court_fan: '折扇坊', court_silk: '丝绸庄', court_hanfu: '汉服馆', court_candy: '糖果铺',
+    e_ring1_a: '关东煮', e_ring1_b: '风铃铺', e_ring2_a: '电玩城', e_ring2_b: '舒芙蕾',
+    w_ring1_a: '阳春面', w_ring1_b: '纸鸢坊', w_ring2_a: '天灯坊', w_ring2_b: '博戏社',
+    s_ring1_a: '糕点铺', s_ring1_b: '饰品阁', s_ring2_a: '年货包', s_ring2_b: '大橘铺',
+    n_ring1_a: '烟花行', n_ring1_b: '龙井茶', n_ring2_a: '青花瓷', n_ring2_b: '许愿铺'
+  };
+  function drawTownMap(canvas, forceFull) {
+    if (!canvas || !canvas.getContext) return;
+    if (typeof forceFull === 'boolean') canvas.__fullView = forceFull;
+    var full = canvas.__fullView !== false; // 默认全城总览
+    var ctx = canvas.getContext('2d');
+    var W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = full ? '#0d1322' : '#0f1526';
+    ctx.fillRect(0, 0, W, H);
+    var range = full ? 236 : 76;
+    var scale = W / range;
+    canvas.__mapScale = scale;
+    function mx(x) { return W / 2 + x * scale; }
+    function mz(z) { return H / 2 + z * scale; }
+
+    canvas.__hotspots = [];
+    // 可行走街区底色（主十字 + 一环 + 二环 + 四庭院 + 圆广场）
+    ctx.fillStyle = full ? '#252e46' : '#28314a';
+    ctx.strokeStyle = 'rgba(255,210,110,0.26)'; ctx.lineWidth = 1;
+    // 主十字 ±96
+    ctx.fillRect(mx(-8.85), mz(-96), 17.7 * scale, 192 * scale);
+    ctx.fillRect(mx(-96), mz(-8.85), 192 * scale, 17.7 * scale);
+    [-RING1, RING1].forEach(function (c) {
+      ctx.fillRect(mx(c - 8.85), mz(-88), 17.7 * scale, 176 * scale);
+      ctx.fillRect(mx(-88), mz(c - 8.85), 176 * scale, 17.7 * scale);
+    });
+    [-RING2, RING2].forEach(function (c) {
+      ctx.fillRect(mx(c - 8.85), mz(-88), 17.7 * scale, 176 * scale);
+      ctx.fillRect(mx(-88), mz(c - 8.85), 176 * scale, 17.7 * scale);
+    });
+    // 城外墙金线（近景略过外圈）
+    if (full) {
+      ctx.strokeStyle = 'rgba(255,200,90,0.55)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(mx(0), mz(0), 127.5 * scale, 0, Math.PI * 2); ctx.stroke();
+      OUTER_GATES.forEach(function (g) {
+        ctx.fillStyle = '#ffcf6b'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(g.icon, mx(g.x * 1.04), mz(g.z * 1.04) + 4);
+      });
+    }
+    COURTS.forEach(function (cr) {
+      ctx.fillStyle = 'rgba(92,74,108,0.85)';
+      ctx.fillRect(mx(cr.x0), mz(cr.z0), (cr.x1 - cr.x0) * scale, (cr.z1 - cr.z0) * scale);
+      ctx.strokeStyle = 'rgba(255,200,120,0.35)'; ctx.strokeRect(mx(cr.x0), mz(cr.z0), (cr.x1 - cr.x0) * scale, (cr.z1 - cr.z0) * scale);
+    });
+    CIRCLE_PLAZAS.forEach(function (cp) {
+      ctx.beginPath(); ctx.arc(mx(cp.x), mz(cp.z), cp.r * scale, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(38, 46, 70, 0.96)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(255,206,110,0.45)'; ctx.lineWidth = 1.2; ctx.stroke();
+    });
+
+    // 星愿中心
+    ctx.beginPath(); ctx.arc(mx(0), mz(0), Math.max(6, 6.2 * scale), 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255, 205, 90, 0.28)'; ctx.fill();
+    ctx.fillStyle = '#ffd76e'; ctx.font = 'bold ' + (full ? 11 : 12) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('✨', mx(0), mz(0));
+
+    // 32 家店铺色块与热区（全图用小胶囊避免互相遮挡，近景显示完整名字）
+    SHOPS.forEach(function (s) {
+      var px = mx(s.x), pz = mz(s.z);
+      var isIn = !s.zone;
+      if (full) {
+        var w = 24, h = 16;
+        ctx.fillStyle = isIn ? 'rgba(192, 46, 52, 0.95)' : (s.zone === 'court' ? 'rgba(138, 68, 165, 0.94)' : 'rgba(42, 104, 164, 0.94)');
+        ctx.strokeStyle = 'rgba(255, 216, 120, 0.85)'; ctx.lineWidth = 1;
+        roundRectPath(ctx, px - w / 2, pz - h / 2, w, h, 4); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fff6dc'; ctx.font = '10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(s.icon, px, pz + 0.5);
+        canvas.__hotspots.push({ x0: px - 13, z0: pz - 10, w: 26, h: 20, cb: (function (ss) { return function () { openShop(ss.id, true); }; })(s) });
+      } else {
+        if (Math.abs(s.x) > 37 || Math.abs(s.z) > 37) return;
+        var w2 = 48, h2 = 22;
+        ctx.fillStyle = isIn ? 'rgba(168, 40, 42, 0.90)' : 'rgba(116, 62, 148, 0.90)';
+        ctx.strokeStyle = 'rgba(255, 214, 120, 0.85)'; ctx.lineWidth = 1.2;
+        roundRectPath(ctx, px - w2 / 2, pz - h2 / 2, w2, h2, 6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fff3d4'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(s.icon + (MAP_SHORT[s.id] || s.name.slice(0, 3)), px, pz + 0.5);
+        canvas.__hotspots.push({ x0: px - 25, z0: pz - 12, w: 50, h: 24, cb: (function (ss) { return function () { openShop(ss.id, true); }; })(s) });
+      }
+    });
+
+    // 8 大新建地标广场（图标+名字，可直接点开玩法或传送）
+    PLAZA_SPOTS.forEach(function (p) {
+      var px = mx(p.x), pz = mz(p.z);
+      if (!full && (Math.abs(px - W / 2) > W / 2 - 20 || Math.abs(pz - H / 2) > H / 2 - 20)) return;
+      ctx.beginPath(); ctx.arc(px, pz, full ? 11.5 : 13.5, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(14, 132, 158, 0.98)'; ctx.fill();
+      ctx.strokeStyle = '#7fe8ff'; ctx.lineWidth = 1.3; ctx.stroke();
+      ctx.font = (full ? 12 : 15) + 'px sans-serif'; ctx.fillText(p.icon, px, pz - (full ? 6 : 3));
+      ctx.font = 'bold ' + (full ? 9.5 : 10) + 'px sans-serif'; ctx.fillStyle = '#c9f5ff';
+      ctx.fillText(p.name.slice(0, full ? 4 : 4), px, pz + (full ? 10 : 15));
+      canvas.__hotspots.push({ x0: px - 16, z0: pz - 16, w: 32, h: 34, cb: (function (pp) { return function () { openTownPlaza(pp, true); }; })(p) });
+    });
+
+    if (!full) {
+      LANDMARKS.forEach(function (lm) {
+        var px = mx(lm.x), pz = mz(lm.z);
+        ctx.beginPath(); ctx.arc(px, pz, 12, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(40, 120, 160, 0.78)'; ctx.fill();
+        ctx.strokeStyle = '#7fd8ff'; ctx.stroke();
+        ctx.font = '14px sans-serif'; ctx.fillText(lm.icon, px, pz - 1);
+        ctx.font = '9px sans-serif'; ctx.fillStyle = '#dff6ff'; ctx.fillText(lm.name.slice(0, 3), px, pz + 19);
+        canvas.__hotspots.push({ x0: px - 16, z0: pz - 18, w: 32, h: 40, cb: (function (ll) { return function () { openLandmark(ll.id, true); }; })(lm) });
+      });
+      ctx.fillStyle = 'rgba(255, 224, 150, 0.85)'; ctx.font = '10px sans-serif';
+      ctx.fillText('🏮灯谜长廊', mx(21), mz(0));
+      ctx.fillText('🌸花街生活巷', mx(-21), mz(0));
+    }
+
+    // 28 盏灯谜灯点
+    RIDDLE_LAMPS.forEach(function (L) {
+      ctx.beginPath(); ctx.arc(mx(L.lx), mz(L.lz), full ? 2.4 : 3.4, 0, Math.PI * 2);
+      ctx.fillStyle = riddleLit[L.idx] ? '#ffd24d' : '#ff6464';
+      ctx.fill();
+    });
+
+    // 附近星盒金星提示
+    var stMMO = getMMOSt();
+    activeBoxes.forEach(function (b) {
+      if (openedBoxMap[b.round + '_' + b.bid]) return;
+      var dNear = stMMO ? Math.hypot(stMMO.x - b.x, stMMO.z - b.z) : 999;
+      if (dNear <= (full ? 22 : 16)) {
+        ctx.fillStyle = '#ffe45e'; ctx.font = '12px sans-serif';
+        ctx.fillText('✨', mx(b.x), mz(b.z));
+      }
+    });
+
+    // 好友位置（点金点传送到 TA 身边）
+    if (stMMO && stMMO.peers) {
+      var nowM = nowMs();
+      Object.keys(stMMO.peers).forEach(function (uid) {
+        var p = stMMO.peers[uid];
+        if (!p || nowM - p.lastSeen > 12000) return;
+        var px = mx(p.x), pz = mz(p.z);
+        ctx.beginPath(); ctx.arc(px, pz, 6.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffca3a'; ctx.fill();
+        ctx.strokeStyle = '#3a2200'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = '#ffe8a0'; ctx.font = '10px sans-serif';
+        ctx.fillText((p.nick || '友').slice(0, 4), px, pz - 12);
+        canvas.__hotspots.push({ x0: px - 14, z0: pz - 14, w: 28, h: 28, cb: (function (pp, label) {
+          return function () { teleportPlayer(pp.x + 1.2, pp.z + 0.8); closeModal(); toast('🚀 传送到 ' + label + ' 身边啦！'); };
+        })(p, p.nick || '好友') });
+      });
+    }
+
+    // 我的位置（青白方向扇形 + 圆点）
+    if (stMMO) {
+      var px2 = mx(stMMO.x), pz2 = mz(stMMO.z);
+      var ang = (global.FestPlay && global.FestPlay._internal && global.FestPlay._internal.mode === 'tp') ? global.FestPlay._internal.yaw : (stMMO.ry || 0);
+      ctx.beginPath();
+      ctx.moveTo(px2, pz2);
+      ctx.arc(px2, pz2, 24, Math.PI / 2 - ang - 0.48, Math.PI / 2 - ang + 0.48);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(110, 255, 190, 0.22)'; ctx.fill();
+      ctx.beginPath(); ctx.arc(px2, pz2, 7.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#3ef2b0'; ctx.fill();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.fillStyle = '#6effc4'; ctx.font = 'bold 11px sans-serif';
+      ctx.fillText('📍我', px2, pz2 + 15);
+    }
+    // 角落图例
+    if (full) {
+      ctx.fillStyle = 'rgba(10,16,30,0.82)'; roundRectPath(ctx, 8, H - 28, W - 16, 21, 6); ctx.fill();
+      ctx.font = '10.5px sans-serif'; ctx.fillStyle = '#ffe6ab'; ctx.textAlign = 'left';
+      ctx.fillText('🔴内城8店  🟣庭院新店  🔵走廊24店  🩵地标广场  🟡好友', 16, H - 17);
+      ctx.textAlign = 'center';
+    }
   }
 
   function bindMapCanvas(canvas) {
@@ -16594,19 +17558,19 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
         if (x >= h.x0 && x <= h.x0 + h.w && y >= h.z0 && y <= h.z0 + h.h) { h.cb(); return; }
       }
       // 点空白可行走区域直接走过去/传送过去（点击移动非常爽快！）
-      var scale = canvas.width / 76;
+      var scale = canvas.width / (canvas.__fullView === false ? 76 : 236);
       var wx = (x - canvas.width / 2) / scale, wz = (y - canvas.height / 2) / scale;
       if (inWalk(wx, wz)) {
         var c = resolveTownCollision(wx, wz, wx, wz);
         if (inWalk(c.x, c.z) && Math.hypot(wx, wz) > 2.6) {
-          teleportPlayer(c.x, c.z, Math.atan2(c.x - wx, c.z - wz));
+          teleportPlayer(c.x, c.z, Math.atan2(c.x - wx, c.z - wz) + Math.PI);
           closeModal();
           toast('🚀 已传送到地图所选位置');
         } else {
           toast('该位置靠近树干或建筑，请选大街或店铺空地～');
         }
       } else {
-        toast('小镇外的居民区暂不开放进入，点街上位置传送～');
+        toast('城外未开放区域暂不通行，点发光街道、庭院或广场就能直接传送～');
       }
     });
   }
@@ -16618,13 +17582,15 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
    * ===================================================================== */
   function openShop(id, fromMap) {
     ensureTownDOM();
+    var sMeta = null;
+    SHOPS.forEach(function (s) { if (s.id === id) sMeta = s; });
     if (!profile || profile.coins == null) profile.coins = 80;
     var stMMO = getMMOSt();
     if (stMMO && stMMO.inRoom) {
       // 第一次进店领 30 星币逛街基金（每日一次）
       ensureDailyGift();
       // 若玩家距离该店超过 26 米且非地图主动传送打开，提示已经帮你带到门口
-      var sMeta = null;
+      sMeta = null;
       SHOPS.forEach(function (s) { if (s.id === id) sMeta = s; });
       if (sMeta && fromMap) {
         // 传送到店门前方 1.6m，面朝店铺，镜头在身后看店面 + 弹玩法
@@ -16641,6 +17607,1052 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
     if (id === 'claw') return openClawShop();
     if (id === 'post') return openPostShop();
     if (id === 'lucky') return openLuckyShop();
+    if (sMeta) return openExtShop(sMeta);
+    toast('这家店还在装修中～去旁边看看其他店铺吧！');
+  }
+
+
+  /* ========================================================================
+   * 🎉 大城新商业与广场玩法库（24 家新店 + 8 大主题广场地标专属玩法）
+   * ======================================================================== */
+  var miniCdMap = {};
+  function cdLeftSec(key, sec) {
+    var t = nowMs();
+    var u = miniCdMap[key] || 0;
+    return u > t ? Math.ceil((u - t) / 1000) : 0;
+  }
+  function touchCd(key, sec) { miniCdMap[key] = nowMs() + sec * 1000; }
+
+  function todayPlayCount(key) {
+    if (!profile.extPlay) profile.extPlay = {};
+    var tk = todayKey();
+    var rec = profile.extPlay[key];
+    if (!rec || rec.d !== tk) return 0;
+    return Number(rec.n) || 0;
+  }
+  function bumpTodayPlay(key) {
+    if (!profile.extPlay) profile.extPlay = {};
+    profile.extPlay[key] = { d: todayKey(), n: todayPlayCount(key) + 1 };
+    saveProfile();
+  }
+  // 每日前 freeN 次免费，之后收 cost 星币门票；成功返回 true（已扣币或免费并已计次）
+  function enterMiniGame(meta, key, freeN, cost) {
+    var cnt = todayPlayCount(key);
+    if (cnt >= freeN) {
+      if (!spendCoins(cost, meta.name + '游玩')) return false;
+    }
+    bumpTodayPlay(key);
+    return true;
+  }
+  function playGateInfo(meta, key, freeN, cost) {
+    var cnt = todayPlayCount(key), left = Math.max(0, freeN - cnt);
+    return left > 0 ? ('今日免费剩余 <b>' + left + '</b> / ' + freeN + ' 次') : ('免费次数已用完 · 本场门票 <b>' + cost + ' 星币</b>');
+  }
+  function laterDom(fn, ms, rootId) {
+    var id = setTimeout(function () { if (!rootId || $(rootId)) { try { fn(); } catch (e) {} } }, ms);
+    addUITimer(id);
+    return id;
+  }
+  function everyDom(fn, ms, rootId) {
+    var id = setInterval(function () { if (!rootId || $(rootId)) { try { fn(); } catch (e) {} } else { clearInterval(id); } }, ms);
+    addUITimer(id);
+    return id;
+  }
+  function shuffleArr(arr, rnd) {
+    var a = arr.slice(), r = rnd || Math.random;
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(r() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function extUnlockCos(cid) {
+    if (profile.cosOwned.indexOf(cid) < 0) profile.cosOwned.push(cid);
+    profile.cos = cid;
+    saveProfile();
+    try { wearCos(cid, false); } catch (eW) {}
+    try { netSend({ k: 'cosPreview', cos: cid, op: makeOp() }); } catch (eN) {}
+  }
+  function extUnlockTitle(tid) {
+    if (profile.titleOwned.indexOf(tid) < 0) profile.titleOwned.push(tid);
+    profile.title = tid;
+    saveProfile();
+    try { sendPosImmediate(); } catch (eS) {}
+  }
+  function extPartyFx(sec, why) {
+    try { localFireworks(sec || 5); } catch (eF) {}
+    netSend({ k: 'fxrain', sec: sec || 5, why: why || '' });
+  }
+
+  // 8 大新店玩法统一分发
+  function openExtShop(sMeta, fromMap) {
+    var tp = null;
+    if (fromMap) {
+      var px = sMeta.doorX + sMeta.fx * 1.4, pz = sMeta.doorZ + sMeta.fz * 1.4;
+      var faceRy = Math.atan2(sMeta.x - px, sMeta.z - pz);
+      tp = { x: px, z: pz, ry: faceRy, yaw: faceRy };
+    }
+    var g = sMeta.game;
+    if (g === 'reflex') return extGameReflex(sMeta, tp);
+    if (g === 'sum10') return extGameSum(sMeta, tp);
+    if (g === 'fortune') return extGameFortune(sMeta, tp);
+    if (g === 'memory') return extGameMemory(sMeta, tp);
+    if (g === 'bargain') return extGameBargain(sMeta, tp);
+    if (g === 'gacha') return extGameGacha(sMeta, tp);
+    if (g === 'rps') return extGameRps(sMeta, tp);
+    if (g === 'lantern') return extGameLantern(sMeta, tp);
+    toast('店主正在备新货，去隔壁转转吧～');
+  }
+
+  // 1) 手速反应王（reflex）
+  function extGameReflex(sMeta, tp) {
+    var key = 'reflex_' + sMeta.id;
+    function renderMenu(msg) {
+      var html = '<div class="town-shop-hero" style="background:linear-gradient(135deg,rgba(235,70,40,.32),rgba(255,196,60,.18))">' +
+        '<div class="tsh-icon">' + sMeta.icon + '</div><div><b>' + esc(sMeta.name) + '</b><p>' + esc(sMeta.sub) + ' · 老板喊你拼手速！</p></div></div>' +
+        '<div class="town-card-box"><b>⚡ 闪电手速挑战（共 5 轮）</b>' +
+        '<p class="town-muted small">变<span style="color:#5eff88;font-weight:700">绿灯</span>的瞬间立刻戳大按钮！红灯偷跑本轮作废。平均越快星币越多！</p>' +
+        '<div class="town-muted small" style="margin:6px 0">' + playGateInfo(sMeta, key, 3, 4) + '</div>' +
+        '<button type="button" class="town-act-btn primary" id="extReflexStart">⚡ 开始手速挑战</button>' +
+        '<div class="town-result-box" id="extGameMsg">' + (msg || '') + '</div></div>';
+      openModal(sMeta.icon + ' ' + sMeta.name, html, function () {
+        $('extReflexStart').addEventListener('click', function () {
+          if (!enterMiniGame(sMeta, key, 3, 4)) return;
+          runRounds();
+        });
+      }, { teleportTo: tp });
+    }
+    function runRounds() {
+      var round = 0, times = [], state = 'idle', tGreen = 0, guard = null;
+      var html = '<div class="town-card-box ext-center"><b id="rfRound">第 1 / 5 轮</b>' +
+        '<div class="ext-reflex-pad" id="rfPad" style="margin:14px auto;width:196px;height:196px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;user-select:none;touch-action:manipulation;background:linear-gradient(145deg,#b91c24,#6e0c12);border:4px solid rgba(255,210,100,.75);box-shadow:0 10px 30px rgba(0,0,0,.45);">' +
+        '<div style="font-size:46px" id="rfEmoji">🍡</div><div style="font-size:20px;font-weight:800;margin-top:8px;color:#ffe9a8" id="rfLabel">准备…</div></div>' +
+        '<p class="town-muted small" id="rfHint">出现绿色「快戳！」时用最快速度点它！</p>' +
+        '<div id="rfList" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px"></div></div>';
+      openModal('⚡ 闪电手速挑战', html, function () {
+        var pad = $('rfPad'), lbl = $('rfLabel'), emo = $('rfEmoji'), rnd = $('rfRound'), hint = $('rfHint'), list = $('rfList');
+        function showList() {
+          list.innerHTML = times.map(function (t, i) {
+            return '<span class="town-tag-free" style="font-size:11px">' + (i + 1) + '. ' + (t === 0 ? '偷跑' : t + 'ms') + '</span>';
+          }).join('');
+        }
+        function nextRound() {
+          if (round >= 5) return finish();
+          round++;
+          rnd.textContent = '第 ' + round + ' / 5 轮';
+          state = 'wait';
+          pad.style.background = 'linear-gradient(145deg,#b91c24,#6e0c12)';
+          emo.textContent = '⏳'; lbl.textContent = '等绿灯…';
+          hint.textContent = '忍住别戳！变绿再动手！';
+          var delay = 900 + Math.random() * 2000;
+          laterDom(function () {
+            if (state !== 'wait') return;
+            state = 'green';
+            tGreen = nowMs();
+            pad.style.background = 'linear-gradient(145deg,#22c55e,#0f7a35)';
+            emo.textContent = '⚡'; lbl.textContent = '快戳！！';
+            hint.textContent = '就是现在！！戳它！';
+          }, delay, 'rfPad');
+        }
+        function finish() {
+          clearTimeout(guard);
+          var valid = times.filter(function (x) { return x > 0; });
+          var avg = valid.length ? Math.round(valid.reduce(function (a, b) { return a + b; }, 0) / valid.length) : 999;
+          var gain = avg < 235 ? 34 : (avg < 305 ? 24 : (avg < 410 ? 15 : 7));
+          addCoins(gain, sMeta.name + '手速挑战');
+          var rank = avg < 235 ? '闪电神手⚡' : (avg < 305 ? '眼疾手快🔥' : (avg < 410 ? '稳健小吃货😋' : '悠闲慢摇派🍵'));
+          $('rfHint').innerHTML = '🏆 <b style="color:#ffe07a;font-size:16px">' + rank + '</b><br>有效平均 <b>' + (avg === 999 ? '—' : avg) + ' ms</b> · 奖励 <b style="color:#ffe07a">+' + gain + ' 星币</b>';
+          lbl.textContent = '+' + gain + ' 币'; emo.textContent = '🏆';
+          pad.style.background = 'linear-gradient(145deg,#c98b1a,#7c4d06)';
+          playDing();
+          if (avg < 235) extPartyFx(5, '⚡ 有街友在「' + sMeta.name + '」拿下 ' + avg + 'ms 闪电神手纪录！');
+          var again = doc.createElement('button');
+          again.type = 'button'; again.className = 'town-act-btn'; again.style.marginTop = '10px';
+          again.textContent = '🔁 再来一轮（' + (todayPlayCount(key) < 3 ? '免费' : '4星币') + '）';
+          again.addEventListener('click', function () {
+            if (!enterMiniGame(sMeta, key, 3, 4)) return;
+            round = 0; times = []; showList(); nextRound();
+          });
+          $('rfList').parentNode.appendChild(again);
+        }
+        pad.addEventListener('pointerdown', function (e) {
+          if (e.preventDefault) e.preventDefault();
+          if (state === 'wait') {
+            state = 'early'; times.push(0); showList();
+            emo.textContent = '❌'; lbl.textContent = '偷跑啦！';
+            hint.textContent = '红灯不能抢跑哦，准备下一轮…';
+            playDing();
+            laterDom(nextRound, 1100, 'rfPad');
+          } else if (state === 'green') {
+            state = 'done'; var ms = Math.max(1, Math.round(nowMs() - tGreen));
+            times.push(ms); showList();
+            emo.textContent = ms < 250 ? '⚡' : '👍'; lbl.textContent = ms + ' ms';
+            hint.textContent = ms < 250 ? '好快！闪电附体！' : '不错，继续加油！';
+            playDing();
+            laterDom(nextRound, 950, 'rfPad');
+          }
+        });
+        nextRound();
+      }, { teleportTo: tp });
+    }
+    renderMenu('');
+  }
+
+  // 2) 文曲星凑目标（sum10）
+  function extGameSum(sMeta, tp) {
+    var key = 'sum_' + sMeta.id;
+    var TARGETS = [10, 12, 15, 18, 20];
+    var level = 0, sel = [], cards = [], timerLeft = 0, locked = false, earnedSoFar = 0;
+    var REWARDS = [0, 6, 12, 20, 32, 50];
+
+    function genCards(target) {
+      // 保证必有解：先选 k(2~3) 个 1~9 之和等于 target，再补到 5 张
+      for (var attempt = 0; attempt < 80; attempt++) {
+        var k = (target >= 15 ? 3 : (Math.random() < 0.5 ? 2 : 3));
+        var a = [];
+        for (var i = 0; i < k; i++) a.push(1 + Math.floor(Math.random() * 9));
+        // 调整到和恰好为 target（每张限 1~9）
+        var guard = 0;
+        while (a.reduce(function (x, y) { return x + y; }, 0) !== target && guard++ < 200) {
+          var sum = a.reduce(function (x, y) { return x + y; }, 0);
+          var idx = Math.floor(Math.random() * a.length);
+          if (sum < target && a[idx] < 9) a[idx]++;
+          else if (sum > target && a[idx] > 1) a[idx]--;
+        }
+        if (a.reduce(function (x, y) { return x + y; }, 0) === target && a.every(function (x) { return x >= 1 && x <= 9; })) {
+          while (a.length < 5) a.push(1 + Math.floor(Math.random() * 9));
+          return shuffleArr(a);
+        }
+      }
+      return [1, 2, 3, 4, 5];
+    }
+    function renderIntro(msg) {
+      var html = '<div class="town-shop-hero" style="background:linear-gradient(135deg,rgba(44,120,210,.32),rgba(255,200,60,.16))">' +
+        '<div class="tsh-icon">' + sMeta.icon + '</div><div><b>' + esc(sMeta.name) + '</b><p>' + esc(sMeta.sub) + ' · 文曲星下凡考校算术！</p></div></div>' +
+        '<div class="town-card-box"><b>🔢 凑数闯五关</b>' +
+        '<p class="town-muted small">从 5 张数字牌里挑出若干张，使点数之和<b>恰好等于目标数</b>！每关 14 秒，连过 5 关最高赢 <b>50 星币</b>！</p>' +
+        '<div class="town-muted small" style="margin:6px 0">' + playGateInfo(sMeta, key, 3, 4) + '</div>' +
+        '<button type="button" class="town-act-btn primary" id="sumStartBtn">📜 接卷开考</button>' +
+        '<div class="town-result-box" id="sumIntroMsg">' + (msg || '') + '</div></div>';
+      openModal(sMeta.icon + ' ' + sMeta.name, html, function () {
+        $('sumStartBtn').addEventListener('click', function () {
+          if (!enterMiniGame(sMeta, key, 3, 4)) return;
+          level = 0; earnedSoFar = 0; nextLevel();
+        });
+      }, { teleportTo: tp });
+    }
+    function nextLevel() {
+      if (level >= 5) return finish(earnedSoFar, true);
+      var target = TARGETS[level];
+      sel = []; cards = genCards(target); locked = false; timerLeft = 14;
+      var html = '<div class="town-card-box ext-center"><div style="display:flex;justify-content:space-between;font-size:13px;color:#ffe3a3">' +
+        '<span id="sumLv">第 ' + (level + 1) + ' / 5 关</span><span id="sumTime">⏱ 14s</span></div>' +
+        '<div style="margin:12px 0 4px;font-size:15px">请凑出目标点数</div>' +
+        '<div class="ext-target-num" id="sumTarget">' + target + '</div>' +
+        '<div style="margin:8px 0;font-size:14px;color:#ffe9b8">当前已选：<b id="sumCur" style="font-size:22px;color:#7dffb0">0</b></div>' +
+        '<div class="ext-cards-row" id="sumCards" style="display:flex;justify-content:center;gap:10px;margin:16px 0"></div>' +
+        '<div class="town-muted small">点击数字牌选中/取消，凑准了自动过关！</div>' +
+        '<div style="margin-top:12px;display:flex;gap:8px;justify-content:center">' +
+        '<button type="button" class="town-act-btn" id="sumClearBtn" style="flex:0 0 auto;padding:8px 16px">重置选牌</button></div></div>';
+      openModal(sMeta.icon + ' 文曲星凑数 · 第 ' + (level + 1) + ' 关', html, function () {
+        renderCards();
+        $('sumClearBtn').addEventListener('click', function () { if (!locked) { sel = []; renderCards(); } });
+        everyDom(function () {
+          if (locked) return;
+          timerLeft -= 0.2;
+          var tEl = $('sumTime'); if (!tEl) return;
+          tEl.textContent = '⏱ ' + Math.max(0, timerLeft).toFixed(1) + 's';
+          if (timerLeft <= 0) { locked = true; finish(earnedSoFar, false); }
+        }, 200, 'sumCards');
+      }, { teleportTo: tp });
+    }
+    function renderCards() {
+      var wrap = $('sumCards'); if (!wrap) return;
+      var target = TARGETS[level];
+      wrap.innerHTML = cards.map(function (v, i) {
+        var on = sel.indexOf(i) >= 0;
+        return '<button type="button" class="ext-num-card' + (on ? ' on' : '') + '" data-idx="' + i + '">' + v + '</button>';
+      }).join('');
+      var cur = sel.reduce(function (acc, i) { return acc + cards[i]; }, 0);
+      $('sumCur').textContent = cur;
+      $('sumCur').style.color = cur === target ? '#ffd452' : (cur > target ? '#ff7b7b' : '#7dffb0');
+      Array.prototype.forEach.call(wrap.querySelectorAll('.ext-num-card'), function (btn) {
+        btn.addEventListener('click', function () {
+          if (locked) return;
+          var idx = Number(btn.getAttribute('data-idx'));
+          var p = sel.indexOf(idx);
+          if (p >= 0) sel.splice(p, 1); else sel.push(idx);
+          renderCards();
+          var sNow = sel.reduce(function (acc, i) { return acc + cards[i]; }, 0);
+          if (sNow === target && sel.length > 0) {
+            locked = true;
+            level++;
+            earnedSoFar = REWARDS[level] || 0;
+            playDing();
+            laterDom(nextLevel, 650, 'sumCards');
+          }
+        });
+      });
+    }
+    function finish(gain, allClear) {
+      var msg;
+      if (gain > 0) {
+        addCoins(gain, sMeta.name + '文曲星奖励');
+        msg = (allClear ? '🏆 五元连中！文曲星本星就是你！' : '🎖 惜败止步第 ' + (level + 1) + ' 关，虽败犹荣！') +
+          '<br>共获得 <b style="color:#ffe07a;font-size:20px">+' + gain + ' 星币</b>';
+        if (allClear && gain >= 50) extPartyFx(6, '📜 有街友在「' + sMeta.name + '」五关连破夺得文曲星魁首（+50星币）！');
+      } else {
+        msg = '⏰ 时间到！差一点点就凑出来了，别灰心～下次再战！';
+      }
+      renderIntro(msg);
+    }
+    renderIntro('');
+  }
+
+  // 3) 祈福摇签（fortune）
+  function extGameFortune(sMeta, tp) {
+    var key = 'fort_' + sMeta.id;
+    var LOTS = [
+      { lv: '上上签 · 锦鲤加身', poem: '瑞雪映灯花满枝，今朝好运正当时。', gain: 32, spd: 60 },
+      { lv: '大吉签 · 财源滚滚', poem: '金玉满堂春浩荡，星币如雨入君囊。', gain: 24, spd: 45 },
+      { lv: '上上签 · 万事顺遂', poem: '长风破浪会有时，直挂云帆济沧海。', gain: 28, spd: 50 },
+      { lv: '大吉签 · 贵人相助', poem: '灯火阑珊逢知己，他乡亦是故乡人。', gain: 22, spd: 35 },
+      { lv: '中吉签 · 平安喜乐', poem: '人间烟火最抚心，岁岁平安日日新。', gain: 14, spd: 25 },
+      { lv: '中吉签 · 渐入佳境', poem: '莫急莫慌稳步走，好戏还在后头呢。', gain: 13, spd: 20 },
+      { lv: '小吉签 · 小有惊喜', poem: '街角偶遇小确幸，一杯热茶暖三冬。', gain: 10, spd: 0 },
+      { lv: '小吉签 · 稳中有喜', poem: '心平气和百事兴，笑口常开好运行。', gain: 11, spd: 0 },
+      { lv: '上上签 · 欧皇降世', poem: '紫微星动福星照，今夜你就是主角！', gain: 45, spd: 80 }
+    ];
+    function render(resHtml, shaking) {
+      var costTxt = todayPlayCount(key) < 1 ? '今日首抽免费' : '摇一次 8 星币';
+      var html = '<div class="town-shop-hero" style="background:linear-gradient(135deg,rgba(160,45,170,.32),rgba(255,170,60,.18))">' +
+        '<div class="tsh-icon">' + sMeta.icon + '</div><div><b>' + esc(sMeta.name) + '</b><p>' + esc(sMeta.sub) + ' · 摇一支上上签，好运一整年！</p></div></div>' +
+        '<div class="town-card-box ext-center"><div class="ext-lot-tube' + (shaking ? ' shake' : '') + '" id="lotTube">🎋</div>' +
+        '<p class="town-muted small">心诚则灵 · 默念心愿后摇动签筒</p>' +
+        '<button type="button" class="town-act-btn primary" id="fortShakeBtn" ' + (shaking ? 'disabled' : '') + '>🙏 ' + (shaking ? '诚心摇签中…' : '摇动签筒（' + costTxt + '）') + '</button>' +
+        '<div id="fortResult" style="margin-top:10px">' + (resHtml || '') + '</div></div>';
+      openModal(sMeta.icon + ' ' + sMeta.name, html, function () {
+        $('fortShakeBtn').addEventListener('click', function () {
+          if (todayPlayCount(key) >= 1) { if (!spendCoins(8, sMeta.name + '求签')) return; }
+          bumpTodayPlay(key);
+          render('', true);
+          laterDom(function () {
+            var r = Math.random(), idx;
+            if (r < 0.05) idx = 8; else if (r < 0.22) idx = Math.floor(Math.random() * 2); else idx = 2 + Math.floor(Math.random() * 6);
+            var lot = LOTS[idx];
+            if (lot.spd) speedBuffUntil = Math.max(speedBuffUntil, nowMs() + lot.spd * 1000);
+            addCoins(lot.gain, sMeta.name + '求签');
+            playDing();
+            if (lot.gain >= 40) extPartyFx(5, '🎋 有街友摇出「' + lot.lv + '」获 +' + lot.gain + ' 星币与福气加速！');
+            var res = '<div class="town-result-box" style="border-color:rgba(255,214,100,.6);background:rgba(90,30,20,.38)">' +
+              '<div style="color:#ffd65c;font-weight:800;font-size:16px">【' + lot.lv + '】</div>' +
+              '<p style="margin:8px 0;color:#fff1cf;font-size:14px;line-height:1.6">「' + lot.poem + '」</p>' +
+              '<div style="color:#ffe48a;font-size:13px">💰 星币 <b>+' + lot.gain + '</b>' + (lot.spd ? '　👟 移速加成 <b>' + lot.spd + '秒</b>' : '') + '</div></div>';
+            render(res, false);
+          }, 1200, 'fortShakeBtn');
+        });
+      }, { teleportTo: tp });
+    }
+    render('', false);
+  }
+
+  // 4) 翻牌对对碰（memory）
+  function extGameMemory(sMeta, tp) {
+    var key = 'mem_' + sMeta.id;
+    function renderMenu(msg) {
+      var html = '<div class="town-shop-hero" style="background:linear-gradient(135deg,rgba(200,60,130,.32),rgba(255,180,80,.16))">' +
+        '<div class="tsh-icon">' + sMeta.icon + '</div><div><b>' + esc(sMeta.name) + '</b><p>' + esc(sMeta.sub) + ' · 眼力大考验，配对赢好礼！</p></div></div>' +
+        '<div class="town-card-box"><b>🃏 节庆翻牌对对碰</b>' +
+        '<p class="town-muted small">8 张牌里藏着 4 对相同图案，翻开两张一样的就会锁定。步数越少奖励越高！</p>' +
+        '<div class="town-muted small" style="margin:6px 0">' + playGateInfo(sMeta, key, 2, 6) + '</div>' +
+        '<button type="button" class="town-act-btn primary" id="memStartBtn">🃏 洗牌开局</button>' +
+        '<div class="town-result-box" id="memMsg">' + (msg || '') + '</div></div>';
+      openModal(sMeta.icon + ' ' + sMeta.name, html, function () {
+        $('memStartBtn').addEventListener('click', function () {
+          if (!enterMiniGame(sMeta, key, 2, 6)) return;
+          runGame();
+        });
+      }, { teleportTo: tp });
+    }
+    function runGame() {
+      var icons = shuffleArr(['🧧', '🏮', '🍡', '🎆', '🧨', '🌸', '🐟', '⭐']);
+      // 4 对共 8 张
+      var pool = [];
+      for (var i = 0; i < 4; i++) pool.push(icons[i], icons[i]);
+      pool = shuffleArr(pool);
+      var openIdx = [], matched = {}, steps = 0, busy = false;
+      function renderBoard() {
+        return '<div class="town-card-box"><div style="display:flex;justify-content:space-between;font-size:13px;color:#ffe3a3">' +
+          '<span>已配对 <b id="memPairs">' + Object.keys(matched).length + '/2</b></span><span>翻牌 <b id="memSteps">' + steps + '</b> 次</span></div>' +
+          '<div class="ext-mem-grid" id="memGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0"></div>' +
+          '<p class="town-muted small ext-center">配对 4 对即通关：≤7 次配对得 40 币，≤10 次得 30 币，其余 18 币！</p></div>';
+      }
+      openModal(sMeta.icon + ' 翻牌对对碰', renderBoard(), function () {
+        function paint() {
+          var g = $('memGrid'); if (!g) return;
+          g.innerHTML = pool.map(function (ic, i) {
+            var vis = matched[i] || openIdx.indexOf(i) >= 0;
+            var st = matched[i] ? 'border:2px solid #ffd45e;background:rgba(120,75,12,.5);box-shadow:0 0 12px rgba(255,200,60,.35)' :
+              (vis ? 'border:2px solid #ff9db0;background:rgba(150,35,60,.55)' : 'border:2px solid rgba(255,210,120,.4);background:linear-gradient(145deg,rgba(170,35,42,.85),rgba(85,16,26,.9))');
+            return '<button type="button" data-mi="' + i + '" style="' + st + ';border-radius:14px;height:74px;font-size:34px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .15s;">' +
+              (vis ? ic : '<span style="color:rgba(255,222,140,.7);font-size:24px;font-weight:900">福</span>') + '</button>';
+          }).join('');
+          var ps = $('memPairs'), ss = $('memSteps');
+          if (ps) ps.textContent = Object.keys(matched).length + '/2';
+          if (ss) ss.textContent = steps;
+          Array.prototype.forEach.call(g.querySelectorAll('[data-mi]'), function (b) {
+            b.addEventListener('click', function () { flip(Number(b.getAttribute('data-mi'))); });
+          });
+        }
+        function flip(i) {
+          if (busy || matched[i] || openIdx.indexOf(i) >= 0 || openIdx.length >= 2) return;
+          openIdx.push(i);
+          playDing();
+          paint();
+          if (openIdx.length === 2) {
+            steps++;
+            busy = true;
+            var a = openIdx[0], b = openIdx[1];
+            if (pool[a] === pool[b]) {
+              laterDom(function () {
+                matched[a] = true; matched[b] = true;
+                openIdx = []; busy = false;
+                if (Object.keys(matched).length >= 4) {
+                  var gain = steps <= 7 ? 40 : (steps <= 10 ? 30 : 18);
+                  addCoins(gain, sMeta.name + '对对碰');
+                  playDing();
+                  renderMenu('🎉 漂亮！<b>' + steps + ' 次</b>配对全部找出，获得 <b style="color:#ffe07a;font-size:18px">+' + gain + ' 星币</b>！');
+                  return;
+                }
+                paint();
+              }, 350, 'memGrid');
+            } else {
+              laterDom(function () { openIdx = []; busy = false; paint(); }, 680, 'memGrid');
+            }
+          }
+        }
+        paint();
+      }, { teleportTo: tp });
+    }
+    renderMenu('');
+  }
+
+  // 5) 年货砍价王（bargain）
+  function extGameBargain(sMeta, tp) {
+    var key = 'barg_' + sMeta.id;
+    var ITEMS = [
+      { icon: '🥓', name: '鎏金腊味大礼盒' }, { icon: '🪭', name: '手工苏绣真丝团扇' },
+      { icon: '🍵', name: '景德镇青花瓷茶具' }, { icon: '🥮', name: '宫廷御制点心匣' },
+      { icon: '🏮', name: '非遗手扎走马宫灯' }
+    ];
+    function renderMenu(msg) {
+      var html = '<div class="town-shop-hero" style="background:linear-gradient(135deg,rgba(200,110,20,.32),rgba(255,210,80,.16))">' +
+        '<div class="tsh-icon">' + sMeta.icon + '</div><div><b>' + esc(sMeta.name) + '</b><p>' + esc(sMeta.sub) + ' · 会砍价才是真行家！</p></div></div>' +
+        '<div class="town-card-box"><b>🔪 年货砍价王</b>' +
+        '<p class="town-muted small">老板报价 66 星币，你有 <b>3 刀</b>机会砍下来！最后省下越多返你越多星币（最低能砍到 20 以内）！</p>' +
+        '<div class="town-muted small" style="margin:6px 0">' + playGateInfo(sMeta, key, 2, 5) + '</div>' +
+        '<button type="button" class="town-act-btn primary" id="bargStartBtn">🔪 进店砍价</button>' +
+        '<div class="town-result-box" id="bargMsg">' + (msg || '') + '</div></div>';
+      openModal(sMeta.icon + ' ' + sMeta.name, html, function () {
+        $('bargStartBtn').addEventListener('click', function () {
+          if (!enterMiniGame(sMeta, key, 2, 5)) return;
+          runBargain();
+        });
+      }, { teleportTo: tp });
+    }
+    function runBargain() {
+      var item = ITEMS[Math.floor(Math.random() * ITEMS.length)];
+      var price = 66, cuts = 0, lastCut = 0, done = false;
+      var html = '<div class="town-card-box ext-center"><div style="font-size:56px;margin:6px 0">' + item.icon + '</div>' +
+        '<div style="font-size:17px;font-weight:800;color:#ffe5a8">' + item.name + '</div>' +
+        '<div style="margin:10px 0;font-size:14px;color:#e8d8c0">老板当前报价</div>' +
+        '<div class="ext-price-big" id="bargPrice">66 <small>星币</small></div>' +
+        '<div class="town-muted small" id="bargSub">还剩 3 刀机会，手起刀落砍到底！</div>' +
+        '<div style="margin-top:14px;display:flex;gap:10px;justify-content:center">' +
+        '<button type="button" class="town-act-btn primary" id="bargCutBtn">🔪 砍一刀！</button>' +
+        '<button type="button" class="town-act-btn" id="bargDealBtn">🤝 见好就收</button></div>' +
+        '<div class="town-result-box" id="bargLog"></div></div>';
+      openModal('🔪 年货砍价王', html, function () {
+        function paint() {
+          if (!$('bargPrice')) return;
+          $('bargPrice').innerHTML = price + ' <small>星币</small>';
+          $('bargSub').textContent = done ? '交易完成！' : ('还剩 ' + (3 - cuts) + ' 刀机会' + (lastCut ? ' · 上刀砍掉 ' + lastCut + ' 星币！' : ''));
+        }
+        function settle() {
+          if (done) return;
+          done = true;
+          var saved = Math.max(0, 66 - price);
+          var gain = price <= 30 ? saved : (price <= 42 ? Math.max(10, Math.round(saved * 0.65)) : 10);
+          addCoins(gain, sMeta.name + '砍价返现');
+          playDing();
+          var rank = price <= 26 ? '🔥 砍价宗师（老板感动哭了）' : (price <= 36 ? '👍 精明买手（砍得漂亮）' : '😊 和气生财（交个朋友）');
+          $('bargLog').innerHTML = '<b style="color:#ffd65c">' + rank + '</b><br>原价 66 → 成交价 <b>' + price + '</b>，省下 <b>' + saved + '</b>！<br>店铺返现 <b style="color:#ffe07a;font-size:18px">+' + gain + ' 星币</b>';
+          paint();
+          var btn = $('bargCutBtn'); if (btn) { btn.textContent = '🔁 再砍一单'; btn.disabled = false; btn.onclick = null; }
+        }
+        $('bargCutBtn').addEventListener('click', function () {
+          if (done) { renderMenu(''); return; }
+          cuts++;
+          var maxCut = price <= 28 ? 4 : (price <= 36 ? 9 : 17);
+          lastCut = 5 + Math.floor(Math.random() * (maxCut - 4));
+          price = Math.max(12, price - lastCut);
+          playDing();
+          var log = $('bargLog');
+          log.innerHTML = '<div style="color:#7dffb0">第 ' + cuts + ' 刀：−' + lastCut + ' 星币！老板直呼“亏了亏了”！</div>' + log.innerHTML;
+          paint();
+          if (cuts >= 3 || price <= 15) settle();
+        });
+        $('bargDealBtn').addEventListener('click', settle);
+      }, { teleportTo: tp });
+    }
+    renderMenu('');
+  }
+
+  // 6) 扭蛋一番赏（gacha）
+  function extGameGacha(sMeta, tp) {
+    var key = 'gacha_' + sMeta.id;
+    function render(msg, spinning) {
+      var halfLeft = todayPlayCount(key) === 0;
+      var cost = halfLeft ? 9 : 18;
+      var html = '<div class="town-shop-hero" style="background:linear-gradient(135deg,rgba(110,60,220,.35),rgba(255,110,180,.2))">' +
+        '<div class="tsh-icon">' + sMeta.icon + '</div><div><b>' + esc(sMeta.name) + '</b><p>' + esc(sMeta.sub) + ' · 一转即惊喜，头饰称号星币全都有！</p></div></div>' +
+        '<div class="town-card-box ext-center">' +
+        '<div class="ext-gacha-machine' + (spinning ? ' shake' : '') + '"><div class="ext-gacha-dome">' + (spinning ? '🟣🟡🔵' : '🟡🔴🟢') + '</div><div class="ext-gacha-base">GACHA</div></div>' +
+        '<p class="town-muted small" style="margin:10px 0 4px">概率公示：星币福气 62% · 永久新头饰 18% · 星币大奖 10% · 限定称号 10%</p>' +
+        '<p class="town-muted small">' + (halfLeft ? '🌟 今日首抽半价特惠！' : '每次转动 18 星币') + '</p>' +
+        '<button type="button" class="town-act-btn primary" id="gachaSpinBtn" ' + (spinning ? 'disabled' : '') + '>🎰 转动扭蛋机（' + cost + ' 星币）</button>' +
+        '<div id="gachaRes" style="margin-top:12px">' + (msg || '') + '</div></div>';
+      openModal(sMeta.icon + ' ' + sMeta.name, html, function () {
+        $('gachaSpinBtn').addEventListener('click', function () {
+          if (spinning) return;
+          if (!spendCoins(cost, sMeta.name + '扭蛋')) return;
+          bumpTodayPlay(key);
+          render('', true);
+          playDing();
+          laterDom(function () {
+            var r = Math.random(), resHtml = '';
+            if (r < 0.62) {
+              var g = [12, 14, 16, 18, 20, 22][Math.floor(Math.random() * 6)];
+              addCoins(g, sMeta.name + '扭蛋星币');
+              resHtml = '<div class="town-result-box"><div style="font-size:38px">🪙</div><b style="color:#ffe07a;font-size:17px">开出星币福气球！+' + g + ' 星币</b><p class="town-muted small">星币立即到账，再转一次说不定出头饰！</p></div>';
+            } else if (r < 0.72) {
+              var gb = [42, 52, 66][Math.floor(Math.random() * 3)];
+              addCoins(gb, sMeta.name + '扭蛋星币大奖');
+              extPartyFx(5, '🎰 有街友在「' + sMeta.name + '」扭出 ' + gb + ' 星币大奖！');
+              resHtml = '<div class="town-result-box"><div style="font-size:42px">💰</div><b style="color:#ffd452;font-size:20px">欧气爆棚！星币大奖 +' + gb + '！</b><p class="town-muted small">全街已为你绽放庆祝烟花！</p></div>';
+            } else if (r < 0.90) {
+              var cand = COSMETICS.filter(function (c) { return !c.free && profile.cosOwned.indexOf(c.id) < 0; });
+              if (cand.length) {
+                var c = cand[Math.floor(Math.random() * cand.length)];
+                extUnlockCos(c.id);
+                resHtml = '<div class="town-result-box"><div style="font-size:46px">' + (c.icon || '✨') + '</div><b style="color:#7dffb0;font-size:18px">🎉 解锁永久配饰「' + esc(c.name) + '」！</b><p class="town-muted small">已经帮你戴上啦！进「背包」还能随时换。</p></div>';
+              } else {
+                addCoins(38, '扭蛋配饰折算');
+                resHtml = '<div class="town-result-box"><div style="font-size:42px">✨</div><b style="color:#ffe07a">配饰全收集！折算 +38 星币</b></div>';
+              }
+            } else {
+              var tCand = ['欧皇附体', '锦鲤本鲤', '舞王'].filter(function (t) { return profile.titleOwned.indexOf(t) < 0; });
+              if (tCand.length) {
+                var tt = tCand[0];
+                extUnlockTitle(tt);
+                resHtml = '<div class="town-result-box"><div style="font-size:46px">🏅</div><b style="color:#ffd452;font-size:18px">👑 喜提稀有称号「' + tt + '」！</b><p class="town-muted small">已佩戴在你头顶，全房间都能看见！</p></div>';
+              } else {
+                addCoins(36, '扭蛋称号折算');
+                resHtml = '<div class="town-result-box"><div style="font-size:42px">🏅</div><b style="color:#ffe07a">称号已拥有，折算 +36 星币！</b></div>';
+              }
+            }
+            playDing();
+            render(resHtml, false);
+          }, 1150, 'gachaSpinBtn');
+        });
+      }, { teleportTo: tp });
+    }
+    render('', false);
+  }
+
+  // 7) 猜拳擂台（rps）
+  function extGameRps(sMeta, tp) {
+    var key = 'rps_' + sMeta.id;
+    var HAND = ['✊', '✌️', '🖐️'], HN = ['石头', '剪刀', '布'];
+    var bossIdx = sMeta.id.split('').reduce(function (a, ch) { return a + ch.charCodeAt(0); }, 0) % 3;
+    function renderMenu(msg) {
+      var bossNick = ['快拳阿福', '猜拳西施', '石头大侠'][bossIdx % 3];
+      var html = '<div class="town-shop-hero" style="background:linear-gradient(135deg,rgba(50,130,200,.32),rgba(255,150,50,.16))">' +
+        '<div class="tsh-icon">' + sMeta.icon + '</div><div><b>' + esc(sMeta.name) + '</b><p>' + esc(sMeta.sub) + ' · 擂主「' + bossNick + '」坐镇！</p></div></div>' +
+        '<div class="town-card-box"><b>🥊 三局两胜猜拳擂台</b>' +
+        '<p class="town-muted small">赢下整场得 <b>26 星币</b>，3:0 零封完胜额外加赠 <b>18 星币</b>并全街烟花庆贺；惜败也有 <b>6 星币</b>安慰奖！</p>' +
+        '<div class="town-muted small" style="margin:6px 0">' + playGateInfo(sMeta, key, 3, 5) + '</div>' +
+        '<button type="button" class="town-act-btn primary" id="rpsStartBtn">🥊 上台切磋</button>' +
+        '<div class="town-result-box" id="rpsMsg">' + (msg || '') + '</div></div>';
+      openModal(sMeta.icon + ' ' + sMeta.name, html, function () {
+        $('rpsStartBtn').addEventListener('click', function () {
+          if (!enterMiniGame(sMeta, key, 3, 5)) return;
+          runMatch(bossNick);
+        });
+      }, { teleportTo: tp });
+    }
+    function runMatch(bossNick) {
+      var r = 0, myW = 0, bossW = 0, locked = false;
+      var html = '<div class="town-card-box ext-center"><div style="font-size:13px;color:#ffe3a3">对手：<b>' + bossNick + '</b>　|　回合 <b id="rpsR">1</b>/3</div>' +
+        '<div style="display:flex;justify-content:space-around;align-items:center;margin:18px 0;font-size:58px">' +
+        '<div><div id="rpsMyH">🤜</div><div style="font-size:13px;color:#ffe3a3">我</div></div>' +
+        '<div style="font-size:24px;font-weight:900;color:#ffd45c" id="rpsScore">0 : 0</div>' +
+        '<div><div id="rpsBossH">🤛</div><div style="font-size:13px;color:#ffe3a3">擂主</div></div></div>' +
+        '<div class="town-result-box" id="rpsInfo">出招吧！点击下方手势</div>' +
+        '<div style="display:flex;gap:10px;justify-content:center;margin-top:12px">' +
+        HAND.map(function (h, i) { return '<button type="button" class="ext-rps-btn" data-h="' + i + '">' + h + '<small>' + HN[i] + '</small></button>'; }).join('') + '</div></div>';
+      openModal('🥊 猜拳擂台', html, function () {
+        Array.prototype.forEach.call($('townModalBody').querySelectorAll('.ext-rps-btn'), function (btn) {
+          btn.addEventListener('click', function () {
+            if (locked || myW >= 2 || bossW >= 2) return;
+            locked = true;
+            var myH = Number(btn.getAttribute('data-h'));
+            var bossH = Math.random() < 0.62 ? (myH + 2) % 3 : Math.floor(Math.random() * 3); // 擂主略呆萌，胜率偏玩家
+            $('rpsMyH').textContent = HAND[myH]; $('rpsBossH').textContent = HAND[bossH];
+            var win = (myH - bossH + 3) % 3 === 1 ? 1 : ((myH - bossH + 3) % 3 === 0 ? 0 : -1);
+            var txt = '';
+            if (win === 1) { myW++; txt = '🎉 这局你赢！'; }
+            else if (win === -1) { bossW++; txt = '😅 这局擂主赢！'; }
+            else { txt = '🤝 平局！双方再想想！'; r--; }
+            r++;
+            $('rpsScore').textContent = myW + ' : ' + bossW;
+            $('rpsR').textContent = Math.min(3, r);
+            $('rpsInfo').textContent = txt + '（你出' + HN[myH] + ' · 擂主出' + HN[bossH] + '）';
+            playDing();
+            laterDom(function () {
+              locked = false;
+              if (myW >= 2 || bossW >= 2) {
+                var gain = myW > bossW ? (myW === 2 && bossW === 0 ? 44 : 26) : 6;
+                addCoins(gain, sMeta.name + '猜拳擂台');
+                var isWin = myW > bossW;
+                $('rpsInfo').innerHTML = (isWin ? ('🏆 <b>擂台取胜 ' + myW + ':' + bossW + '！</b>') : '🍵 <b>切磋结束 ' + myW + ':' + bossW + '，承让！</b>') +
+                  '<br>获得 <b style="color:#ffe07a;font-size:19px">+' + gain + ' 星币</b>';
+                if (isWin && myW === 2 && bossW === 0) extPartyFx(5, '🥊 有街友在「' + sMeta.name + '」猜拳擂台 2:0 完胜擂主！');
+                Array.prototype.forEach.call($('townModalBody').querySelectorAll('.ext-rps-btn'), function (b2) { b2.disabled = true; });
+                var again = doc.createElement('button');
+                again.type = 'button'; again.className = 'town-act-btn'; again.style.marginTop = '12px'; again.style.width = '100%';
+                again.textContent = '🔁 再来一局（' + (todayPlayCount(key) < 3 ? '免费' : '5星币') + '）';
+                again.addEventListener('click', function () {
+                  if (!enterMiniGame(sMeta, key, 3, 5)) return;
+                  runMatch(bossNick);
+                });
+                $('rpsInfo').parentNode.appendChild(again);
+              }
+            }, 420, 'rpsInfo');
+          });
+        });
+      }, { teleportTo: tp });
+    }
+    renderMenu('');
+  }
+
+  // 8) 天灯祈愿坊（lantern）
+  function extGameLantern(sMeta, tp) {
+    var KEY = 'lantern_shop_' + sMeta.id;
+    var BLESS = ['岁岁平安，万事胜意', '新的一年暴富暴美', '所求皆如愿，所行化坦途', '阖家安康，喜乐常在', '前程似锦，金榜题名'];
+    function render(msg) {
+      var cd = cdLeftSec(KEY, 20);
+      var html = '<div class="town-shop-hero" style="background:linear-gradient(135deg,rgba(230,100,30,.34),rgba(255,200,80,.2))">' +
+        '<div class="tsh-icon">' + sMeta.icon + '</div><div><b>' + esc(sMeta.name) + '</b><p>' + esc(sMeta.sub) + ' · 写一句心愿，让全街天灯为你升空！</p></div></div>' +
+        '<div class="town-card-box"><b>🏮 天灯祈愿（免费 + 星币祝福）</b>' +
+        '<p class="town-muted small">点选或写下你的心愿，放飞天灯将同步给全房间在线玩家一起仰望！</p>' +
+        '<div class="town-chips" style="margin:8px 0">' + BLESS.map(function (b, i) {
+          return '<button type="button" class="town-chip' + (i === 0 ? ' active' : '') + '" data-bl="' + esc(b) + '">' + esc(b) + '</button>';
+        }).join('') + '</div>' +
+        '<input type="text" id="ltWishInput" class="town-input" maxlength="24" value="' + esc(BLESS[0]) + '" placeholder="写下你的心愿（24字内）" />' +
+        '<div style="margin-top:10px"><button type="button" class="town-act-btn primary" id="ltSendBtn" ' + (cd > 0 ? 'disabled' : '') + '>' + (cd > 0 ? '⏳ 天灯升空准备中（' + cd + 's）' : '🏮 放飞心愿天灯（免费 +8 星币）') + '</button></div>' +
+        '<div class="town-result-box" id="ltMsg">' + (msg || '') + '</div></div>';
+      openModal(sMeta.icon + ' ' + sMeta.name, html, function () {
+        Array.prototype.forEach.call($('townModalBody').querySelectorAll('[data-bl]'), function (chip) {
+          chip.addEventListener('click', function () {
+            Array.prototype.forEach.call($('townModalBody').querySelectorAll('[data-bl]'), function (c2) { c2.classList.remove('active'); });
+            chip.classList.add('active');
+            $('ltWishInput').value = chip.getAttribute('data-bl');
+          });
+        });
+        $('ltSendBtn').addEventListener('click', function () {
+          var cd2 = cdLeftSec(KEY, 20);
+          if (cd2 > 0) { toast('天灯刚升空，等 ' + cd2 + ' 秒再许下一愿吧～'); return; }
+          var txt = ($('ltWishInput').value || '').trim() || BLESS[Math.floor(Math.random() * BLESS.length)];
+          touchCd(KEY, 20);
+          localSkyLanterns(8);
+          netSend({ k: 'lanterns', n: 8 });
+          addCoins(8, sMeta.name + '天灯祈愿');
+          try { bubbleFor('__self__', '🏮 ' + txt.slice(0, 16), 8000); } catch (eB) {}
+          playDing();
+          render('<b style="color:#ffe07a">🏮 「' + esc(txt) + '」</b><br>心愿天灯已升空！全街街友现在抬头就能看到漫天灯火！星币 <b style="color:#ffe07a">+8</b> 已到账～');
+          everyDom(function () { if (!$('ltSendBtn')) return; var c = cdLeftSec(KEY, 20); var b = $('ltSendBtn'); b.disabled = c > 0; b.textContent = c > 0 ? ('⏳ 天灯升空准备中（' + c + 's）') : '🏮 放飞心愿天灯（免费 +8 星币）'; }, 1000, 'ltSendBtn');
+        });
+      }, { teleportTo: tp });
+    }
+    render('');
+  }
+
+  /* ---- 8 大主题广场地标玩法（openTownPlaza） ---- */
+  function openTownPlaza(p, fromMap) {
+    if (!p) return;
+    ensureTownDOM();
+    var tp = null;
+    if (fromMap) {
+      var tx = p.x + (p.tpDx || 4), tz = p.z + (p.tpDz || 0);
+      var face = Math.atan2(p.x - tx, p.z - tz);
+      tp = { x: tx, z: tz, ry: face, yaw: face };
+    }
+    if (p.id === 'lion') return plazaLion(p, tp);
+    if (p.id === 'ice') return plazaIce(p, tp);
+    if (p.id === 'koi') return plazaKoi(p, tp);
+    if (p.id === 'peach') return plazaPeach(p, tp);
+    if (p.id === 'ferris') return plazaFerris(p, tp);
+    if (p.id === 'beacon') return plazaBeacon(p, tp);
+    if (p.id === 'megaLantern') return plazaMegaLantern(p, tp);
+    if (p.id === 'circus') return plazaCircus(p, tp);
+  }
+
+  // ① 醒狮贺岁台：击鼓醒狮
+  function plazaLion(p, tp) {
+    var KEY = 'plz_lion';
+    function renderMenu(msg) {
+      var cd = cdLeftSec(KEY, 22);
+      openModal('🦁 醒狮贺岁台', '<div class="town-shop-hero"><div class="tsh-icon">🥁</div><div><b>擂鼓醒狮 · 一鼓作气</b><p>敲满 5 声旺气鼓，唤醒金狮贺岁！</p></div></div>' +
+        '<div class="town-card-box ext-center"><div style="font-size:60px" id="lnDrumIco">🥁</div>' +
+        '<button type="button" class="town-act-btn primary" id="lnStartBtn" ' + (cd > 0 ? 'disabled' : '') + '>' + (cd > 0 ? '⏳ 鼓手歇气中（' + cd + 's）' : '🥁 开锣击鼓（免费）') + '</button>' +
+        '<div class="town-result-box" id="lnMsg">' + (msg || '') + '</div></div>', function () {
+          $('lnStartBtn').addEventListener('click', function () {
+            if (cdLeftSec(KEY, 22) > 0) { toast('鼓手正在歇气～'); return; }
+            touchCd(KEY, 22);
+            var hits = 0;
+            $('lnMsg').innerHTML = '<div style="margin:8px 0">连戳大鼓敲出 5 声旺气！</div><button type="button" class="ext-drum-btn" id="lnHitBtn">🥁 咚！</button><div id="lnCnt" style="margin-top:8px;font-weight:800;color:#ffd45c">已敲 0 / 5 声</div>';
+            $('lnHitBtn').addEventListener('pointerdown', function (e) {
+              if (e.preventDefault) e.preventDefault();
+              hits++;
+              playDing();
+              if (typeof spawnWorldBurst === 'function') { try { spawnWorldBurst(p.x, baseGY() + 2.0, p.z, [1.0, 0.3, 0.2], 26); } catch (eS) {} }
+              $('lnCnt').textContent = '已敲 ' + Math.min(5, hits) + ' / 5 声';
+              if (hits >= 5) {
+                var gain = 22 + Math.floor(Math.random() * 9);
+                addCoins(gain, '醒狮贺岁击鼓');
+                try { localFireworks(4); } catch (eF) {}
+                $('lnMsg').innerHTML = '🦁 <b style="color:#ffd45c">狮醒财到！五声旺鼓震天响！</b><br>贺岁彩头 <b style="color:#ffe07a;font-size:20px">+' + gain + ' 星币</b>';
+                bubbleFor('__self__', '🦁 咚！咚咚！醒狮贺岁！', 5000);
+              }
+            });
+          });
+        }, { teleportTo: tp });
+    }
+    renderMenu('');
+  }
+
+  // ② 冰雪水晶塔：召唤星雪
+  function plazaIce(p, tp) {
+    var KEY = 'plz_ice';
+    function render() {
+      var cd = cdLeftSec(KEY, 26);
+      openModal('❄️ 冰雪水晶塔', '<div class="town-shop-hero" style="background:linear-gradient(135deg,rgba(40,130,220,.35),rgba(120,230,255,.18))"><div class="tsh-icon">❄️</div><div><b>冰雪魔法 · 漫天星雪</b><p>催动千年冰晶，让晶莹雪花与星光洒满你的四周！</p></div></div>' +
+        '<div class="town-card-box ext-center"><div style="font-size:64px">🔮</div>' +
+        '<button type="button" class="town-act-btn primary" id="iceCastBtn" ' + (cd > 0 ? 'disabled' : '') + '>' + (cd > 0 ? '❄️ 冰晶回灵中（' + cd + 's）' : '❄️ 召唤星雪（免费 +14 星币）') + '</button>' +
+        '<div class="town-result-box" id="iceMsg"></div></div>', function () {
+          $('iceCastBtn').addEventListener('click', function () {
+            if (cdLeftSec(KEY, 26) > 0) return;
+            touchCd(KEY, 26);
+            addCoins(14, '冰雪水晶塔星雪');
+            playDing();
+            var ticks = 0;
+            var stM = getMMOSt();
+            everyDom(function () {
+              ticks++;
+              var sx = (stM ? stM.x : 0) + (Math.random() - 0.5) * 18;
+              var sz = (stM ? stM.z : 0) + (Math.random() - 0.5) * 18;
+              try { spawnWorldBurst(sx, baseGY() + 7.5, sz, [0.75, 0.94, 1.0], 16); } catch (eS) {}
+              if (ticks >= 24) { $('iceMsg').innerHTML = '❄️ 星雪洒满了整条长街！星币 <b style="color:#9ef0ff">+14</b> 已入账！'; render(); }
+            }, 320, 'iceCastBtn');
+            extPartyFx(4, '❄️ 冰雪水晶塔降下祝福星雪，瑞雪兆丰年！');
+          });
+        }, { teleportTo: tp });
+    }
+    render();
+  }
+
+  // ③ 锦鲤好运池：投币喂锦鲤抽好运
+  function plazaKoi(p, tp) {
+    var KEY = 'plz_koi';
+    function render(msg) {
+      var cd = cdLeftSec(KEY, 24);
+      openModal('🐟 锦鲤好运池', '<div class="town-shop-hero" style="background:linear-gradient(135deg,rgba(20,140,160,.32),rgba(255,120,40,.2))"><div class="tsh-icon">🐠</div><div><b>锦鲤跃龙门 · 好运连连</b><p>撒一把灵食喂饱池中锦鲤，看它为你衔来什么好运？</p></div></div>' +
+        '<div class="town-card-box ext-center"><div style="font-size:58px" id="koiIco">🐟</div>' +
+        '<button type="button" class="town-act-btn primary" id="koiFeedBtn" ' + (cd > 0 ? 'disabled' : '') + '>' + (cd > 0 ? '⏳ 鱼儿消化中（' + cd + 's）' : '🍘 撒食喂锦鲤（免费）') + '</button>' +
+        '<div class="town-result-box" id="koiMsg">' + (msg || '') + '</div></div>', function () {
+          $('koiFeedBtn').addEventListener('click', function () {
+            if (cdLeftSec(KEY, 24) > 0) return;
+            touchCd(KEY, 24);
+            $('koiIco').textContent = '🌊'; $('koiFeedBtn').disabled = true; $('koiFeedBtn').textContent = '锦鲤游过来啦…';
+            laterDom(function () {
+              var r = Math.random(), gain, txt, big = false;
+              if (r < 0.14) { gain = 66; txt = '🐉 天呐！金色锦鲤直接跃龙门！'; big = true; }
+              else if (r < 0.52) { gain = 26; txt = '🐟 大锦鲤摆尾送福！'; }
+              else { gain = 14; txt = '🐠 小锦鲤欢快吐泡泡～'; }
+              addCoins(gain, '锦鲤好运池');
+              playDing();
+              if (big) extPartyFx(6, '🐉 有街友在锦鲤好运池喂出了「锦鲤跃龙门」66 星币大奖！');
+              render('<div style="font-size:44px">' + (big ? '🐉' : '🐟') + '</div><b style="color:#ffd65c;font-size:17px">' + txt + '</b><br>好运星币 <b style="color:#ffe07a;font-size:22px">+' + gain + '</b> 已入账！');
+            }, 950, 'koiFeedBtn');
+          });
+        }, { teleportTo: tp });
+    }
+    render('');
+  }
+
+  // ④ 十里桃花林：系红绳许愿
+  function plazaPeach(p, tp) {
+    function loadWishes() { try { return JSON.parse(lsGet('fest_peach_wishes') || '[]'); } catch (e) { return []; } }
+    function saveWishes(arr) { try { lsSet('fest_peach_wishes', JSON.stringify(arr.slice(0, 18))); } catch (e) {} }
+    var SUG = ['愿所爱的人都平安喜乐', '新的一年桃花朵朵开', '烦恼退散，暴富爆美', '逢考必过，心想事成', '愿友谊长存岁岁相见'];
+    function render(msg) {
+      var ws = loadWishes(), cd = cdLeftSec('plz_peach', 20);
+      var wall = ws.length ? ws.map(function (w) {
+        return '<div class="ext-wish-tag">🎀 ' + esc(w.t) + '</div>';
+      }).join('') : '<div class="town-muted small ext-center" style="padding:10px 0">红绳轻系，等待第一声心愿…</div>';
+      openModal('🌸 十里桃花林', '<div class="town-shop-hero" style="background:linear-gradient(135deg,rgba(230,90,140,.34),rgba(255,200,210,.18))"><div class="tsh-icon">🌸</div><div><b>桃花树下系红绳</b><p>把心愿系在满树繁花间，春风一吹就会实现！</p></div></div>' +
+        '<div class="town-card-box"><div class="town-chips" style="margin-bottom:8px">' + SUG.map(function (w, i) {
+          return '<button type="button" class="town-chip' + (i === 0 ? ' active' : '') + '" data-pw="' + esc(w) + '">' + esc(w.slice(0, 8)) + '</button>';
+        }).join('') + '</div>' +
+        '<input type="text" class="town-input" id="pwInput" maxlength="22" value="' + esc(SUG[0]) + '" placeholder="写下桃花心愿（22字内）" />' +
+        '<div style="margin-top:10px"><button type="button" class="town-act-btn primary" id="pwBtn" ' + (cd > 0 ? 'disabled' : '') + '>' + (cd > 0 ? '⏳ 春风酝酿中（' + cd + 's）' : '🎀 系上心愿红绳（+16 星币）') + '</button></div>' +
+        '<div style="margin-top:8px;color:#ffb8d0;font-weight:700;font-size:13px">🌳 桃花心愿墙（本机最近留存）</div><div id="pwWall" style="max-height:150px;overflow:auto;margin-top:6px">' + wall + '</div>' +
+        '<div class="town-result-box" id="pwMsg">' + (msg || '') + '</div></div>', function () {
+          Array.prototype.forEach.call($('townModalBody').querySelectorAll('[data-pw]'), function (c) {
+            c.addEventListener('click', function () {
+              Array.prototype.forEach.call($('townModalBody').querySelectorAll('[data-pw]'), function (c2) { c2.classList.remove('active'); });
+              c.classList.add('active');
+              $('pwInput').value = c.getAttribute('data-pw');
+            });
+          });
+          $('pwBtn').addEventListener('click', function () {
+            if (cdLeftSec('plz_peach', 20) > 0) return;
+            touchCd('plz_peach', 20);
+            var t = ($('pwInput').value || '').trim() || SUG[0];
+            var arr = [{ t: t, d: todayKey() }].concat(ws);
+            saveWishes(arr);
+            var firstFlower = !profile.flowerBlessed;
+            if (firstFlower) {
+              profile.flowerBlessed = true;
+              if (profile.cosOwned.indexOf('flower') < 0) profile.cosOwned.push('flower');
+              saveProfile();
+              extUnlockCos('flower');
+            }
+            addCoins(16, '十里桃花林许愿');
+            localSkyLanterns(3);
+            playDing();
+            bubbleFor('__self__', '🌸 ' + t.slice(0, 14), 7000);
+            render('🌸 <b style="color:#ffb8d0">红绳已系上桃花枝头！</b>' + (firstFlower ? '<br>🎁 首次系绳赠礼：永久小花花环已为你戴上！' : '') + '<br>桃花运星币 <b style="color:#ffe07a">+16</b>！');
+          });
+        }, { teleportTo: tp });
+    }
+    render('');
+  }
+
+  // ⑤ 星河摩天轮：云端观景舱抽奖
+  function plazaFerris(p, tp) {
+    function render(msg, spinning) {
+      var costTxt = todayPlayCount('plz_ferris') === 0 ? '今日首乘免费' : '乘舱 10 星币';
+      openModal('🎡 星河摩天轮', '<div class="town-shop-hero" style="background:linear-gradient(135deg,rgba(90,50,200,.36),rgba(255,100,200,.2))"><div class="tsh-icon">🎡</div><div><b>云端观景舱 · 俯瞰不夜城</b><p>缓缓升上 12 米高空，在最高点许个愿——云端宝箱为你开启！</p></div></div>' +
+        '<div class="town-card-box ext-center"><div class="ext-ferris-spin' + (spinning ? ' fast' : '') + '" style="font-size:72px">' + (spinning ? '🎡' : '🎡') + '</div>' +
+        '<p class="town-muted small">观景舱礼盒：66 星币豪礼 / 稀有头饰 / 限定称号 / 福气加速</p>' +
+        '<button type="button" class="town-act-btn primary" id="ferrisGoBtn" ' + (spinning ? 'disabled' : '') + '>🎡 ' + (spinning ? '观景舱升空中…' : '登舱许愿（' + costTxt + '）') + '</button>' +
+        '<div style="margin-top:12px">' + (msg || '') + '</div></div>', function () {
+          $('ferrisGoBtn').addEventListener('click', function () {
+            if (todayPlayCount('plz_ferris') >= 1) { if (!spendCoins(10, '摩天轮乘舱')) return; }
+            bumpTodayPlay('plz_ferris');
+            render('', true);
+            playDing();
+            laterDom(function () {
+              var r = Math.random(), res = '';
+              if (r < 0.24) {
+                addCoins(66, '摩天轮云端豪礼');
+                extPartyFx(7, '🎡 有街友在星河摩天轮云端观景舱抽中 66 星币豪礼！');
+                res = '<div class="town-result-box"><div style="font-size:44px">🌈</div><b style="color:#ffd452;font-size:19px">云端豪礼！+66 星币！</b><p class="town-muted small">全街烟花已为你点亮！</p></div>';
+              } else if (r < 0.44) {
+                var cand = COSMETICS.filter(function (c) { return !c.free && profile.cosOwned.indexOf(c.id) < 0; });
+                if (cand.length) {
+                  var c = cand[Math.floor(Math.random() * cand.length)];
+                  extUnlockCos(c.id);
+                  res = '<div class="town-result-box"><div style="font-size:44px">' + (c.icon || '✨') + '</div><b style="color:#7dffb0;font-size:17px">🎡 高空奇遇：解锁「' + esc(c.name) + '」！</b><p class="town-muted small">永久配饰已自动戴上！</p></div>';
+                } else {
+                  addCoins(36, '摩天轮配饰折算'); res = '<div class="town-result-box">✨ 配饰集齐，折算 +36 星币！</div>';
+                }
+              } else if (r < 0.58) {
+                if (profile.titleOwned.indexOf('欧皇附体') < 0) {
+                  extUnlockTitle('欧皇附体');
+                  res = '<div class="town-result-box"><div style="font-size:44px">👑</div><b style="color:#ffd452;font-size:17px">高空摘星：永久称号「欧皇附体」！</b></div>';
+                } else { addCoins(28, '摩天轮称号折算'); res = '<div class="town-result-box">🏅 称号已在身，折算 +28 星币！</div>'; }
+              } else {
+                var g2 = 20 + Math.floor(Math.random() * 12);
+                addCoins(g2, '摩天轮观景礼');
+                speedBuffUntil = Math.max(speedBuffUntil, nowMs() + 45 * 1000);
+                res = '<div class="town-result-box"><div style="font-size:40px">☁️</div><b style="color:#ffe07a;font-size:17px">云海浪漫礼盒 +' + g2 + ' 星币</b><p class="town-muted small">附赠 45 秒轻盈加速，乘风去逛街吧！</p></div>';
+              }
+              playDing();
+              render(res, false);
+            }, 1600, 'ferrisGoBtn');
+          });
+        }, { teleportTo: tp });
+    }
+    render('', false);
+  }
+
+  // ⑥ 星河灯塔：点亮灯塔全街共庆
+  function plazaBeacon(p, tp) {
+    function render(msg) {
+      var cd = cdLeftSec('plz_beacon', 45);
+      openModal('🗼 星河灯塔', '<div class="town-shop-hero" style="background:linear-gradient(135deg,rgba(30,110,200,.34),rgba(255,190,60,.2))"><div class="tsh-icon">🗼</div><div><b>点亮星河灯塔 · 万束光芒</b><p>登上灯塔点亮塔顶神灯，为全房间的朋友献上一场漫天烟花庆典！</p></div></div>' +
+        '<div class="town-card-box ext-center"><div style="font-size:64px">💡</div>' +
+        '<button type="button" class="town-act-btn primary" id="bcnBtn" ' + (cd > 0 ? 'disabled' : '') + '>' + (cd > 0 ? '⏳ 灯塔蓄能中（' + cd + 's）' : '🗼 点亮灯塔（免费 +20 星币）') + '</button>' +
+        '<div class="town-result-box" id="bcnMsg">' + (msg || '') + '</div></div>', function () {
+          $('bcnBtn').addEventListener('click', function () {
+            if (cdLeftSec('plz_beacon', 45) > 0) return;
+            touchCd('plz_beacon', 45);
+            addCoins(20, '点亮星河灯塔');
+            extPartyFx(7, '🗼 有街友点亮了星河灯塔，全街同庆烟花盛典开始！');
+            try { spawnWorldBurst(p.x, baseGY() + 9.0, p.z, [1.0, 0.85, 0.35], 40); } catch (eS) {}
+            bubbleFor('__self__', '🗼 全街灯火通明！', 6000);
+            playDing();
+            render('<b style="color:#ffe07a;font-size:17px">✨ 灯塔光芒直冲云霄！</b><br>全街夜空正绽放为你而来的烟花，感谢守塔人！星币 <b style="color:#ffe07a">+20</b>！');
+          });
+        }, { teleportTo: tp });
+    }
+    render('');
+  }
+
+  // ⑦ 万灯天街：三题连中灯谜魁首
+  function plazaMegaLantern(p, tp) {
+    function renderMenu(msg) {
+      var cd = cdLeftSec('plz_megaL', 25);
+      openModal('🏮 万灯天街', '<div class="town-shop-hero" style="background:linear-gradient(135deg,rgba(210,40,40,.36),rgba(255,190,40,.2))"><div class="tsh-icon">🏮</div><div><b>万灯魁首 · 三题快答</b><p>天街大灯下设擂！连对 3 道灯谜即可夺魁赢 <b>52 星币</b>！</p></div></div>' +
+        '<div class="town-card-box"><div class="town-muted small" style="margin-bottom:8px">答错也有按答对题数的暖心奖：0 对 +4 币 / 1 对 +14 币 / 2 对 +28 币</div>' +
+        '<button type="button" class="town-act-btn primary" id="mlStartBtn" ' + (cd > 0 ? 'disabled' : '') + '>' + (cd > 0 ? '⏳ 出题先生润笔中（' + cd + 's）' : '🏮 登台挑战魁首') + '</button>' +
+        '<div class="town-result-box" id="mlMsg">' + (msg || '') + '</div></div>', function () {
+          $('mlStartBtn').addEventListener('click', function () {
+            if (cdLeftSec('plz_megaL', 25) > 0) return;
+            touchCd('plz_megaL', 25);
+            var qs = shuffleArr(RIDDLE_BANK.map(function (q, i) { return i; })).slice(0, 3), idx = 0, right = 0;
+            function showQ() {
+              if (idx >= qs.length) return endQuiz();
+              var item = RIDDLE_BANK[qs[idx]];
+              openModal('🏮 万灯魁首 · 第 ' + (idx + 1) + ' / 3 题', '<div class="town-card-box"><div style="font-size:13px;color:#ffe3a3;margin-bottom:8px">已答对 ' + right + ' 题 · 连胜冲刺中</div>' +
+                '<p style="font-size:16px;font-weight:700;line-height:1.6;margin:8px 0 16px;color:#fff5dc">' + esc(item.q) + '</p><div class="town-grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+                item.opts.map(function (op, oi) { return '<button type="button" class="town-act-btn" data-mlopt="' + oi + '" style="font-size:13.5px;padding:11px 8px">' + esc(op) + '</button>'; }).join('') +
+                '</div></div>', function (body) {
+                  Array.prototype.forEach.call(body.querySelectorAll('[data-mlopt]'), function (b) {
+                    b.addEventListener('click', function () {
+                      var oi = Number(b.getAttribute('data-mlopt'));
+                      if (oi === item.ans) { right++; playDing(); } else playDing();
+                      idx++;
+                      laterDom(showQ, 240, null);
+                    });
+                  });
+                }, { teleportTo: null });
+            }
+            function endQuiz() {
+              var gains = [4, 14, 28, 52], gain = gains[right] || 4;
+              addCoins(gain, '万灯天街灯谜挑战');
+              if (right === 3) extPartyFx(6, '🏮 有街友在万灯天街三题连中夺得灯谜魁首（+52星币）！');
+              renderMenu('<div style="font-size:38px">' + (right === 3 ? '👑' : '🏮') + '</div>' +
+                (right === 3 ? '<b style="color:#ffd452;font-size:18px">三题全中！魁首就是你！</b>' : '<b>答对 ' + right + ' / 3 题</b>，继续加油！') +
+                '<br>获得星币 <b style="color:#ffe07a;font-size:20px">+' + gain + '</b>');
+            }
+            showQ();
+          });
+        }, { teleportTo: tp });
+    }
+    renderMenu('');
+  }
+
+  // ⑧ 马戏狂欢帐篷：8 秒戳气球赢彩头
+  function plazaCircus(p, tp) {
+    function renderMenu(msg) {
+      var cd = cdLeftSec('plz_circus', 25);
+      openModal('🎪 马戏狂欢帐篷', '<div class="town-shop-hero" style="background:linear-gradient(135deg,rgba(220,40,80,.36),rgba(255,190,40,.2))"><div class="tsh-icon">🎈</div><div><b>欢乐戳气球 · 手快有惊喜</b><p>8 秒限时狂欢！戳爆彩色气球攒积分，金气球一个顶五个！</p></div></div>' +
+        '<div class="town-card-box"><p class="town-muted small">彩色气球 <b>+5</b> 积分，金色气球 <b>+20</b> 积分！结束后积分按 1:1 折算星币！</p>' +
+        '<button type="button" class="town-act-btn primary" id="ccStartBtn" ' + (cd > 0 ? 'disabled' : '') + '>' + (cd > 0 ? '⏳ 帐篷换气布置中（' + cd + 's）' : '🎈 开始戳气球挑战') + '</button>' +
+        '<div class="town-result-box" id="ccMsg">' + (msg || '') + '</div></div>', function () {
+          $('ccStartBtn').addEventListener('click', runGame);
+        }, { teleportTo: tp });
+    }
+    function runGame() {
+      touchCd('plz_circus', 25);
+      var html = '<div class="town-card-box"><div style="display:flex;justify-content:space-between;font-weight:800;color:#ffe07a;font-size:14px">' +
+        '<span>积分：<b id="ccScore" style="font-size:20px">0</b></span><span id="ccTime">⏱ 8.0s</span></div>' +
+        '<div id="ccArena" style="position:relative;height:270px;margin-top:10px;border-radius:16px;overflow:hidden;background:radial-gradient(circle at 50% 35%,rgba(150,30,80,.55),rgba(45,12,36,.9));border:2px solid rgba(255,200,90,.45);touch-action:manipulation;user-select:none"></div>' +
+        '<p class="town-muted small ext-center" style="margin-top:8px">见到金色大气球 🌟 千万别放过！</p></div>';
+      openModal('🎈 限时戳气球', html, function () {
+        var arena = $('ccArena'), score = 0, ended = false, items = [], startT = nowMs();
+        function popBalloon(b) {
+          if (ended || b.dead) return;
+          b.dead = true;
+          score += b.gold ? 20 : 5;
+          if ($('ccScore')) $('ccScore').textContent = score;
+          playDing();
+          if (b.el.parentNode) b.el.parentNode.removeChild(b.el);
+        }
+        function spawnB() {
+          if (ended || !arena) return;
+          var gold = Math.random() < 0.15;
+          var el = doc.createElement('div');
+          var sz = gold ? 54 : 44;
+          el.textContent = gold ? '🎈' : ['🎈', '🎀', '🍭', '🎊'][Math.floor(Math.random() * 4)];
+          el.style.cssText = 'position:absolute;left:0;top:0;width:' + sz + 'px;height:' + sz + 'px;display:flex;align-items:center;justify-content:center;font-size:' + (gold ? '36px' : '30px') + ';' +
+            (gold ? 'background:radial-gradient(circle,#ffe97a,#f5a623);box-shadow:0 0 16px rgba(255,220,80,.9);' : 'background:radial-gradient(circle,rgba(255,255,255,.22),rgba(255,90,120,.12));') +
+            'border-radius:50%;border:' + (gold ? '2px solid #fff3b0' : '1.5px solid rgba(255,210,140,.5)') + ';cursor:pointer;touch-action:manipulation;user-select:none;pointer-events:auto;will-change:transform;';
+          var maxX = Math.max(40, (arena.clientWidth || 300) - sz - 6);
+          var it = { el: el, x: 8 + Math.random() * maxX, born: nowMs(), life: 2600 + Math.random() * 1400, gold: gold, dead: false, dir: Math.random() < 0.5 ? -1 : 1 };
+          el.addEventListener('pointerdown', function (e) { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); popBalloon(it); }, { passive: false });
+          el.addEventListener('touchstart', function (e) { if (e.cancelable) e.preventDefault(); popBalloon(it); }, { passive: false });
+          arena.appendChild(el);
+          items.push(it);
+        }
+        var rafId = 0;
+        function loop() {
+          if (ended || !$('ccArena')) { endG(); return; }
+          var t = nowMs(), elap = t - startT;
+          var left = Math.max(0, 8.0 - elap / 1000);
+          if ($('ccTime')) $('ccTime').textContent = '⏱ ' + left.toFixed(1) + 's';
+          if (elap >= 8000) { endG(); return; }
+          if (!rafId || items.length < 6) {
+            if (Math.random() < 0.16 && items.length < 8) spawnB();
+          }
+          var alive = [];
+          for (var i = 0; i < items.length; i++) {
+            var b = items[i];
+            if (b.dead) continue;
+            var pr = (t - b.born) / b.life;
+            if (pr >= 1) {
+              b.dead = true;
+              if (b.el.parentNode) b.el.parentNode.removeChild(b.el);
+              continue;
+            }
+            var y = 270 - 40 - pr * 240;
+            var x = Math.min(Math.max(4, (arena.clientWidth || 300) - 52), b.x + Math.sin(pr * 5) * 18);
+            b.el.style.transform = 'translate3d(' + Math.round(x) + 'px,' + Math.round(y) + 'px,0)';
+            alive.push(b);
+          }
+          items = alive;
+          rafId = requestAnimationFrame(loop);
+        }
+        function endG() {
+          if (ended) return;
+          ended = true;
+          items.forEach(function (b) { if (b.el.parentNode) b.el.parentNode.removeChild(b.el); });
+          items = [];
+          var gain = Math.min(95, score); // 单场保底封顶 95 币
+          if (gain > 0) addCoins(gain, '马戏帐篷戳气球');
+          playDing();
+          if (score >= 65) extPartyFx(5, '🎪 有街友在马戏帐篷戳气球豪夺 ' + score + ' 积分！');
+          renderMenu('<div style="font-size:40px">🎪</div><b style="color:#ffd45c;font-size:19px">时间到！斩获 ' + score + ' 积分！</b><br>折算星币 <b style="color:#ffe07a;font-size:21px">+' + gain + '</b> 已入账！');
+        }
+        for (var k = 0; k < 4; k++) spawnB();
+        rafId = requestAnimationFrame(loop); addUITimer(rafId);
+      }, { teleportTo: tp });
+    }
+    renderMenu('');
   }
 
   /* ---- 1. 🍡 糖葫芦铺 ---- */
@@ -17466,9 +19478,24 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
         });
       });
       $('buyCoinRainBtn').addEventListener('click', function () {
+        var tNow = nowMs();
+        for (var ri = 0; ri < activeCoinRains.length; ri++) {
+          if (activeCoinRains[ri].until - tNow > 3200) {
+            toast('🧧 星币福袋雨正在下呢！先戳屏幕抢福袋，这场快结束时再召唤新的一场～');
+            closeModal();
+            return;
+          }
+        }
         if (!spendCoins(45, '请全街抢星币福袋雨')) return;
-        netSend({ k: 'coinrain', op: makeOp() });
         closeModal();
+        var okSend = netSend({ k: 'coinrain', op: makeOp() });
+        var ensureLocalRain = function () {
+          var hasLive = false;
+          for (var j = 0; j < activeCoinRains.length; j++) if (!activeCoinRains[j].ended && activeCoinRains[j].until > nowMs()) hasLive = true;
+          if (!hasLive) dropCoinRain(9, 32);
+        };
+        if (!okSend) setTimeout(ensureLocalRain, 150);
+        else setTimeout(ensureLocalRain, 380);
       });
     });
   }
@@ -17842,7 +19869,16 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
         best = { label: lm.icon + ' ' + lm.name, kind: 'lm', run: (function (id) { return function () { openLandmark(id); }; })(lm.id) };
       }
     });
-    // 3) 东街 12 盏灯谜灯
+    // 2.2) 8 大新建主题地标与庭院地标（大触发半径，不用贴脸就能玩）
+    PLAZA_SPOTS.forEach(function (p) {
+      var d = Math.hypot(px - p.x, pz - p.z);
+      var trig = (p.id === 'circus' || p.id === 'ferris') ? 6.8 : 5.4;
+      if (d < trig && (!best || d < bestD)) {
+        bestD = d;
+        best = { label: p.icon + ' 玩「' + p.name + '」', kind: 'plaza', run: (function (pp) { return function () { openTownPlaza(pp, false); }; })(p) };
+      }
+    });
+    // 3) 东街与外环宫灯灯谜
     RIDDLE_LAMPS.forEach(function (L) {
       var d = Math.hypot(px - L.lx, pz - L.lz);
       if (d < Math.min(bestD, 2.5)) {
@@ -18066,6 +20102,9 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
 
   global.FestTown = {
     isActive: isActive,
+    getInWalk: inWalk,
+    dropCoinRain: dropCoinRain,
+    openPlaza: openTownPlaza,
     renderTown: function (ctx, st) {
       patrolTick(st, nowMs());
       renderTown(ctx, st);
@@ -18096,6 +20135,10 @@ body.mmo-in-room .toolbar { gap: 5px !important; }
         riddleLit: Object.keys(riddleLit).length,
         activeBoxes: activeBoxes.length,
         shopCount: SHOPS.length,
+        plazaCount: PLAZA_SPOTS.length,
+        stallCount: STALLS.length,
+        boxSpots: BOX_SPOTS.length,
+        walkEnd: WALK_END,
         cos: getMyCos(),
         title: getMyTitle(),
         tpDist: TP_FIXED_DIST
@@ -19855,7 +21898,7 @@ function updateCamera(t, dt) {
   ];
   const target = [0, cam.targetY, 0];
   cam.eye = eye;
-  proj = m4Perspective(Math.PI / 4, aspect, 0.1, 120);
+  proj = m4Perspective(Math.PI / 4, aspect, 0.1, 420);
   view = m4LookAt(eye, target, [0, 1, 0]);
   viewProj = m4Mul(proj, view);
   tanHalfFov = Math.tan(Math.PI / 8);
@@ -19870,7 +21913,7 @@ function updateCamera(t, dt) {
         window.__festTpActive = true;
         cam.eye = __pc.eye;
         var __fov = __pc.fov || (Math.PI / 4);
-        proj = m4Perspective(__fov, aspect, 0.08, 120);
+        proj = m4Perspective(__fov, aspect, 0.08, 420);
         view = m4LookAt(__pc.eye, __pc.target, __pc.up || [0, 1, 0]);
         viewProj = m4Mul(proj, view);
         tanHalfFov = Math.tan(__fov / 2);
@@ -19906,7 +21949,7 @@ canvas.addEventListener('pointermove', e => {
     const pts = Array.from(activePointers.values());
     const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
     if (pinchDist > 0) {
-      cam.goalRadius = clamp(cam.goalRadius * (pinchDist / Math.max(1, d)), 5.5, (window.FestMMO && window.FestMMO._st && window.FestMMO._st.inRoom) ? 46 : 26);
+      cam.goalRadius = clamp(cam.goalRadius * (pinchDist / Math.max(1, d)), 5.5, (window.FestMMO && window.FestMMO._st && window.FestMMO._st.inRoom) ? 150 : 26);
     }
     pinchDist = d;
     lastInteract = perfNow();
@@ -19948,7 +21991,7 @@ canvas.addEventListener('pointercancel', e => { e.__cancelClick = true; onPointe
 canvas.addEventListener('pointerleave', () => { mouseInside = false; hoveredGift = -1; });
 canvas.addEventListener('wheel', e => {
   e.preventDefault();
-  cam.goalRadius = clamp(cam.goalRadius * (1 + e.deltaY * 0.001), 5.5, (window.FestMMO && window.FestMMO._st && window.FestMMO._st.inRoom) ? 46 : 26);
+  cam.goalRadius = clamp(cam.goalRadius * (1 + e.deltaY * 0.001), 5.5, (window.FestMMO && window.FestMMO._st && window.FestMMO._st.inRoom) ? 150 : 26);
   lastInteract = perfNow();
 }, { passive: false });
 
